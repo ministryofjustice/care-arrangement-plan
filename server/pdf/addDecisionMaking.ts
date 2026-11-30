@@ -7,13 +7,12 @@ import {
 } from '../utils/formattedAnswersForPdf';
 
 import addAnswer from './addAnswer';
+import addHeading from './addHeading';
 import Pdf from './pdf';
 
 const addPlanLastMinuteChanges = (pdf: Pdf, request: Request) => {
   addAnswer(
     pdf,
-    request.__('sharePlan.decisionMaking.sectionTitle'),
-    request.__('sharePlan.decisionMaking.title'),
     request.__('sharePlan.decisionMaking.planLastMinuteChanges.title'),
     request.__('sharePlan.decisionMaking.planLastMinuteChanges.intro'),
     planLastMinuteChanges(request),
@@ -24,8 +23,6 @@ const addPlanLastMinuteChanges = (pdf: Pdf, request: Request) => {
 const addPlanLongTermNotice = (pdf: Pdf, request: Request) => {
   addAnswer(
     pdf,
-    undefined,
-    undefined,
     request.__('sharePlan.decisionMaking.planLongTermNotice.title'),
     request.__('sharePlan.decisionMaking.planLongTermNotice.intro'),
     planLongTermNotice(request),
@@ -36,8 +33,6 @@ const addPlanLongTermNotice = (pdf: Pdf, request: Request) => {
 const addPlanReview = (pdf: Pdf, request: Request) => {
   addAnswer(
     pdf,
-    undefined,
-    undefined,
     request.__('sharePlan.decisionMaking.planReview.title'),
     request.__('sharePlan.decisionMaking.planReview.intro'),
     planReview(request),
@@ -48,6 +43,13 @@ const addPlanReview = (pdf: Pdf, request: Request) => {
 const addDecisionMaking = (pdf: Pdf) => {
   const request = pdf.request;
 
+  if (!planLastMinuteChanges(request) &&
+    !planLongTermNotice(request) &&
+    !planReview(request)) {
+    return;
+  }
+
+  addHeading(pdf, request.__('sharePlan.decisionMaking.sectionTitle'), request.__('sharePlan.decisionMaking.title'));
   addPlanLastMinuteChanges(pdf, request);
   addPlanLongTermNotice(pdf, request);
   addPlanReview(pdf, request);

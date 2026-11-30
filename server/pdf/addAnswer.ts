@@ -2,8 +2,7 @@ import {
   MAIN_TEXT_SIZE,
   NO_SPACE,
   PARAGRAPH_SPACE,
-  QUESTION_TITLE_SIZE,
-  SUB_HEADING_SIZE
+  QUESTION_TITLE_SIZE
 } from '../constants/pdfConstants';
 
 import DoYouAgreeComponent from './components/doYouAgree';
@@ -14,34 +13,16 @@ import Pdf from './pdf';
 
 const addAnswer = (
   pdf: Pdf,
-  sectionTitle: string | undefined,
-  sectionHeading: string | undefined,
   question: string,
   subtext: string | undefined,
   answer: string | undefined,
-  disagreeText: string,
+  disagreeText: string | undefined,
 ) => {
   if (!answer) return;
 
   new SplittableTextComponent(
     pdf,
     [
-      sectionTitle
-        ? {
-            text: sectionTitle,
-            size: SUB_HEADING_SIZE,
-            style: FontStyles.NORMAL,
-            bottomPadding: NO_SPACE,
-          }
-        : undefined,
-      sectionHeading
-        ? {
-            text: sectionHeading,
-            size: SUB_HEADING_SIZE,
-            style: FontStyles.BOLD,
-            bottomPadding: PARAGRAPH_SPACE,
-          }
-        : undefined,
       {
         text: question,
         size: QUESTION_TITLE_SIZE,

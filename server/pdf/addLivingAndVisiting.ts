@@ -1,23 +1,22 @@
 import { Request } from 'express';
 
 import {
-    mostlyLive,
-    whichDaysDaytimeVisits,
-    whichDaysOvernight,
-    whichSchedule,
-    willDaytimeVisitsHappen,
-    willOvernightsHappen,
+  mostlyLive,
+  whichDaysDaytimeVisits,
+  whichDaysOvernight,
+  whichSchedule,
+  willDaytimeVisitsHappen,
+  willOvernightsHappen,
 } from '../utils/formattedAnswersForPdf';
 import { parentNotMostlyLivedWith } from '../utils/sessionHelpers';
 
 import addAnswer from './addAnswer';
+import addHeading from './addHeading';
 import Pdf from './pdf';
 
 const addMostlyLive = (pdf: Pdf, request: Request) => {
   addAnswer(
     pdf,
-    request.__('sharePlan.yourProposedPlan.livingAndVisiting.sectionTitle'),
-    request.__('taskList.livingAndVisiting'),
     request.__('sharePlan.yourProposedPlan.livingAndVisiting.mostlyLiveTitle'),
     undefined,
     mostlyLive(request),
@@ -28,8 +27,6 @@ const addMostlyLive = (pdf: Pdf, request: Request) => {
 const addWhichSchedule = (pdf: Pdf, request: Request) => {
   addAnswer(
     pdf,
-    undefined,
-    undefined,
     request.__('livingAndVisiting.whichSchedule.title'),
     request.__('livingAndVisiting.whichSchedule.exactSplitWarning'),
     whichSchedule(request),
@@ -42,8 +39,6 @@ const addWillOvernightsHappen = (pdf: Pdf, request: Request) => {
 
   addAnswer(
     pdf,
-    undefined,
-    undefined,
     request.__('livingAndVisiting.willOvernightsHappen.title', { adult }),
     undefined,
     willOvernightsHappen(request),
@@ -54,8 +49,6 @@ const addWillOvernightsHappen = (pdf: Pdf, request: Request) => {
 const addWhichDaysOvernight = (pdf: Pdf, request: Request) => {
   addAnswer(
     pdf,
-    undefined,
-    undefined,
     request.__('livingAndVisiting.whichDaysOvernight.title'),
     undefined,
     whichDaysOvernight(request),
@@ -68,8 +61,6 @@ const addWhichDaysOvernight = (pdf: Pdf, request: Request) => {
 const addWillDaytimeVisitsHappen = (pdf: Pdf, request: Request) => {
   addAnswer(
     pdf,
-    undefined,
-    undefined,
     request.__('livingAndVisiting.willDaytimeVisitsHappen.title', { adult: parentNotMostlyLivedWith(request.session) }),
     undefined,
     willDaytimeVisitsHappen(request),
@@ -80,8 +71,6 @@ const addWillDaytimeVisitsHappen = (pdf: Pdf, request: Request) => {
 const addWWhichDaysDaytimeVisits = (pdf: Pdf, request: Request) => {
   addAnswer(
     pdf,
-    undefined,
-    undefined,
     request.__('livingAndVisiting.whichDaysDaytimeVisits.title'),
     undefined,
     whichDaysDaytimeVisits(request),
@@ -91,6 +80,23 @@ const addWWhichDaysDaytimeVisits = (pdf: Pdf, request: Request) => {
 
 const addLivingAndVisiting = (pdf: Pdf) => {
   const request = pdf.request;
+
+  if (
+    !mostlyLive(request) &&
+    !whichSchedule(request) &&
+    !willOvernightsHappen(request) &&
+    !whichDaysOvernight(request) &&
+    !willDaytimeVisitsHappen(request) &&
+    !whichDaysDaytimeVisits(request)
+  ) {
+    return;
+  }
+
+  addHeading(
+    pdf,
+    request.__('sharePlan.yourProposedPlan.livingAndVisiting.sectionTitle'),
+    request.__('taskList.livingAndVisiting'),
+  );
   addMostlyLive(pdf, request);
   addWhichSchedule(pdf, request);
   addWillOvernightsHappen(pdf, request);

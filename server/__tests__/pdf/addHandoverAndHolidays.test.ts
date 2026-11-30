@@ -64,6 +64,15 @@ describe('addHandoverAndHolidays', () => {
       },
     ],
     [
+      'addHandoverAndHolidays-no-transport-answer',
+      {
+        whereHandover: { noDecisionRequired: true },
+        willChangeDuringSchoolHolidays: { noDecisionRequired: true },
+        itemsForChangeover: { noDecisionRequired: true },
+        travelAbroad: { noDecisionRequired: false, options: ['fourWeeks'] },
+      },
+    ],
+    [
       'addHandoverAndHolidays-5',
       {
         getBetweenHouseholds: { noDecisionRequired: true },

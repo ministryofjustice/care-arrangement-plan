@@ -12,13 +12,12 @@ import {
 } from '../utils/formattedAnswersForPdf';
 
 import addAnswer from './addAnswer';
+import addHeading from './addHeading';
 import Pdf from './pdf';
 
 const addGetBetweenHouseholds = (pdf: Pdf, request: Request) => {
   addAnswer(
     pdf,
-    request.__('sharePlan.yourProposedPlan.handoverAndHolidays.sectionTitle'),
-    request.__('taskList.handoverAndHolidays.title'),
     request.__('sharePlan.yourProposedPlan.handoverAndHolidays.householdsTitle'),
     undefined,
     getBetweenHouseholds(request),
@@ -29,8 +28,6 @@ const addGetBetweenHouseholds = (pdf: Pdf, request: Request) => {
 const addWhereHandover = (pdf: Pdf, request: Request) => {
   addAnswer(
     pdf,
-    undefined,
-    undefined,
     request.__('sharePlan.yourProposedPlan.handoverAndHolidays.handoverTitle'),
     request.__('sharePlan.yourProposedPlan.handoverAndHolidays.handoverIntro'),
     whereHandover(request),
@@ -41,8 +38,6 @@ const addWhereHandover = (pdf: Pdf, request: Request) => {
 const addWillChangeDuringSchoolHolidays = (pdf: Pdf, request: Request) => {
   addAnswer(
     pdf,
-    undefined,
-    undefined,
     request.__('sharePlan.yourProposedPlan.handoverAndHolidays.arrangementsTitle'),
     undefined,
     willChangeDuringSchoolHolidays(request),
@@ -56,8 +51,6 @@ const addHowChangeDuringSchoolHolidays = (pdf: Pdf, request: Request) => {
   if (answer) {
     addAnswer(
       pdf,
-      undefined,
-      undefined,
       request.__('sharePlan.yourProposedPlan.handoverAndHolidays.howChangeDuringSchoolHolidays.title'),
       request.__('sharePlan.yourProposedPlan.handoverAndHolidays.howChangeDuringSchoolHolidays.intro'),
       answer,
@@ -69,8 +62,6 @@ const addHowChangeDuringSchoolHolidays = (pdf: Pdf, request: Request) => {
 const addItemsForChangeover = (pdf: Pdf, request: Request) => {
   addAnswer(
     pdf,
-    undefined,
-    undefined,
     request.__('sharePlan.yourProposedPlan.handoverAndHolidays.itemsForChangeover.title'),
     undefined,
     itemsForChangeover(request),
@@ -81,8 +72,6 @@ const addItemsForChangeover = (pdf: Pdf, request: Request) => {
 const addTravelAbroad = (pdf: Pdf, request: Request) => {
   addAnswer(
     pdf,
-    undefined,
-    undefined,
     request.__('sharePlan.yourProposedPlan.handoverAndHolidays.travelAbroad.title'),
     request.__('sharePlan.yourProposedPlan.handoverAndHolidays.travelAbroad.intro'),
     travelAbroad(request),
@@ -93,8 +82,6 @@ const addTravelAbroad = (pdf: Pdf, request: Request) => {
 const addTravelDocuments = (pdf: Pdf, request: Request) => {
   addAnswer(
     pdf,
-    undefined,
-    undefined,
     request.__('sharePlan.yourProposedPlan.handoverAndHolidays.travelDocuments.title'),
     request.__('sharePlan.yourProposedPlan.handoverAndHolidays.travelDocuments.intro'),
     travelDocuments(request),
@@ -105,20 +92,16 @@ const addTravelDocuments = (pdf: Pdf, request: Request) => {
 const addConsentToTravel = (pdf: Pdf, request: Request) => {
   addAnswer(
     pdf,
-    undefined,
-    undefined,
     request.__('sharePlan.yourProposedPlan.handoverAndHolidays.consentToTravel.title'),
     undefined,
     request.__('sharePlan.yourProposedPlan.handoverAndHolidays.consentToTravel.parentalResponsibility'),
-    undefined
+    undefined,
   );
 };
 
 const addTravelInformation = (pdf: Pdf, request: Request) => {
   addAnswer(
     pdf,
-    undefined,
-    undefined,
     request.__('sharePlan.yourProposedPlan.handoverAndHolidays.travelInformation.title'),
     undefined,
     travelInformation(request),
@@ -128,6 +111,11 @@ const addTravelInformation = (pdf: Pdf, request: Request) => {
 
 const addHandoverAndHolidays = (pdf: Pdf) => {
   const request = pdf.request;
+  addHeading(
+    pdf,
+    request.__('sharePlan.yourProposedPlan.handoverAndHolidays.sectionTitle'),
+    request.__('taskList.handoverAndHolidays.title'),
+  );
   addGetBetweenHouseholds(pdf, request);
   addWhereHandover(pdf, request);
   addWillChangeDuringSchoolHolidays(pdf, request);
