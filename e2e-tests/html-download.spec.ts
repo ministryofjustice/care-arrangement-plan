@@ -82,6 +82,18 @@ test.describe('HTML Download Functionality', () => {
     expect(htmlContent).toContain('<!DOCTYPE html>');
   });
 
+  test('should link the service address on the cover page', async ({ page }) => {
+    await completeMinimalJourney(page);
+
+    const response = await page.request.get('/download-html');
+    const htmlContent = await response.text();
+
+    expect(response.status()).toBe(200);
+    expect(htmlContent).toContain(
+      'You can also use the service to start your own plan, visit <a href="https://www.propose-child-arrangements-plan.service.gov.uk">www.propose-child-arrangements-plan.service.gov.uk</a>',
+    );
+  });
+
   test('should include GOV.UK branding in HTML', async ({ page }) => {
     await completeMinimalJourney(page);
 
@@ -146,7 +158,9 @@ test.describe('HTML Download Functionality', () => {
     expect(htmlContent).toContain('Section 5');
     expect(htmlContent).toContain('Regular check-ups and an inhaler when needed');
     expect(htmlContent).toContain('<h1 class="section-heading-title">Section 3</h1>');
-    expect(htmlContent).toContain('<h2 id="handover-holidays-heading" class="section-heading">Handovers and holidays</h2>');
+    expect(htmlContent).toContain(
+      '<h2 id="handover-holidays-heading" class="section-heading">Handovers and holidays</h2>',
+    );
     expect(htmlContent).toContain('How will the children get between households?');
     expect(htmlContent).toContain('Parent suggested that Parent collects the children.');
     expect(htmlContent).toContain('At least 4 weeks');
@@ -163,7 +177,9 @@ test.describe('HTML Download Functionality', () => {
     expect(htmlContent).not.toContain('End of section');
   });
 
-  test('should follow the split living path and include every way the children get between households', async ({ page }) => {
+  test('should follow the split living path and include every way the children get between households', async ({
+    page,
+  }) => {
     await completeMinimalJourney(page);
 
     await page.getByRole('link', { name: /where will the children spend most of their time/i }).click();
@@ -181,7 +197,9 @@ test.describe('HTML Download Functionality', () => {
     expect(splitHtml).toContain('<h1 class="section-heading-title">Section 2</h1>');
     expect(splitHtml).toContain('Living and visiting');
     expect(splitHtml).toContain('Which schedule best meets the children&#039;s needs?');
-    expect(splitHtml).toContain('An exact split of time between two households does not always suit children&#039;s best interests.');
+    expect(splitHtml).toContain(
+      'An exact split of time between two households does not always suit children&#039;s best interests.',
+    );
     expect(splitHtml).toContain('Alternating weeks');
     expect(splitHtml).toContain('split their time between');
     expect(splitHtml).not.toContain('Will the children stay overnight');
@@ -196,7 +214,9 @@ test.describe('HTML Download Functionality', () => {
 
     expect(bothParents.status()).toBe(200);
     expect(bothParentsHtml).toContain('<h1 class="section-heading-title">Section 3</h1>');
-    expect(bothParentsHtml).toContain('<h2 id="handover-holidays-heading" class="section-heading">Handovers and holidays</h2>');
+    expect(bothParentsHtml).toContain(
+      '<h2 id="handover-holidays-heading" class="section-heading">Handovers and holidays</h2>',
+    );
     expect(bothParentsHtml).toContain('How will the children get between households?');
     expect(bothParentsHtml).toContain('Both parents take turns collecting Test');
 

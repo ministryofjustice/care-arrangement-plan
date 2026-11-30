@@ -8,7 +8,10 @@ import paths from '../../constants/paths';
 import testAppSetup from '../../test-utils/testAppSetup';
 import { sessionMock } from '../../test-utils/testMocks';
 
-jest.mock('../../utils/getAssetPath', () => (fileName: string) => path.resolve(__dirname, `../../../assets/${fileName}`));
+jest.mock(
+  '../../utils/getAssetPath',
+  () => (fileName: string) => path.resolve(__dirname, `../../../assets/${fileName}`),
+);
 
 jest.mock('../../config', () => ({
   __esModule: true,
@@ -95,8 +98,13 @@ describe('createHtml', () => {
 
     expect(response.status).toBe(200);
     expect(response.headers['content-type']).toMatch(/text\/html/);
+    expect(response.text).toContain(
+      'You can also use the service to start your own plan, visit <a href="https://www.propose-child-arrangements-plan.service.gov.uk">www.propose-child-arrangements-plan.service.gov.uk</a>',
+    );
     expect(response.text).toContain('<h1 class="section-heading-title">Section 3</h1>');
-    expect(response.text).toContain('<h2 id="handover-holidays-heading" class="section-heading">Handovers and holidays</h2>');
+    expect(response.text).toContain(
+      '<h2 id="handover-holidays-heading" class="section-heading">Handovers and holidays</h2>',
+    );
     expect(response.text).toContain('How will the children get between households?');
     expect(response.text).toContain('Bob suggested that this does not need to be decided.');
     expect(response.text).toContain('id="education"');

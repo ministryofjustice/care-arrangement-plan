@@ -1,4 +1,3 @@
-{% set startYourOwnPlan = __('sharePlan.beforeYouStart.startYourOwnPlan') %}
 <div class="cover-page">
   <div class="cover-masthead">
     <h1>{{ __('sharePlan.name') }}</h1>
@@ -36,11 +35,7 @@
   </div>
 
   <p class="cover-plan">
-    {% if '<a' in startYourOwnPlan %}
-      {{ startYourOwnPlan | safe }}
-    {% else %}
-      {{ startYourOwnPlan | customUrlize | safe }}
-    {% endif %}
+    {{ __('sharePlan.beforeYouStart.startYourOwnPlan') | replace('www.propose-child-arrangements-plan.service.gov.uk', '<a href="https://www.propose-child-arrangements-plan.service.gov.uk">www.propose-child-arrangements-plan.service.gov.uk</a>') | safe }}
   </p>
 
   <h3 class="cover-label">{{ __('sharePlan.beforeYouStart.getMoreInfo.title') }}</h3>
