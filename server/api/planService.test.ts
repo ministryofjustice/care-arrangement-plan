@@ -1,9 +1,40 @@
+import { ValidationError } from '../errors/appError';
+import PlanRepository from './planRepository';
 import planService from './planService';
 
+jest.mock('./planRepository');
+
+const MockedPlanRepository = jest.mocked(PlanRepository);
+
 describe('planService', () => {
+  const mockRepositoryInstance = {
+    getPlan: jest.fn(),
+    getPlansByArrangement: jest.fn(),
+    createPlan: jest.fn(),
+    updatePlan: jest.fn(),
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    MockedPlanRepository.mockImplementation(() => mockRepositoryInstance as unknown as PlanRepository);
+  });
+
   describe('getPlan', () => {
     it('should be defined', () => {
       expect(planService.getPlan).toBeDefined();
+    });
+
+    it('throws ValidationError when arrangementId or planId is missing', async () => {
+      await expect(planService.getPlan('', 'plan-1')).rejects.toThrow(ValidationError);
+      await expect(planService.getPlan('arr-1', '')).rejects.toThrow(ValidationError);
+    });
+
+    it('delegates to planRepository.getPlan', async () => {
+      const record = { id: 'plan-1' };
+      mockRepositoryInstance.getPlan.mockResolvedValueOnce(record);
+
+      await expect(planService.getPlan('arr-1', 'plan-1')).resolves.toEqual(record);
+      expect(mockRepositoryInstance.getPlan).toHaveBeenCalledWith('arr-1', 'plan-1');
     });
   });
 
@@ -11,17 +42,53 @@ describe('planService', () => {
     it('should be defined', () => {
       expect(planService.getPlansByArrangement).toBeDefined();
     });
+
+    it('throws ValidationError when arrangementId is missing', async () => {
+      await expect(planService.getPlansByArrangement('')).rejects.toThrow(ValidationError);
+    });
+
+    it('delegates to planRepository.getPlansByArrangement', async () => {
+      const records = [{ id: 'plan-1' }];
+      mockRepositoryInstance.getPlansByArrangement.mockResolvedValueOnce(records);
+
+      await expect(planService.getPlansByArrangement('arr-1')).resolves.toEqual(records);
+      expect(mockRepositoryInstance.getPlansByArrangement).toHaveBeenCalledWith('arr-1');
+    });
   });
 
   describe('createPlan', () => {
     it('should be defined', () => {
       expect(planService.createPlan).toBeDefined();
     });
+
+    it('throws ValidationError when plan is missing', async () => {
+      await expect(planService.createPlan(undefined as never)).rejects.toThrow(ValidationError);
+    });
+
+    it('delegates to planRepository.createPlan', async () => {
+      const plan = { id: 'plan-1' } as never;
+      mockRepositoryInstance.createPlan.mockResolvedValueOnce(plan);
+
+      await expect(planService.createPlan(plan)).resolves.toEqual(plan);
+      expect(mockRepositoryInstance.createPlan).toHaveBeenCalledWith(plan);
+    });
   });
 
   describe('updatePlan', () => {
     it('should be defined', () => {
       expect(planService.updatePlan).toBeDefined();
+    });
+
+    it('throws ValidationError when plan is missing', async () => {
+      await expect(planService.updatePlan(undefined as never)).rejects.toThrow(ValidationError);
+    });
+
+    it('delegates to planRepository.updatePlan', async () => {
+      const plan = { id: 'plan-1' } as never;
+      mockRepositoryInstance.updatePlan.mockResolvedValueOnce(plan);
+
+      await expect(planService.updatePlan(plan)).resolves.toEqual(plan);
+      expect(mockRepositoryInstance.updatePlan).toHaveBeenCalledWith(plan);
     });
   });
 });
