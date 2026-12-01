@@ -1,4 +1,4 @@
-import { ValidationError } from '../errors/appError';
+import { NotFoundError, UpstreamServiceError, ValidationError } from '../errors/appError';
 
 import ArrangementRepository from './arrangementRepository';
 import arrangementService from './arrangementService';
@@ -42,9 +42,23 @@ describe('arrangementService', () => {
       await expect(arrangementService.getArrangement('user-1', '')).rejects.toThrow(ValidationError);
     });
 
-    it('delegates to arrangementRepository.getArrangement', async () => {
+    it('throws NotFoundError when arrangement is not found', async () => {
+      mockRepositoryInstance.getArrangement.mockResolvedValueOnce({});
+
+      await expect(arrangementService.getArrangement('user-1', 'arr-1')).rejects.toThrow(NotFoundError);
+      expect(mockRepositoryInstance.getArrangement).toHaveBeenCalledWith('user-1', 'arr-1');
+    });
+
+    it('rethinks UpstreamServiceError from repository unchanged', async () => {
+      const upstreamError = new UpstreamServiceError('DynamoDB unavailable');
+      mockRepositoryInstance.getArrangement.mockRejectedValueOnce(upstreamError);
+
+      await expect(arrangementService.getArrangement('user-1', 'arr-1')).rejects.toBe(upstreamError);
+    });
+
+    it('returns the arrangement item when found', async () => {
       const record = { id: 'arr-1' };
-      mockRepositoryInstance.getArrangement.mockResolvedValueOnce(record);
+      mockRepositoryInstance.getArrangement.mockResolvedValueOnce({ Item: record });
 
       await expect(arrangementService.getArrangement('user-1', 'arr-1')).resolves.toEqual(record);
       expect(mockRepositoryInstance.getArrangement).toHaveBeenCalledWith('user-1', 'arr-1');

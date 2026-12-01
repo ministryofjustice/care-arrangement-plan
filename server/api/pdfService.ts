@@ -1,4 +1,4 @@
-import { ValidationError } from '../errors/appError';
+import { AppError, NotFoundError, ValidationError } from '../errors/appError';
 
 import PdfRepository, { Pdf } from './pdfRepository';
 
@@ -9,7 +9,21 @@ const getPdf = async (userId: string, pdfId: string) => {
     throw new ValidationError('userId and pdfId are required');
   }
 
-  return pdfRepository.getPdf(userId, pdfId);
+  try {
+    const result = await pdfRepository.getPdf(userId, pdfId);
+
+    if (!result?.Item) {
+      throw new NotFoundError(`PDF ${pdfId} not found`);
+    }
+
+    return result.Item;
+  } catch (err) {
+    if (err instanceof AppError) {
+      throw err;
+    }
+
+    throw err;
+  }
 };
 
 const getPdfsByPlanId = async (planId: string) => {

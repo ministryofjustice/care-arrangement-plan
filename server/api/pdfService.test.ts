@@ -1,4 +1,4 @@
-import { ValidationError } from '../errors/appError';
+import { NotFoundError, UpstreamServiceError, ValidationError } from '../errors/appError';
 
 import PdfRepository from './pdfRepository';
 import pdfService from './pdfService';
@@ -42,9 +42,23 @@ describe('pdfService', () => {
       await expect(pdfService.getPdf('user-1', '')).rejects.toThrow(ValidationError);
     });
 
-    it('delegates to pdfRepository.getPdf', async () => {
+    it('throws NotFoundError when pdf is not found', async () => {
+      mockRepositoryInstance.getPdf.mockResolvedValueOnce({});
+
+      await expect(pdfService.getPdf('user-1', 'pdf-1')).rejects.toThrow(NotFoundError);
+      expect(mockRepositoryInstance.getPdf).toHaveBeenCalledWith('user-1', 'pdf-1');
+    });
+
+    it('rethrows UpstreamServiceError from repository unchanged', async () => {
+      const upstreamError = new UpstreamServiceError('DynamoDB unavailable');
+      mockRepositoryInstance.getPdf.mockRejectedValueOnce(upstreamError);
+
+      await expect(pdfService.getPdf('user-1', 'pdf-1')).rejects.toBe(upstreamError);
+    });
+
+    it('returns the pdf item when found', async () => {
       const record = { id: 'pdf-1' };
-      mockRepositoryInstance.getPdf.mockResolvedValueOnce(record);
+      mockRepositoryInstance.getPdf.mockResolvedValueOnce({ Item: record });
 
       await expect(pdfService.getPdf('user-1', 'pdf-1')).resolves.toEqual(record);
       expect(mockRepositoryInstance.getPdf).toHaveBeenCalledWith('user-1', 'pdf-1');

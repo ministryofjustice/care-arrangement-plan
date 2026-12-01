@@ -1,4 +1,4 @@
-import { ValidationError } from '../errors/appError';
+import { NotFoundError, UpstreamServiceError, ValidationError } from '../errors/appError';
 
 import PlanRepository from './planRepository';
 import planService from './planService';
@@ -42,9 +42,23 @@ describe('planService', () => {
       await expect(planService.getPlan('arr-1', '')).rejects.toThrow(ValidationError);
     });
 
-    it('delegates to planRepository.getPlan', async () => {
+    it('throws NotFoundError when plan is not found', async () => {
+      mockRepositoryInstance.getPlan.mockResolvedValueOnce({});
+
+      await expect(planService.getPlan('arr-1', 'plan-1')).rejects.toThrow(NotFoundError);
+      expect(mockRepositoryInstance.getPlan).toHaveBeenCalledWith('arr-1', 'plan-1');
+    });
+
+    it('rethrows UpstreamServiceError from repository unchanged', async () => {
+      const upstreamError = new UpstreamServiceError('DynamoDB unavailable');
+      mockRepositoryInstance.getPlan.mockRejectedValueOnce(upstreamError);
+
+      await expect(planService.getPlan('arr-1', 'plan-1')).rejects.toBe(upstreamError);
+    });
+
+    it('returns the plan item when found', async () => {
       const record = { id: 'plan-1' };
-      mockRepositoryInstance.getPlan.mockResolvedValueOnce(record);
+      mockRepositoryInstance.getPlan.mockResolvedValueOnce({ Item: record });
 
       await expect(planService.getPlan('arr-1', 'plan-1')).resolves.toEqual(record);
       expect(mockRepositoryInstance.getPlan).toHaveBeenCalledWith('arr-1', 'plan-1');

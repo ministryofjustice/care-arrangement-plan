@@ -1,4 +1,4 @@
-import { ValidationError } from '../errors/appError';
+import { AppError, NotFoundError, ValidationError } from '../errors/appError';
 
 import PlanRepository, { Plan } from './planRepository';
 
@@ -9,7 +9,21 @@ const getPlan = async (arrangementId: string, planId: string) => {
     throw new ValidationError('arrangementId and planId are required');
   }
 
-  return planRepository.getPlan(arrangementId, planId);
+  try {
+    const result = await planRepository.getPlan(arrangementId, planId);
+
+    if (!result?.Item) {
+      throw new NotFoundError(`Plan ${planId} not found`);
+    }
+
+    return result.Item;
+  } catch (err) {
+    if (err instanceof AppError) {
+      throw err;
+    }
+
+    throw err;
+  }
 };
 
 const getPlansByArrangement = async (arrangementId: string) => {

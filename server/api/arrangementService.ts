@@ -1,4 +1,4 @@
-import { ValidationError } from '../errors/appError';
+import { AppError, NotFoundError, ValidationError } from '../errors/appError';
 
 import ArrangementRepository, { Arrangement } from './arrangementRepository';
 
@@ -9,7 +9,24 @@ const getArrangement = async (userId: string, arrangementId: string) => {
     throw new ValidationError('userId and arrangementId are required');
   }
 
-  return arrangementRepository.getArrangement(userId, arrangementId);
+  try {
+    const result = await arrangementRepository.getArrangement(
+      userId,
+      arrangementId,
+    );
+
+    if (!result?.Item) {
+      throw new NotFoundError(`Arrangement ${arrangementId} not found`);
+    }
+
+    return result.Item;
+  } catch (err) {
+    if (err instanceof AppError) {
+      throw err;
+    }
+
+    throw err;
+  }
 };
 
 const createArrangement = async (arrangement: Arrangement) => {
