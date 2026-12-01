@@ -5,6 +5,7 @@ import {
 } from '@aws-sdk/lib-dynamodb';
 
 import config from '../config';
+import { AppError, UpstreamServiceError } from '../errors/appError';
 
 import dynamoClient from './dynamoClient';
 
@@ -20,45 +21,76 @@ export default class PdfRepository {
   private readonly client = dynamoClient;
 
   async getPdf(planId: string, pdfId: string) {
-    return this.client.send(
-      new GetCommand({
-        TableName: config.dynamo.tableName,
-        Key: {
-          planId,
-          pdfId,
-        },
-      }),
-    );
+    try {
+      return await this.client.send(
+        new GetCommand({
+          TableName: config.dynamo.tableName,
+          Key: {
+            planId,
+            pdfId,
+          },
+        }),
+      );
+    } catch (err) {
+      if (err instanceof AppError) {
+        throw err;
+      }
+
+      throw new UpstreamServiceError('Failed to get PDF from DynamoDB', { cause: err });
+    }
   }
 
   async getPdfsByPlanId(planId: string) {
-    return this.client.send(
-      new QueryCommand({
-        TableName: config.dynamo.tableName,
-        KeyConditionExpression:
-          'planId = :planId',
-        ExpressionAttributeValues: {
-          ':planId': planId,
-        },
-      }),
-    );
+    try {
+      return await this.client.send(
+        new QueryCommand({
+          TableName: config.dynamo.tableName,
+          KeyConditionExpression: 'planId = :planId',
+          ExpressionAttributeValues: {
+            ':planId': planId,
+          },
+        }),
+      );
+    } catch (err) {
+      if (err instanceof AppError) {
+        throw err;
+      }
+
+      throw new UpstreamServiceError('Failed to query PDFs from DynamoDB', { cause: err });
+    }
   }
 
   async createPdf(pdf: Pdf) {
-    return this.client.send(
-      new PutCommand({
-        TableName: config.dynamo.tableName,
-        Item: pdf,
-      }),
-    );
+    try {
+      return await this.client.send(
+        new PutCommand({
+          TableName: config.dynamo.tableName,
+          Item: pdf,
+        }),
+      );
+    } catch (err) {
+      if (err instanceof AppError) {
+        throw err;
+      }
+
+      throw new UpstreamServiceError('Failed to create PDF in DynamoDB', { cause: err });
+    }
   }
 
   async updatePdf(pdf: Pdf) {
-    return this.client.send(
-      new PutCommand({
-        TableName: config.dynamo.tableName,
-        Item: pdf,
-      }),
-    );
+    try {
+      return await this.client.send(
+        new PutCommand({
+          TableName: config.dynamo.tableName,
+          Item: pdf,
+        }),
+      );
+    } catch (err) {
+      if (err instanceof AppError) {
+        throw err;
+      }
+
+      throw new UpstreamServiceError('Failed to update PDF in DynamoDB', { cause: err });
+    }
   }
 }

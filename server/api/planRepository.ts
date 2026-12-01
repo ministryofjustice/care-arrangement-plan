@@ -1,6 +1,7 @@
 import { GetCommand, PutCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 
 import config from '../config';
+import { AppError, UpstreamServiceError } from '../errors/appError';
 
 import dynamoClient from './dynamoClient';
 
@@ -28,44 +29,76 @@ export default class PlanRepository {
   private readonly client = dynamoClient;
 
   async getPlan(arrangementId: string, planId: string) {
-    return this.client.send(
-      new GetCommand({
-        TableName: config.dynamo.tableName,
-        Key: {
-          arrangementId,
-          planId,
-        },
-      }),
-    );
+    try {
+      return await this.client.send(
+        new GetCommand({
+          TableName: config.dynamo.tableName,
+          Key: {
+            arrangementId,
+            planId,
+          },
+        }),
+      );
+    } catch (err) {
+      if (err instanceof AppError) {
+        throw err;
+      }
+
+      throw new UpstreamServiceError('Failed to get plan from DynamoDB', { cause: err });
+    }
   }
 
   async getPlansByArrangement(arrangementId: string) {
-    return this.client.send(
-      new QueryCommand({
-        TableName: config.dynamo.tableName,
-        KeyConditionExpression: 'arrangementId = :arrangementId',
-        ExpressionAttributeValues: {
-          ':arrangementId': arrangementId,
-        },
-      }),
-    );
+    try {
+      return await this.client.send(
+        new QueryCommand({
+          TableName: config.dynamo.tableName,
+          KeyConditionExpression: 'arrangementId = :arrangementId',
+          ExpressionAttributeValues: {
+            ':arrangementId': arrangementId,
+          },
+        }),
+      );
+    } catch (err) {
+      if (err instanceof AppError) {
+        throw err;
+      }
+
+      throw new UpstreamServiceError('Failed to query plans from DynamoDB', { cause: err });
+    }
   }
 
   async createPlan(plan: Plan) {
-    return this.client.send(
-      new PutCommand({
-        TableName: config.dynamo.tableName,
-        Item: plan,
-      }),
-    );
+    try {
+      return await this.client.send(
+        new PutCommand({
+          TableName: config.dynamo.tableName,
+          Item: plan,
+        }),
+      );
+    } catch (err) {
+      if (err instanceof AppError) {
+        throw err;
+      }
+
+      throw new UpstreamServiceError('Failed to create plan in DynamoDB', { cause: err });
+    }
   }
 
   async updatePlan(plan: Plan) {
-    return this.client.send(
-      new PutCommand({
-        TableName: config.dynamo.tableName,
-        Item: plan,
-      }),
-    );
+    try {
+      return await this.client.send(
+        new PutCommand({
+          TableName: config.dynamo.tableName,
+          Item: plan,
+        }),
+      );
+    } catch (err) {
+      if (err instanceof AppError) {
+        throw err;
+      }
+
+      throw new UpstreamServiceError('Failed to update plan in DynamoDB', { cause: err });
+    }
   }
 }
