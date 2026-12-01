@@ -2,21 +2,33 @@ import { ValidationError } from '../errors/appError';
 import PlanRepository from './planRepository';
 import planService from './planService';
 
-jest.mock('./planRepository');
-
-const MockedPlanRepository = jest.mocked(PlanRepository);
-
-describe('planService', () => {
-  const mockRepositoryInstance = {
+jest.mock('./planRepository', () => {
+  const instance = {
     getPlan: jest.fn(),
     getPlansByArrangement: jest.fn(),
     createPlan: jest.fn(),
     updatePlan: jest.fn(),
   };
 
+  return {
+    __esModule: true,
+    default: jest.fn(() => instance),
+  };
+});
+
+describe('planService', () => {
+  const mockRepositoryInstance = jest.mocked(PlanRepository).mock.results[0]?.value as {
+    getPlan: jest.Mock;
+    getPlansByArrangement: jest.Mock;
+    createPlan: jest.Mock;
+    updatePlan: jest.Mock;
+  };
+
   beforeEach(() => {
-    jest.clearAllMocks();
-    MockedPlanRepository.mockImplementation(() => mockRepositoryInstance as unknown as PlanRepository);
+    mockRepositoryInstance.getPlan.mockReset();
+    mockRepositoryInstance.getPlansByArrangement.mockReset();
+    mockRepositoryInstance.createPlan.mockReset();
+    mockRepositoryInstance.updatePlan.mockReset();
   });
 
   describe('getPlan', () => {

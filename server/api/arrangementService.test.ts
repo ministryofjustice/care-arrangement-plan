@@ -2,23 +2,33 @@ import { ValidationError } from '../errors/appError';
 import ArrangementRepository from './arrangementRepository';
 import arrangementService from './arrangementService';
 
-jest.mock('./arrangementRepository');
-
-const MockedArrangementRepository = jest.mocked(ArrangementRepository);
-
-describe('arrangementService', () => {
-  const mockRepositoryInstance = {
+jest.mock('./arrangementRepository', () => {
+  const instance = {
     getArrangement: jest.fn(),
     createArrangement: jest.fn(),
     updateArrangement: jest.fn(),
     getArrangementsByUserId: jest.fn(),
   };
 
+  return {
+    __esModule: true,
+    default: jest.fn(() => instance),
+  };
+});
+
+describe('arrangementService', () => {
+  const mockRepositoryInstance = jest.mocked(ArrangementRepository).mock.results[0]?.value as {
+    getArrangement: jest.Mock;
+    createArrangement: jest.Mock;
+    updateArrangement: jest.Mock;
+    getArrangementsByUserId: jest.Mock;
+  };
+
   beforeEach(() => {
-    jest.clearAllMocks();
-    MockedArrangementRepository.mockImplementation(
-      () => mockRepositoryInstance as unknown as ArrangementRepository,
-    );
+    mockRepositoryInstance.getArrangement.mockReset();
+    mockRepositoryInstance.createArrangement.mockReset();
+    mockRepositoryInstance.updateArrangement.mockReset();
+    mockRepositoryInstance.getArrangementsByUserId.mockReset();
   });
 
   describe('getArrangement', () => {
@@ -63,6 +73,10 @@ describe('arrangementService', () => {
       expect(arrangementService.createArrangement).toBeDefined();
     });
 
+    it('throws ValidationError when arrangement is missing', async () => {
+      await expect(arrangementService.createArrangement(undefined as never)).rejects.toThrow(ValidationError);
+    });
+
     it('delegates to arrangementRepository.createArrangement', async () => {
       const arrangement = { id: 'arr-1' } as never;
       mockRepositoryInstance.createArrangement.mockResolvedValueOnce(arrangement);
@@ -75,6 +89,10 @@ describe('arrangementService', () => {
   describe('updateArrangement', () => {
     it('should be defined', () => {
       expect(arrangementService.updateArrangement).toBeDefined();
+    });
+
+    it('throws ValidationError when arrangement is missing', async () => {
+      await expect(arrangementService.updateArrangement(undefined as never)).rejects.toThrow(ValidationError);
     });
 
     it('delegates to arrangementRepository.updateArrangement', async () => {

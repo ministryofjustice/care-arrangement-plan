@@ -2,21 +2,33 @@ import { ValidationError } from '../errors/appError';
 import PdfRepository from './pdfRepository';
 import pdfService from './pdfService';
 
-jest.mock('./pdfRepository');
-
-const MockedPdfRepository = jest.mocked(PdfRepository);
-
-describe('pdfService', () => {
-  const mockRepositoryInstance = {
+jest.mock('./pdfRepository', () => {
+  const instance = {
     getPdf: jest.fn(),
     getPdfsByPlanId: jest.fn(),
     createPdf: jest.fn(),
     updatePdf: jest.fn(),
   };
 
+  return {
+    __esModule: true,
+    default: jest.fn(() => instance),
+  };
+});
+
+describe('pdfService', () => {
+  const mockRepositoryInstance = jest.mocked(PdfRepository).mock.results[0]?.value as {
+    getPdf: jest.Mock;
+    getPdfsByPlanId: jest.Mock;
+    createPdf: jest.Mock;
+    updatePdf: jest.Mock;
+  };
+
   beforeEach(() => {
-    jest.clearAllMocks();
-    MockedPdfRepository.mockImplementation(() => mockRepositoryInstance as unknown as PdfRepository);
+    mockRepositoryInstance.getPdf.mockReset();
+    mockRepositoryInstance.getPdfsByPlanId.mockReset();
+    mockRepositoryInstance.createPdf.mockReset();
+    mockRepositoryInstance.updatePdf.mockReset();
   });
 
   describe('getPdf', () => {

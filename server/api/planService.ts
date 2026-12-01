@@ -1,4 +1,5 @@
 import { ValidationError } from '../errors/appError';
+
 import PlanRepository, { Plan } from './planRepository';
 
 const planRepository = new PlanRepository();
