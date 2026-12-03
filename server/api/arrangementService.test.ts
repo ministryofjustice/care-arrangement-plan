@@ -25,6 +25,12 @@ describe('arrangementService', () => {
     getArrangementsByUserId: jest.Mock;
   };
 
+  const validArrangement = {
+    userId: 'user-1',
+    arrangementId: 'arr-1',
+    ttl: 1800000000,
+  };
+
   beforeEach(() => {
     mockRepositoryInstance.getArrangement.mockReset();
     mockRepositoryInstance.createArrangement.mockReset();
@@ -49,7 +55,7 @@ describe('arrangementService', () => {
       expect(mockRepositoryInstance.getArrangement).toHaveBeenCalledWith('user-1', 'arr-1');
     });
 
-    it('rethinks UpstreamServiceError from repository unchanged', async () => {
+    it('rethrows UpstreamServiceError from repository unchanged', async () => {
       const upstreamError = new UpstreamServiceError('DynamoDB unavailable');
       mockRepositoryInstance.getArrangement.mockRejectedValueOnce(upstreamError);
 
@@ -93,7 +99,7 @@ describe('arrangementService', () => {
     });
 
     it('delegates to arrangementRepository.createArrangement', async () => {
-      const arrangement = { id: 'arr-1' } as never;
+      const arrangement = { ...validArrangement } as never;
       mockRepositoryInstance.createArrangement.mockResolvedValueOnce(arrangement);
 
       await expect(arrangementService.createArrangement(arrangement)).resolves.toEqual(arrangement);
@@ -111,7 +117,7 @@ describe('arrangementService', () => {
     });
 
     it('delegates to arrangementRepository.updateArrangement', async () => {
-      const arrangement = { id: 'arr-1' } as never;
+      const arrangement = { ...validArrangement } as never;
       mockRepositoryInstance.updateArrangement.mockResolvedValueOnce(arrangement);
 
       await expect(arrangementService.updateArrangement(arrangement)).resolves.toEqual(arrangement);

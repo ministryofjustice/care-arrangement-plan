@@ -1,29 +1,36 @@
-import { AppError, NotFoundError, ValidationError } from '../errors/appError';
+import { NotFoundError, ValidationError } from '../errors/appError';
 
 import PlanRepository, { Plan } from './planRepository';
 
 const planRepository = new PlanRepository();
+
+const validatePlanPayload = (plan: Plan) => {
+  if (!plan || typeof plan !== 'object') {
+    throw new ValidationError('plan is required');
+  }
+  if (!plan.arrangementId?.trim() || !plan.planId?.trim()) {
+    throw new ValidationError('arrangementId and planId are required');
+  }
+  if (!plan.status?.trim() || !plan.createdDate?.trim() || !plan.updatedDate?.trim()) {
+    throw new ValidationError('status, createdDate, and updatedDate are required');
+  }
+  if (typeof plan.ttl !== 'number' || Number.isNaN(plan.ttl)) {
+    throw new ValidationError('ttl is required');
+  }
+};
 
 const getPlan = async (arrangementId: string, planId: string) => {
   if (!arrangementId?.trim() || !planId?.trim()) {
     throw new ValidationError('arrangementId and planId are required');
   }
 
-  try {
-    const result = await planRepository.getPlan(arrangementId, planId);
+  const result = await planRepository.getPlan(arrangementId, planId);
 
-    if (!result?.Item) {
-      throw new NotFoundError(`Plan ${planId} not found`);
-    }
-
-    return result.Item;
-  } catch (err) {
-    if (err instanceof AppError) {
-      throw err;
-    }
-
-    throw err;
+  if (!result?.Item) {
+    throw new NotFoundError(`Plan ${planId} not found`);
   }
+
+  return result.Item;
 };
 
 const getPlansByArrangement = async (arrangementId: string) => {
@@ -35,17 +42,13 @@ const getPlansByArrangement = async (arrangementId: string) => {
 };
 
 const createPlan = async (plan: Plan) => {
-  if (!plan) {
-    throw new ValidationError('plan is required');
-  }
+  validatePlanPayload(plan);
 
   return planRepository.createPlan(plan);
 };
 
 const updatePlan = async (plan: Plan) => {
-  if (!plan) {
-    throw new ValidationError('plan is required');
-  }
+  validatePlanPayload(plan);
 
   return planRepository.updatePlan(plan);
 };

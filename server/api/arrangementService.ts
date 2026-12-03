@@ -1,46 +1,43 @@
-import { AppError, NotFoundError, ValidationError } from '../errors/appError';
+import { NotFoundError, ValidationError } from '../errors/appError';
 
 import ArrangementRepository, { Arrangement } from './arrangementRepository';
 
 const arrangementRepository = new ArrangementRepository();
+
+const validateArrangementPayload = (arrangement: Arrangement) => {
+  if (!arrangement || typeof arrangement !== 'object') {
+    throw new ValidationError('arrangement is required');
+  }
+  if (!arrangement.userId?.trim() || !arrangement.arrangementId?.trim()) {
+    throw new ValidationError('userId and arrangementId are required');
+  }
+  if (typeof arrangement.ttl !== 'number' || Number.isNaN(arrangement.ttl)) {
+    throw new ValidationError('ttl is required');
+  }
+};
 
 const getArrangement = async (userId: string, arrangementId: string) => {
   if (!userId?.trim() || !arrangementId?.trim()) {
     throw new ValidationError('userId and arrangementId are required');
   }
 
-  try {
-    const result = await arrangementRepository.getArrangement(
-      userId,
-      arrangementId,
-    );
+  const result = await arrangementRepository.getArrangement(userId, arrangementId);
 
-    if (!result?.Item) {
-      throw new NotFoundError(`Arrangement ${arrangementId} not found`);
-    }
-
-    return result.Item;
-  } catch (err) {
-    if (err instanceof AppError) {
-      throw err;
-    }
-
-    throw err;
+  if (!result?.Item) {
+    throw new NotFoundError(`Arrangement ${arrangementId} not found`);
   }
+
+  return result.Item;
 };
 
 const createArrangement = async (arrangement: Arrangement) => {
-  if (!arrangement) {
-    throw new ValidationError('arrangement is required');
-  }
+  validateArrangementPayload(arrangement);
 
   return arrangementRepository.createArrangement(arrangement);
 };
 
 const updateArrangement = async (arrangement: Arrangement) => {
-  if (!arrangement) {
-    throw new ValidationError('arrangement is required');
-  }
+  validateArrangementPayload(arrangement);
 
   return arrangementRepository.updateArrangement(arrangement);
 };

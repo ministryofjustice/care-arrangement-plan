@@ -1,50 +1,62 @@
-import { Router } from 'express';
+import { NextFunction, Request, RequestHandler, Response, Router } from 'express';
+
+import { ValidationError } from '../errors/appError';
 
 import pdfService from './pdfService';
 
-const pdfRoutes = (router: Router) => {
-  router.post('/api/pdfs', async (request, response) => {
-    await pdfService.createPdf(request.body);
+const asyncHandler =
+  (fn: (request: Request, response: Response, next: NextFunction) => Promise<unknown>): RequestHandler =>
+  (request, response, next) => {
+    Promise.resolve(fn(request, response, next)).catch(next);
+  };
 
-    response.sendStatus(201);
-  });
+const getParam = (value: string | string[] | undefined, name: string): string => {
+  if (typeof value === 'string' && value.trim()) {
+    return value;
+  }
+  throw new ValidationError(`${name} is required`);
+};
+
+const pdfRoutes = (router: Router) => {
+  router.post(
+    '/api/pdfs',
+    asyncHandler(async (request, response) => {
+      await pdfService.createPdf(request.body);
+
+      response.sendStatus(201);
+    }),
+  );
 
   router.get(
     '/api/pdfs/plan/:planId',
-    async (request, response) => {
-      const { planId } = request.params;
+    asyncHandler(async (request, response) => {
+      const planId = getParam(request.params.planId, 'planId');
 
-      const pdfs = await pdfService.getPdfsByPlanId(
-        planId,
-      );
+      const pdfs = await pdfService.getPdfsByPlanId(planId);
 
-      response
-        .status(200)
-        .json(pdfs.Items ?? []);
-    },
+      response.status(200).json(pdfs.Items ?? []);
+    }),
   );
 
   router.get(
     '/api/pdfs/:userId/:pdfId',
-    async (request, response) => {
-      const { userId, pdfId } = request.params;
+    asyncHandler(async (request, response) => {
+      const userId = getParam(request.params.userId, 'userId');
+      const pdfId = getParam(request.params.pdfId, 'pdfId');
 
-      const pdf = await pdfService.getPdf(
-        userId,
-        pdfId,
-      );
+      const pdf = await pdfService.getPdf(userId, pdfId);
 
       response.status(200).json(pdf);
-    },
+    }),
   );
 
   router.put(
     '/api/pdfs',
-    async (request, response) => {
+    asyncHandler(async (request, response) => {
       await pdfService.updatePdf(request.body);
 
       response.sendStatus(204);
-    },
+    }),
   );
 };
 

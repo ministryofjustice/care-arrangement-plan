@@ -25,6 +25,14 @@ describe('pdfService', () => {
     updatePdf: jest.Mock;
   };
 
+  const validPdf = {
+    planId: 'plan-1',
+    pdfId: 'pdf-1',
+    s3Key: 'pdfs/plan-1/pdf-1.pdf',
+    generatedDate: '2026-01-01T00:00:00.000Z',
+    version: 1,
+  };
+
   beforeEach(() => {
     mockRepositoryInstance.getPdf.mockReset();
     mockRepositoryInstance.getPdfsByPlanId.mockReset();
@@ -93,7 +101,7 @@ describe('pdfService', () => {
     });
 
     it('delegates to pdfRepository.createPdf', async () => {
-      const pdf = { id: 'pdf-1' } as never;
+      const pdf = { ...validPdf } as never;
       mockRepositoryInstance.createPdf.mockResolvedValueOnce(pdf);
 
       await expect(pdfService.createPdf(pdf)).resolves.toEqual(pdf);
@@ -111,7 +119,7 @@ describe('pdfService', () => {
     });
 
     it('delegates to pdfRepository.updatePdf', async () => {
-      const pdf = { id: 'pdf-1' } as never;
+      const pdf = { ...validPdf } as never;
       mockRepositoryInstance.updatePdf.mockResolvedValueOnce(pdf);
 
       await expect(pdfService.updatePdf(pdf)).resolves.toEqual(pdf);

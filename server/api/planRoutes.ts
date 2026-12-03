@@ -1,51 +1,62 @@
-import { Router } from 'express';
+import { NextFunction, Request, RequestHandler, Response, Router } from 'express';
+
+import { ValidationError } from '../errors/appError';
 
 import planService from './planService';
 
-const planRoutes = (router: Router) => {
-  router.post('/api/plans', async (request, response) => {
-    await planService.createPlan(request.body);
+const asyncHandler =
+  (fn: (request: Request, response: Response, next: NextFunction) => Promise<unknown>): RequestHandler =>
+  (request, response, next) => {
+    Promise.resolve(fn(request, response, next)).catch(next);
+  };
 
-    response.sendStatus(201);
-  });
+const getParam = (value: string | string[] | undefined, name: string): string => {
+  if (typeof value === 'string' && value.trim()) {
+    return value;
+  }
+  throw new ValidationError(`${name} is required`);
+};
+
+const planRoutes = (router: Router) => {
+  router.post(
+    '/api/plans',
+    asyncHandler(async (request, response) => {
+      await planService.createPlan(request.body);
+
+      response.sendStatus(201);
+    }),
+  );
 
   router.get(
     '/api/plans/arrangement/:arrangementId',
-    async (request, response) => {
-      const { arrangementId } = request.params;
+    asyncHandler(async (request, response) => {
+      const arrangementId = getParam(request.params.arrangementId, 'arrangementId');
 
-      const plans =
-        await planService.getPlansByArrangement(
-          arrangementId,
-        );
+      const plans = await planService.getPlansByArrangement(arrangementId);
 
-      response
-        .status(200)
-        .json(plans.Items ?? plans);
-    },
+      response.status(200).json(plans.Items ?? plans);
+    }),
   );
 
   router.get(
     '/api/plans/:arrangementId/:planId',
-    async (request, response) => {
-      const { arrangementId, planId } = request.params;
+    asyncHandler(async (request, response) => {
+      const arrangementId = getParam(request.params.arrangementId, 'arrangementId');
+      const planId = getParam(request.params.planId, 'planId');
 
-      const plan = await planService.getPlan(
-        arrangementId,
-        planId,
-      );
+      const plan = await planService.getPlan(arrangementId, planId);
 
       response.status(200).json(plan);
-    },
+    }),
   );
 
   router.put(
     '/api/plans',
-    async (request, response) => {
+    asyncHandler(async (request, response) => {
       await planService.updatePlan(request.body);
 
       response.sendStatus(204);
-    },
+    }),
   );
 };
 
