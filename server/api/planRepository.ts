@@ -32,7 +32,7 @@ export default class PlanRepository {
     try {
       return await this.client.send(
         new GetCommand({
-          TableName: config.dynamo.tableName,
+          TableName: config.dynamo.plansTableName,
           Key: {
             arrangementId,
             planId,
@@ -52,7 +52,7 @@ export default class PlanRepository {
     try {
       return await this.client.send(
         new QueryCommand({
-          TableName: config.dynamo.tableName,
+          TableName: config.dynamo.plansTableName,
           KeyConditionExpression: 'arrangementId = :arrangementId',
           ExpressionAttributeValues: {
             ':arrangementId': arrangementId,
@@ -72,7 +72,7 @@ export default class PlanRepository {
     try {
       return await this.client.send(
         new PutCommand({
-          TableName: config.dynamo.tableName,
+          TableName: config.dynamo.plansTableName,
           Item: plan,
         }),
       );
@@ -89,7 +89,7 @@ export default class PlanRepository {
     try {
       return await this.client.send(
         new PutCommand({
-          TableName: config.dynamo.tableName,
+          TableName: config.dynamo.plansTableName,
           Item: plan,
         }),
       );

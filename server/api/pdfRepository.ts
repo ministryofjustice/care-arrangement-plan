@@ -24,7 +24,7 @@ export default class PdfRepository {
     try {
       return await this.client.send(
         new GetCommand({
-          TableName: config.dynamo.tableName,
+          TableName: config.dynamo.pdfsTableName,
           Key: {
             planId,
             pdfId,
@@ -44,7 +44,7 @@ export default class PdfRepository {
     try {
       return await this.client.send(
         new QueryCommand({
-          TableName: config.dynamo.tableName,
+          TableName: config.dynamo.pdfsTableName,
           KeyConditionExpression: 'planId = :planId',
           ExpressionAttributeValues: {
             ':planId': planId,
@@ -64,7 +64,7 @@ export default class PdfRepository {
     try {
       return await this.client.send(
         new PutCommand({
-          TableName: config.dynamo.tableName,
+          TableName: config.dynamo.pdfsTableName,
           Item: pdf,
         }),
       );
@@ -81,7 +81,7 @@ export default class PdfRepository {
     try {
       return await this.client.send(
         new PutCommand({
-          TableName: config.dynamo.tableName,
+          TableName: config.dynamo.pdfsTableName,
           Item: pdf,
         }),
       );

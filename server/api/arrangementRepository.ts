@@ -22,7 +22,7 @@ export default class ArrangementRepository {
     try {
       return await this.client.send(
         new GetCommand({
-          TableName: config.dynamo.tableName,
+          TableName: config.dynamo.arrangementsTableName,
           Key: {
             userId,
             arrangementId,
@@ -42,7 +42,7 @@ export default class ArrangementRepository {
     try {
       return await this.client.send(
         new QueryCommand({
-          TableName: config.dynamo.tableName,
+          TableName: config.dynamo.arrangementsTableName,
           KeyConditionExpression: 'userId = :userId',
           ExpressionAttributeValues: {
             ':userId': userId,
@@ -62,7 +62,7 @@ export default class ArrangementRepository {
     try {
       return await this.client.send(
         new PutCommand({
-          TableName: config.dynamo.tableName,
+          TableName: config.dynamo.arrangementsTableName,
           Item: arrangement,
         }),
       );
@@ -79,7 +79,7 @@ export default class ArrangementRepository {
     try {
       return await this.client.send(
         new PutCommand({
-          TableName: config.dynamo.tableName,
+          TableName: config.dynamo.arrangementsTableName,
           Item: arrangement,
         }),
       );
