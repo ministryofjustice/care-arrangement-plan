@@ -49,7 +49,7 @@ test.describe('Check Your Answers Summary Page', () => {
     await page.getByRole('button', { name: /continue/i }).click();
 
     // Verify children names are displayed
-    await expect(page.getByText('Test')).toBeVisible();
+    await expect(page.getByText('Test', { exact: true })).toBeVisible();
 
     // Verify adult names are displayed
     await expect(page.getByText(/Parent.*Guardian/)).toBeVisible();
@@ -198,7 +198,7 @@ test.describe('Check Your Answers Summary Page', () => {
     await page.getByRole('button', { name: /continue/i }).click();
 
     await expect(page).toHaveURL(/\/check-your-answers/);
-    await expect(page.getByText('Emma, Oliver and Sophia')).toBeVisible();
+    await expect(page.getByText('Emma, Oliver and Sophia', { exact: true })).toBeVisible();
   });
 
   test('should not show optional fields that were not completed', async ({ page }) => {
