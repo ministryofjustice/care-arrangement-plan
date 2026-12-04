@@ -11,7 +11,7 @@ const { ipKeyGenerator } = rateLimit as typeof rateLimit & {
   ipKeyGenerator: (ip: string, ipv6Subnet?: number | false) => string;
 };
 
-const clientKey = (req: Request) => (req.ip ? ipKeyGenerator(req.ip) : 'unknown');
+const clientKey = (req: Request) => req.ip ?? 'unknown';
 
 const setupRateLimit = () => {
   const router = Router();
