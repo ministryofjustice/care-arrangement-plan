@@ -31,7 +31,7 @@ const checkYourAnswersRoutes = (router: Router) => {
 
     addCompletedStep(request, FORM_STEPS.CHECK_YOUR_ANSWERS);
     response.render('pages/checkYourAnswers', {
-      title: request.__('checkYourAnswers.title'),
+      title: request.__('checkYourAnswers.title', { names: formattedChildrenNames(request) }),
       backLinkHref: getBackUrl(request.session, paths.TASK_LIST),
       values: {
         numberOfChildren,
