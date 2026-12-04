@@ -774,7 +774,8 @@
     }
   },
   "checkYourAnswers": {
-    "title": "Cynllun trefniadau plant ar gyfer",
+    "pageTitle": "Cynllun trefniadau plant gyda manylion y plentyn/plant",
+    "title": "Cynllun trefniadau plant ar gyfer {{{ names }}}",
     "livingAndVisiting": {
       "whichDaysOvernight": "Bydd y plant yn aros dros nos efo {{{ adult }}} ar {{ days }}",
       "whichDaysDaytimeVisits": "Bydd y plant yn cael ymweliadau yn ystod dydd efo {{{ adult }}} ar {{ days }}"

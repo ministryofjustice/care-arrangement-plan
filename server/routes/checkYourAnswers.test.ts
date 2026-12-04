@@ -1,6 +1,8 @@
 import { SessionData } from 'express-session';
+import { JSDOM } from 'jsdom';
 import request from 'supertest';
 
+import config from '../config';
 import paths from '../constants/paths';
 import testAppSetup from '../test-utils/testAppSetup';
 import { sessionMock } from '../test-utils/testMocks';
@@ -55,18 +57,37 @@ const session: Partial<SessionData> = {
 };
 
 describe(`GET ${paths.CHECK_YOUR_ANSWERS}`, () => {
-  it('should render check your answers page', () => {
+  beforeEach(() => {
+    delete sessionMock.lang;
+  });
+
+  it('should render the plan heading and browser title with the children names', async () => {
     Object.assign(sessionMock, structuredClone(session));
 
-    return request(app)
-      .get(paths.CHECK_YOUR_ANSWERS)
-      .expect('Content-Type', /html/)
-      .expect((response) => {
-        expect(response.text).toContain('Check your answers');
-        expect(response.text).toContain('Bob and Sam');
-        expect(response.text).toContain('James, Rachel and Jack');
-        expect(response.text).toContain('Special days');
-      });
+    const response = await request(app).get(paths.CHECK_YOUR_ANSWERS).expect('Content-Type', /html/);
+    const document = new JSDOM(response.text).window.document;
+
+    expect(document.querySelector('h1')).toHaveTextContent('Child arrangements plan for James, Rachel and Jack');
+    expect(document.title).toContain('Child arrangement plan with child(ren) details');
+    expect(response.text).toContain('Bob and Sam');
+    expect(response.text).toContain('James, Rachel and Jack');
+    expect(response.text).toContain('Special days');
+  });
+
+  it('should render the Welsh plan heading and browser title', async () => {
+    config.includeWelshLanguage = true;
+    const welshApp = testAppSetup();
+    Object.assign(sessionMock, structuredClone(session));
+
+    const response = await request(welshApp)
+      .get(`${paths.CHECK_YOUR_ANSWERS}?lang=cy`)
+      .expect('Content-Type', /html/);
+    const document = new JSDOM(response.text).window.document;
+
+    expect(document.querySelector('h1')).toHaveTextContent(
+      'Cynllun trefniadau plant ar gyfer James, Rachel a/ac Jack',
+    );
+    expect(document.title).toContain('Cynllun trefniadau plant gyda manylion y plentyn/plant');
   });
 
   it('should render changeover items and travel information as unordered lists', () => {
