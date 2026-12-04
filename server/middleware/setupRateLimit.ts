@@ -5,11 +5,6 @@ import type { Request, Response } from 'express-serve-static-core';
 import config from '../config';
 import createRedisStore from '../utils/redisStoreFactory';
 
-// v8 attaches ipKeyGenerator to the default export. A custom key that reads
-// req.ip must call it, or startup fails with ERR_ERL_KEY_GEN_IPV6.
-const { ipKeyGenerator } = rateLimit as typeof rateLimit & {
-  ipKeyGenerator: (ip: string, ipv6Subnet?: number | false) => string;
-};
 
 const clientKey = (req: Request) => req.ip ?? 'unknown';
 
