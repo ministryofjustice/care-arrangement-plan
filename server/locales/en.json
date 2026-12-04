@@ -774,7 +774,8 @@
     }
   },
   "checkYourAnswers": {
-    "title": "Check your answers",
+    "pageTitle": "Child arrangement plan with child(ren) details",
+    "title": "Child arrangements plan for {{{ names }}}",
     "livingAndVisiting": {
       "whichDaysOvernight": "The children will stay overnight with {{{ adult }}} on {{ days }}",
       "whichDaysDaytimeVisits": "The children will have daytime visits with {{{ adult }}} on {{ days }}"
