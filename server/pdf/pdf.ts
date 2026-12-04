@@ -31,6 +31,26 @@ type SupportToken = {
   email?: string;
 };
 
+type LinkCopy = {
+  text: string;
+  href: string;
+};
+
+export const getLinkCopies = (value: string): LinkCopy[] => {
+  const pattern = /(?:https?:\/\/|www\.)\S+|[^\s@]+@[^\s@]+\.[^\s@]+/g;
+
+  return [...value.matchAll(pattern)].map((match) => {
+    const text = match[0].replace(/^[(|<|&lt;]+|[.|,|)|\n|&gt;]+$/g, '');
+    if (text.startsWith('www.')) {
+      return { text, href: `https://${text}` };
+    }
+    if (!text.startsWith('http') && text.includes('@')) {
+      return { text, href: `mailto:${text}` };
+    }
+    return { text, href: text };
+  });
+};
+
 class Pdf {
   public readonly document: jsPDF;
   public readonly request: Request;
@@ -340,9 +360,7 @@ class Pdf {
         const width = this.getTextWidth({ text: token.text, size, style: token.style });
         this.addText({ text: token.text, x, y: this.currentY, size, style: token.style });
         if (token.underline) {
-          this.document.setDrawColor(0, 0, 0);
-          this.document.setLineWidth(0.3);
-          this.document.line(x, this.currentY + 0.7, x + width, this.currentY + 0.7);
+          this.underlineLink(x, this.currentY, width);
         }
         x += width;
       });
@@ -368,6 +386,69 @@ class Pdf {
     this.document.setFillColor(0, 0, 0);
   }
 
+  private underlineLink(x: number, baseline: number, width: number) {
+    this.document.setDrawColor(0, 0, 0);
+    this.document.setLineWidth(0.3);
+    this.document.line(x, baseline + 0.7, x + width, baseline + 0.7);
+  }
+
+  drawLinkedLine(
+    line: string,
+    x: number,
+    y: number,
+    size: number,
+    style: FontStyles,
+    links: LinkCopy[],
+    startedLink?: LinkCopy,
+  ) {
+    let currentX = x;
+    let started = startedLink;
+    this.document.setFontSize(size).setFont(FONT, style);
+
+    line
+      .trim()
+      .split(/(\s+)/)
+      .forEach((word) => {
+        const nextLink = links[0];
+        const matches = RegExp(/^(\(|<|&lt;)?(.*?)(\.|,|\)|\n|&gt;)?$/).exec(word);
+        const leadingPunctuation = matches?.[1] || '';
+        const wordWithoutPunctuation = matches?.[2] ?? '';
+        const trailingPunctuation = matches?.[3] || '';
+
+        if (leadingPunctuation) {
+          this.document.text(leadingPunctuation, currentX, y);
+          currentX += this.getTextWidth({ text: leadingPunctuation, size, style });
+        }
+
+        const looksLikeLinkStart =
+          /^(https?:\/\/|www\.)/.test(wordWithoutPunctuation) || wordWithoutPunctuation.includes('@');
+        const beginsLink = Boolean(
+          wordWithoutPunctuation && looksLikeLinkStart && !started && nextLink?.text.startsWith(wordWithoutPunctuation),
+        );
+        const continuesLink = Boolean(wordWithoutPunctuation && started?.text.startsWith(wordWithoutPunctuation));
+        const activeLink = beginsLink ? nextLink : continuesLink ? started : undefined;
+        const width = this.getTextWidth({ text: wordWithoutPunctuation, size, style });
+
+        if (activeLink) {
+          this.document.textWithLink(wordWithoutPunctuation, currentX, y, { url: activeLink.href });
+          this.underlineLink(currentX, y, width);
+          const rest = activeLink.text.slice(wordWithoutPunctuation.length);
+          started = rest.length === 0 ? undefined : { text: rest, href: activeLink.href };
+          if (rest.length === 0) links.shift();
+        } else if (wordWithoutPunctuation) {
+          this.document.text(wordWithoutPunctuation, currentX, y);
+        }
+        currentX += width;
+
+        if (trailingPunctuation) {
+          this.document.text(trailingPunctuation, currentX, y);
+          currentX += this.getTextWidth({ text: trailingPunctuation, size, style });
+        }
+      });
+
+    return started;
+  }
+
   private addUrlizedParagraph(
     {
       text,
@@ -378,52 +459,14 @@ class Pdf {
       size: number;
       style: FontStyles;
     },
-    urls: string[],
+    links: LinkCopy[],
     left = MARGIN_WIDTH,
   ) {
-    this.document.setFontSize(size).setFont(FONT, style);
-
-    let startedUrl: string;
+    let startedLink: LinkCopy | undefined;
 
     text.forEach((line) => {
       this.currentY += size * LINE_HEIGHT_RATIO * MM_PER_POINT;
-      let currentX = left;
-
-      line
-        .trim()
-        .split(/(\s+)/)
-        .forEach((word) => {
-          const nextUrl = urls[0];
-
-          const matches = RegExp(/^(\(|<|&lt;)?(.*?)(\.|,|\)|\n|&gt;)?$/).exec(word);
-
-          const leadingPunctuation = matches[1] || '';
-          const wordWithoutPunctuation = matches[2];
-          const trailingPunctuation = matches[3] || '';
-
-          if (leadingPunctuation) {
-            this.document.text(leadingPunctuation, currentX, this.currentY);
-            currentX += this.getTextWidth({ text: leadingPunctuation, size, style });
-          }
-
-          if (nextUrl?.startsWith(wordWithoutPunctuation) || startedUrl?.endsWith(wordWithoutPunctuation)) {
-            startedUrl = nextUrl;
-            this.document.textWithLink(wordWithoutPunctuation, currentX, this.currentY, { url: nextUrl });
-          } else {
-            this.document.text(wordWithoutPunctuation, currentX, this.currentY);
-          }
-          currentX += this.getTextWidth({ text: wordWithoutPunctuation, size, style });
-
-          if (startedUrl?.endsWith(wordWithoutPunctuation)) {
-            startedUrl = undefined;
-            urls.shift();
-          }
-
-          if (trailingPunctuation) {
-            this.document.text(trailingPunctuation, currentX, this.currentY);
-            currentX += this.getTextWidth({ text: trailingPunctuation, size, style });
-          }
-        });
+      startedLink = this.drawLinkedLine(line, left, this.currentY, size, style, links, startedLink);
     });
   }
 
@@ -443,14 +486,12 @@ class Pdf {
 
     if (inset) this.drawInsetBar(blockTop, size, textLines.length);
 
-    if (urlize) {
-      const urls = (text.match(/https?:\/\/\S+/g) || []).map((url) =>
-        url.replace(/^[(|<|&lt;]+|[.|,|)|\n|&gt;]+$/g, ''),
-      );
-      this.addUrlizedParagraph({ text: textLines, size, style }, urls, left);
+    const links = getLinkCopies(text);
+    if (urlize || links.length > 0) {
+      this.addUrlizedParagraph({ text: textLines, size, style }, links, left);
 
-      if (urls.length !== 0) {
-        logger.error('URL was not linked in PDF. URL missed: ' + urls);
+      if (links.length !== 0) {
+        logger.error('URL was not linked in PDF. URL missed: ' + links.map((link) => link.text));
       }
     } else {
       this.currentY += size * LINE_HEIGHT_RATIO * MM_PER_POINT;
