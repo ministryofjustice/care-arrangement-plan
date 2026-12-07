@@ -7,7 +7,7 @@ import {
   PARAGRAPH_SPACE,
 } from '../../constants/pdfConstants';
 import FontStyles from '../fontStyles';
-import Pdf from '../pdf';
+import Pdf, { getLinkCopies } from '../pdf';
 
 import TextComponent from './text';
 
@@ -136,6 +136,8 @@ class BulletList extends TextComponent {
   private drawBullet(item: BulletText, index: number) {
     const lineHeight = this.lineHeight();
     const textX = MARGIN_WIDTH + this.markerWidth();
+    const links = getLinkCopies(typeof item === 'string' ? item : `${item.bold} ${item.text}`);
+    let startedLink: { text: string; href: string } | undefined;
 
     this.layoutItem(item).forEach((line, lineIndex) => {
       this.pdf.currentY += lineHeight;
@@ -149,15 +151,34 @@ class BulletList extends TextComponent {
         });
       }
 
+      if (typeof item === 'string' && (links.length > 0 || startedLink)) {
+        startedLink = this.pdf.drawLinkedLine(
+          line[0].text,
+          textX,
+          this.pdf.currentY,
+          MAIN_TEXT_SIZE,
+          FontStyles.NORMAL,
+          links,
+          startedLink,
+        );
+        return;
+      }
+
       let x = textX;
       line.forEach((token) => {
-        this.pdf.addText({
-          text: token.text,
-          x,
-          y: this.pdf.currentY,
-          size: MAIN_TEXT_SIZE,
-          style: token.style,
-        });
+        const bare = token.text.replace(/^[(|<|&lt;]+|[.|,|)|\n|&gt;]+$/g, '');
+        const link = links.find((candidate) => candidate.text === bare);
+        if (link) {
+          this.pdf.drawLinkedLine(token.text, x, this.pdf.currentY, MAIN_TEXT_SIZE, token.style, [link]);
+        } else {
+          this.pdf.addText({
+            text: token.text,
+            x,
+            y: this.pdf.currentY,
+            size: MAIN_TEXT_SIZE,
+            style: token.style,
+          });
+        }
         x += this.pdf.getTextWidth({ text: token.text, size: MAIN_TEXT_SIZE, style: token.style });
       });
     });

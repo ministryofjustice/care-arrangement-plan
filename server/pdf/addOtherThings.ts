@@ -9,14 +9,14 @@ import { whatOtherThingsMatter } from '../utils/formattedAnswersForPdf';
 
 import BulletListComponent from './components/bulletList';
 import DoYouAgreeComponent from './components/doYouAgree';
-import SplittableTextComponent from './components/splittableText';
 import TextboxComponent from './components/textbox';
 import FontStyles from './fontStyles';
+import keepQuestionTogether from './keepQuestionTogether';
 import Pdf from './pdf';
 
 const addOtherThings = (pdf: Pdf) => {
   const request = pdf.request;
-  new BulletListComponent(pdf, {
+  const bullets = new BulletListComponent(pdf, {
     initialText: [
       {
         text: request.__('sharePlan.otherThings.sectionTitle'),
@@ -49,28 +49,20 @@ const addOtherThings = (pdf: Pdf) => {
       request.__('sharePlan.otherThings.whatOtherThingsMatter.friendsAndFamily'),
       request.__('sharePlan.otherThings.whatOtherThingsMatter.otherContact'),
     ],
-  }).addComponentToDocument();
+  });
 
-  new SplittableTextComponent(pdf, [
-    {
-      text: whatOtherThingsMatter(request),
-      size: MAIN_TEXT_SIZE,
-      style: FontStyles.NORMAL,
-      bottomPadding: PARAGRAPH_SPACE,
-      splittable: true,
-    },
-  ]).addComponentToDocument();
+  const agree = new DoYouAgreeComponent(pdf, request.__('sharePlan.yourProposedPlan.doYouAgree'));
 
-  new DoYouAgreeComponent(pdf, request.__('sharePlan.yourProposedPlan.doYouAgree')).addComponentToDocument();
-
-  new TextboxComponent(pdf, [
+  const textbox = new TextboxComponent(pdf, [
     {
       text: request.__('sharePlan.yourProposedPlan.doNotAgree.otherThings.whatOtherThingsMatter'),
       size: MAIN_TEXT_SIZE,
       style: FontStyles.NORMAL,
       bottomPadding: PARAGRAPH_SPACE,
     },
-  ]).addComponentToDocument();
+  ]);
+
+  keepQuestionTogether(pdf, [], whatOtherThingsMatter(request), [agree, textbox], [bullets]);
 };
 
 export default addOtherThings;

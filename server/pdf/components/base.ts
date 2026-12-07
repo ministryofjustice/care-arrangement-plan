@@ -15,6 +15,10 @@ abstract class Base {
     }
   }
 
+  measuredHeight() {
+    return this.getComponentHeight();
+  }
+
   protected abstract handleComponentOverflowingPage(): void;
 
   protected abstract getComponentHeight(): number;

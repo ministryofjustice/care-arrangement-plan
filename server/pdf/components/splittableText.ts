@@ -1,6 +1,6 @@
 import { Paragraph } from '../../@types/pdf';
 import { LINE_HEIGHT_RATIO, MM_PER_POINT } from '../../constants/pdfConstants';
-import logger from '../../logging/logger'
+import logger from '../../logging/logger';
 import Pdf from '../pdf';
 
 type SplittableParagraph = Paragraph & { splittable?: boolean };
@@ -64,14 +64,18 @@ class SplittableText {
     this.stagedParagraphsToAdd.push(paragraph);
   }
 
+  height() {
+    return this.splitParagraphs().reduce((total, paragraph) => total + this.pdf.getParagraphHeight(paragraph), 0);
+  }
+
+  private splitParagraphs() {
+    return this.paragraphs.flatMap((paragraph) =>
+      paragraph.splittable ? this.splitParagraph(paragraph) : [paragraph],
+    );
+  }
+
   addComponentToDocument() {
-    const splitParagraphs: PotentialNewPageParagraph[] = this.paragraphs.flatMap((paragraph) => {
-      if (paragraph.splittable) {
-        return this.splitParagraph(paragraph);
-      } else {
-        return paragraph;
-      }
-    });
+    const splitParagraphs: PotentialNewPageParagraph[] = this.splitParagraphs();
 
     splitParagraphs.forEach((paragraph) => {
       if (paragraph.canStartNewPage) {

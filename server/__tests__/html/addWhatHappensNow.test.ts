@@ -4,7 +4,7 @@ import addWhatHappensNow from '../../html/addWhatHappensNow';
 import en from '../../locales/en.json';
 import { validateHtmlStructure } from '../../test-utils/htmlUtils';
 
-const translate = (key: string): string => {
+const translate = (key: string, options?: Record<string, string>): string => {
   const value = key.split('.').reduce<unknown>((current, part) => {
     if (current && typeof current === 'object' && part in current) {
       return (current as Record<string, unknown>)[part];
@@ -17,10 +17,15 @@ const translate = (key: string): string => {
     throw new Error(`Missing translation for ${key}`);
   }
 
-  return value;
+  if (!options) return value;
+
+  return value.replace(/{{{?\s*(\w+)\s*}}}?/g, (_, name: string) => options[name] ?? '');
 };
 
-const request = { __: translate } as Request;
+const request = {
+  __: translate,
+  session: { namesOfChildren: ['Amelia', 'Noah'], initialAdultName: 'Bob' },
+} as Request;
 
 describe('addWhatHappensNow', () => {
   const html = addWhatHappensNow(request);
@@ -49,7 +54,7 @@ describe('addWhatHappensNow', () => {
       '<strong> As with all parts of this document, you don&#039;t have to complete this section if you don’t want to.</strong>',
     );
     expect(html).toContain('class="joint-agreement-declaration"');
-    expect(html).toContain('As parents of Jason');
+    expect(html).toContain('As parents of Amelia and Noah');
     expect(html).toContain('best interests come first.');
 
     ['Name', 'Signature', 'Date'].forEach((label) => {
@@ -70,7 +75,7 @@ describe('addWhatHappensNow', () => {
     expect(html).toContain('<a href="https://www.gov.uk/find-legal-advice">www.gov.uk/find-legal-advice</a>.');
 
     expect(html).toContain('<h2>What to do next</h2>');
-    expect(html).toContain('You can send this proposed child arrangements plan back to Harrison.');
+    expect(html).toContain('You can send this proposed child arrangements plan back to Bob.');
     expect(html).toContain('<strong>Any plan you make using this form is not legally binding.</strong>');
     expect(html).toContain(
       'The other person does not have to do what it says and either of you can suggest changes to it at any time.',
