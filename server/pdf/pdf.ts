@@ -200,13 +200,57 @@ class Pdf {
     return fullWidth - SUPPORT_BOX_WIDTH - SUPPORT_BOX_GAP;
   }
 
+  private pendingHeading: Paragraph[] | undefined;
+
+  setPendingHeading(paragraphs: Paragraph[]) {
+    this.drawPendingHeading();
+    this.pendingHeading = paragraphs;
+  }
+
+  pendingHeadingHeight() {
+    return (this.pendingHeading ?? []).reduce((total, paragraph) => total + this.getParagraphHeight(paragraph), 0);
+  }
+
+  // A section heading is held until the question under it is placed, so the heading
+  // moves with that question instead of being left at the bottom of the previous page.
+  drawPendingHeading() {
+    const paragraphs = this.pendingHeading;
+    if (!paragraphs?.length) return;
+
+    this.pendingHeading = undefined;
+    const height = paragraphs.reduce((total, paragraph) => total + this.getParagraphHeight(paragraph), 0);
+    if (this.currentY > HEADER_HEIGHT && this.heightWillOverflowDocument(height)) {
+      this.addPage();
+    }
+    paragraphs.forEach((paragraph) => this.addParagraph(paragraph));
+  }
+
+  // Keep a block that still fits on one page from splitting across the footer.
+  // A block already at the top of a page stays there, so a question taller than one
+  // page can still break instead of leaving a blank page.
+  startOnNextPageIfNeeded(followingHeight: number) {
+    const height = this.pendingHeadingHeight() + followingHeight;
+    if (this.currentY > HEADER_HEIGHT && this.heightWillOverflowDocument(height)) {
+      this.addPage();
+    }
+  }
+
+  private addPage() {
+    this.document.addPage();
+    this.currentY = HEADER_HEIGHT;
+  }
+
   heightWillOverflowDocument(height: number) {
     return height + this.currentY > this.document.internal.pageSize.getHeight() - FOOTER_HEIGHT;
   }
 
+  usableContentHeight() {
+    return this.document.internal.pageSize.getHeight() - FOOTER_HEIGHT - HEADER_HEIGHT;
+  }
+
   createNewPage() {
-    this.document.addPage();
-    this.currentY = HEADER_HEIGHT;
+    this.drawPendingHeading();
+    this.addPage();
   }
 
   drawBorder(x: number, y: number, xSize: number, ySize: number) {
