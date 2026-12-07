@@ -156,4 +156,38 @@ const logQuickExit = (req: Request, exitPage: string) => {
   logEvent(UserEvents.QUICK_EXIT, eventData);
 };
 
-export { logDownload, logEvent, logLinkClick, logPageExit, logPageVisit, logQuickExit };
+/**
+ * Logs an 'exception' event.
+ * @param req - Express request object
+ * @param description - Error description (capped at 100 chars for GA4 compatibility)
+ * @param fatal - Whether the exception is fatal
+ * @param currentPage - Optional page path where the exception occurred
+ */
+const logException = (
+  req: Request,
+  description: string,
+  fatal = false,
+  currentPage?: string,
+) => {
+  // Generate privacy-preserving hashed identifier
+  const hashedUserId = generateHashedIdentifier(req.ip, req.get('user-agent'));
+
+  const eventData: Record<string, string | number> = {
+    hashed_user_id: hashedUserId,
+    description: description.slice(0, 100),
+    fatal: String(fatal),
+    page: currentPage || req.path,
+  };
+
+  logEvent(UserEvents.EXCEPTION, eventData);
+};
+
+export {
+  logDownload,
+  logEvent,
+  logException,
+  logLinkClick,
+  logPageExit,
+  logPageVisit,
+  logQuickExit,
+};
