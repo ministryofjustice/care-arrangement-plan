@@ -251,9 +251,11 @@ class Pdf {
       return;
     }
 
-    // Transport has no italic face, so shear the upright glyphs. jsPDF combines a caller
-    // matrix with the line position, which would also slide the line sideways, so each
-    // line cancels that shift and stays on the same left edge as upright text.
+    // Transport has no italic face, so shear the upright glyphs. jsPDF only applies a
+    // matrix passed as options.angle; a Matrix in the transform argument is ignored
+    // unless advanced API mode is on, and one passed as the options argument throws.
+    // It then combines that matrix with the line position, which would also slide the
+    // line sideways, so each line cancels that shift and stays on the same left edge.
     const skew = Math.tan((12 * Math.PI) / 180);
     const scaleFactor = this.document.internal.scaleFactor;
     const pageHeight = this.document.internal.pageSize.getHeight() * scaleFactor;
@@ -263,7 +265,7 @@ class Pdf {
       const lineY = y + index * lineHeight;
       const pdfY = pageHeight - lineY * scaleFactor;
       const matrix = this.document.Matrix(1, 0, skew, 1, -pdfY * skew, 0);
-      this.document.text(line, x, lineY, undefined, matrix);
+      this.document.text(line, x, lineY, { angle: matrix });
     });
   }
 

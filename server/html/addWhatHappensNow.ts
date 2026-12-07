@@ -1,5 +1,7 @@
 import { Request } from 'express';
 
+import { formattedChildrenNames } from '../utils/sessionHelpers';
+
 const escapeHtmlText = (text: string): string => {
   return text
     .replace(/&/g, '&amp;')
@@ -86,7 +88,7 @@ const addWhatHappensNow = (request: Request): string => {
   html += `  <h2>${text(request.__(`${jointAgreement}.title`))}</h2>\n`;
   html += `  <p>${text(request.__(`${jointAgreement}.intro`))}</p>\n`;
   html += `  <p>${paragraphWithBoldSentence(signBelow, 'second')}</p>\n`;
-  html += `  <p class="joint-agreement-declaration">${text(request.__(`${jointAgreement}.declarationText`))}</p>\n`;
+  html += `  <p class="joint-agreement-declaration">${text(request.__(`${jointAgreement}.declarationText`, { childrenNames: formattedChildrenNames(request) }))}</p>\n`;
   html += signatureFields(request);
 
   html += `  <h3>${text(request.__(`${jointAgreement}.legalStatus.title`))}</h3>\n`;
@@ -94,7 +96,7 @@ const addWhatHappensNow = (request: Request): string => {
   html += `  <p>${text(request.__(`${jointAgreement}.legalStatus.legallyBinding`))}</p>\n`;
 
   html += `  <h2>${text(request.__(`${whatToDoNext}.title`))}</h2>\n`;
-  html += `  <p>${text(request.__(`${whatToDoNext}.intro`))}</p>\n`;
+  html += `  <p>${text(request.__(`${whatToDoNext}.intro`, { senderName: request.session.initialAdultName }))}</p>\n`;
   html += `  <p>${paragraphWithBoldSentence(legallyBinding, 'first')}</p>\n`;
 
   html += `  <h3>${text(request.__(`${whatToDoNext}.cannotReachAnAgreement.title`))}</h3>\n`;

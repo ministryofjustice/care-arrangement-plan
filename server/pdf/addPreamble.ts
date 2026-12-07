@@ -4,7 +4,7 @@ import {
   MAIN_TEXT_SIZE,
   NO_SPACE,
   PARAGRAPH_SPACE,
-  SUB_HEADING_SIZE
+  SUB_HEADING_SIZE,
 } from '../constants/pdfConstants';
 import { formattedChildrenNames } from '../utils/sessionHelpers';
 
@@ -149,7 +149,9 @@ const addPreamble = (pdf: Pdf) => {
       request.__('sharePlan.beforeYouStart.howToRespond.options.suggestedPlan'),
       request.__('sharePlan.beforeYouStart.howToRespond.options.markYourChoice'),
       request.__('sharePlan.beforeYouStart.howToRespond.options.addYourComments'),
-      request.__('sharePlan.beforeYouStart.howToRespond.options.completedDocument'),
+      request.__('sharePlan.beforeYouStart.howToRespond.options.completedDocument', {
+        senderName: request.session.initialAdultName,
+      }),
     ],
   }).addComponentToDocument();
 
@@ -162,7 +164,7 @@ const addPreamble = (pdf: Pdf) => {
       }),
       size: ADDITIONAL_SUB_HEADING_SIZE,
       style: FontStyles.BOLD,
-      bottomPadding: NO_SPACE,
+      bottomPadding: PARAGRAPH_SPACE,
     },
     {
       text: request.__('sharePlan.suggested.intro', {

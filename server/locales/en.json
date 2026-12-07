@@ -929,7 +929,7 @@
           "suggestedPlan": "Read each section of the suggested plan.",
           "markYourChoice": "Mark your choice to show if you agree or disagree.",
           "addYourComments": "Add your comments if you want to suggest a change.",
-          "completedDocument": "Send the completed document back to Harrison."
+          "completedDocument": "Send the completed document back to {{{ senderName }}}."
         }
       }
     },
@@ -994,17 +994,17 @@
       "title": "Education",
       "schoolInfo": {
         "question": "How should information from the school be shared?",
-        "description": "For example, school emails, reports, and emergency communications. Harrison did not provide an answer.",
+        "description": "For example, school emails, reports, and emergency communications.",
         "doNotAgree": "If you do not agree, suggest how information from the school should be shared"
       },
       "routineDecisions": {
         "question": "How will routine decisions about education be made?",
-        "description": "For example, day-to-day decisions like homework, school trips, and uniform. Harrison did not provide an answer.",
+        "description": "For example, day-to-day decisions like homework, school trips, and uniform.",
         "doNotAgree": "If you do not agree, suggest how routine decisions about education should be made"
       },
       "schoolMeetings": {
         "question": "Who will attend school meetings and activities?",
-        "description": "For example, parents' evenings, school meetings, school trips, and extracurricular activities. Harrison did not provide an answer.",
+        "description": "For example, parents' evenings, school meetings, school trips, and extracurricular activities.",
         "doNotAgree": "If you do not agree, suggest who will attend school meetings and activities"
       }
     },
@@ -1013,12 +1013,12 @@
       "title": "Health",
       "routineDecisions": {
         "question": "How will routine decisions about the children's health be made?",
-        "description": "For example, booking routine check-ups, picking up prescriptions, or managing minor illnesses. Harrison did not provide an answer.",
+        "description": "For example, booking routine check-ups, picking up prescriptions, or managing minor illnesses.",
         "doNotAgree": "If you do not agree, suggest how routine decisions about the children's health should be made"
       },
       "healthNeeds": {
         "question": "What health needs should parents be aware of?",
-        "description": "For example, health routines, medical conditions, medications, appointments, and specialist support. Harrison did not provide an answer.",
+        "description": "For example, health routines, medical conditions, medications, appointments, and specialist support.",
         "doNotAgree": "If you do not agree, suggest what health needs parents should be aware of"
       }
     },
@@ -1073,7 +1073,7 @@
         "title": "Joint agreement",
         "intro": "Now that you have recorded your decisions, you should download or print a copy of this plan so you both have one.",
         "signBelowToConfirm": "You can both sign below to confirm your joint commitment to what you have agreed. As with all parts of this document, you don't have to complete this section if you don’t want to.",
-        "declarationText": "“As parents of Jason, we jointly accept responsibility for their future welfare, stability, development and happiness. We have discussed and agreed the arrangements laid out in this Plan and commit ourselves to these arrangements. We have also discussed these arrangements with our children. We will jointly re-visit these arrangements in future, as necessary. In this way we will take account of changing circumstances and ensure that our children’s best interests come first.”",
+        "declarationText": "“As parents of {{{ childrenNames }}}, we jointly accept responsibility for their future welfare, stability, development and happiness. We have discussed and agreed the arrangements laid out in this Plan and commit ourselves to these arrangements. We have also discussed these arrangements with our children. We will jointly re-visit these arrangements in future, as necessary. In this way we will take account of changing circumstances and ensure that our children’s best interests come first.”",
         "Name": "Name",
         "Signature": "Signature",
         "Date": "Date",
@@ -1085,7 +1085,7 @@
       },
       "whatToDoNext": {
         "title": "What to do next",
-        "intro": "You can send this proposed child arrangements plan back to Harrison. You should try to create a written record of what you have both agreed.",
+        "intro": "You can send this proposed child arrangements plan back to {{{ senderName }}}. You should try to create a written record of what you have both agreed.",
         "legallyBinding": "Any plan you make using this form is not legally binding. The other person does not have to do what it says and either of you can suggest changes to it at any time.",
         "cannotReachAnAgreement": {
           "title": "If you cannot reach an agreement",
