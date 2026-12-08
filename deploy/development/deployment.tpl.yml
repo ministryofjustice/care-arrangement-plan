@@ -100,10 +100,22 @@ spec:
                   name: care-arrangement-plan-opensearch-proxy-url
                   key: proxy_url
 
-            - name: DYNAMODB_TABLE_NAME
+            - name: DYNAMODB_ARRANGEMENTS_TABLE_NAME
               valueFrom:
                 secretKeyRef:
-                  name: cap-dynamodb-output
+                  name: cap-dynamodb-arrangements-output
+                  key: table_name
+
+            - name: DYNAMODB_PLANS_TABLE_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: cap-dynamodb-plans-output
+                  key: table_name
+
+            - name: DYNAMODB_PDFS_TABLE_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: cap-dynamodb-pdfs-output
                   key: table_name
             
             - name: AWS_REGION
