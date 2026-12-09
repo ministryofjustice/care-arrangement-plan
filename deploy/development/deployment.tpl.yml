@@ -29,7 +29,7 @@ spec:
 
     spec:
       terminationGracePeriodSeconds: 35
-      serviceAccountName: cd-serviceaccount
+      serviceAccountName: care-arrangement-plan-service-pod
 
       containers:
         - name: node
