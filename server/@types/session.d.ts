@@ -140,6 +140,10 @@ export type CAPSession = {
     planReview?: {
       months?: number;
       years?: number;
-    };
+    }; 
+  };
+  rulesAndBehaviour?: {
+    noDecisionRequired?: boolean;
+    answer?: string;
   };
 };

@@ -554,3 +554,14 @@ export const educationSchoolMeetings = (request: Request) => {
 
   return suggestedEducationAnswer(request, initialAdultName, suggestion);
 };
+
+export const rulesAndBehaviour = (request: Request) => {
+  const { rulesAndBehaviour: rules, initialAdultName } = request.session;
+  if (!rules) return undefined;
+
+  if (rules.noDecisionRequired) {
+    return request.__('sharePlan.yourProposedPlan.senderSuggestedDoNotDecide', { senderName: initialAdultName });
+  }
+
+  return rules.answer;
+};

@@ -15,6 +15,7 @@ import {
   getBetweenHouseholdsComplete,
   itemsForChangeoverComplete,
   mostlyLiveComplete,
+  rulesAndBehaviourComplete,
   travelAbroadComplete,
   travelDocumentsComplete,
   travelInformationComplete,
@@ -41,6 +42,7 @@ const taskListRoutes = (router: Router) => {
     const isTravelInformationComplete = travelInformationComplete(request.session);
     const isWhatWillHappenComplete = whatWillHappenComplete(request.session);
     const isWhatOtherThingsMatterComplete = whatOtherThingsMatterComplete(request.session);
+    const isRulesAndBehaviourComplete = rulesAndBehaviourComplete(request.session);
     const isPlanLastMinuteChangesComplete = planLastMinuteChangesComplete(request.session);
     const isPlanLongTermNoticeComplete = planLongTermNoticeComplete(request.session);
     const isPlanReviewComplete = planReviewComplete(request.session);
@@ -60,6 +62,7 @@ const taskListRoutes = (router: Router) => {
       isWillChangeDuringSchoolHolidaysComplete &&
       isItemsForChangeoverComplete &&
       isWhatOtherThingsMatterComplete &&
+      isRulesAndBehaviourComplete &&
       isPlanLastMinuteChangesComplete &&
       isPlanLongTermNoticeComplete &&
       isPlanReviewComplete &&
@@ -87,6 +90,7 @@ const taskListRoutes = (router: Router) => {
       travelInformationComplete: isTravelInformationComplete,
       whatWillHappenComplete: isWhatWillHappenComplete,
       whatOtherThingsMatterComplete: isWhatOtherThingsMatterComplete,
+      rulesAndBehaviourComplete: isRulesAndBehaviourComplete,
       planLastMinuteChangesComplete: isPlanLastMinuteChangesComplete,
       planLongTermNoticeComplete: isPlanLongTermNoticeComplete,
       planReviewComplete: isPlanReviewComplete,

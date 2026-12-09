@@ -117,3 +117,5 @@ export const getRedirectUrlAfterFormSubmit = (session: Partial<SessionData>, def
   // defaultUrl is already from paths enum, so it's safe
   return defaultUrl;
 };
+
+export const rulesAndBehaviourComplete = (session: Partial<CAPSession>) => !!session.rulesAndBehaviour;

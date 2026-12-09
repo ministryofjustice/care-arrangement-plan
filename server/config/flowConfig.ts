@@ -177,6 +177,10 @@ const TASK_FLOW_MAP : TaskFlowMapType = {
     path: paths.CONFIRMATION,
     dependsOn: [FORM_STEPS.SHARE_PLAN],
   },
+  [FORM_STEPS.RULES_AND_BEHAVIOUR]: {
+    path: paths.RULES_AND_BEHAVIOUR,
+    dependsOn: [FORM_STEPS.TASK_LIST],
+  },
 
 };
 

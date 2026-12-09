@@ -41,6 +41,7 @@ const FORM_STEPS = {
     CHECK_YOUR_ANSWERS: 'checkYourAnswers',
     SHARE_PLAN: 'sharePlan',
     CONFIRMATION: 'confirmation',
+    RULES_AND_BEHAVIOUR: 'rulesAndBehaviour',
 }
 
 export default FORM_STEPS;
