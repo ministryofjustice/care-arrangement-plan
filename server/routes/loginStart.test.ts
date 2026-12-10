@@ -87,7 +87,7 @@ describe(paths.LOGIN_START, () => {
         .post(paths.LOGIN_START)
         .send({ [formFields.LOGIN_START]: 'start-new-plan' })
         .expect(302)
-        .expect('location', paths.LOGIN_ACCOUNT);
+        .expect('location', paths.CHILDREN_SAFETY_CHECK);
 
       expect(sessionMock.continueWithoutSignIn).toBe(true);
     });
@@ -159,7 +159,7 @@ describe(paths.LOGIN_START, () => {
         .post(paths.LOGIN_START)
         .send({ [formFields.LOGIN_START]: 'start-new-plan' })
         .expect(302)
-        .expect('location', paths.LOGIN_ACCOUNT);
+        .expect('location', paths.CHILDREN_SAFETY_CHECK);
 
       await request(app).get(paths.CHILDREN_SAFETY_CHECK).expect(200);
     });
