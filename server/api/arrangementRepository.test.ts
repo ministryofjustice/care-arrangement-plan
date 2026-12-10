@@ -21,7 +21,9 @@ describe('ArrangementRepository', () => {
   const repository = new ArrangementRepository();
   const sampleArrangement: Arrangement = {
     arrangementId: 'arrangement-456',
-    userId: 'user-123',
+    arrangement: 'ARRANGEMENT',
+    email:'user@example.com',
+    emailVerified: true,
     ttl: 1234567890,
   };
 
@@ -32,7 +34,7 @@ describe('ArrangementRepository', () => {
   it('gets an arrangement', async () => {
     mockedSend.mockResolvedValueOnce({} as never);
 
-    await repository.getArrangement('user-123', 'arrangement-456');
+    await repository.getArrangement('arrangement-456');
 
     expect(mockedSend).toHaveBeenCalledWith(expect.any(GetCommand));
   });
@@ -42,7 +44,7 @@ describe('ArrangementRepository', () => {
     mockedSend.mockRejectedValueOnce(dynamoError as never);
 
     await expect(
-      repository.getArrangement('user-123', 'arrangement-456'),
+      repository.getArrangement('arrangement-456'),
     ).rejects.toThrow(UpstreamServiceError);
   });
 
@@ -51,7 +53,7 @@ describe('ArrangementRepository', () => {
     mockedSend.mockRejectedValueOnce(appError as never);
 
     await expect(
-      repository.getArrangement('user-123', 'arrangement-456'),
+      repository.getArrangement('arrangement-456'),
     ).rejects.toBe(appError);
   });
 
@@ -71,12 +73,24 @@ describe('ArrangementRepository', () => {
     ).rejects.toThrow(UpstreamServiceError);
   });
 
-  it('creates an arrangement', async () => {
+  it('creates an arrangement only when the arrangement id does not exist', async () => {
     mockedSend.mockResolvedValueOnce({} as never);
 
     await repository.createArrangement(sampleArrangement);
 
-    expect(mockedSend).toHaveBeenCalledWith(expect.any(PutCommand));
+    const command = mockedSend.mock.calls[0][0] as PutCommand;
+    expect(command.input).toEqual(expect.objectContaining({
+      Item: sampleArrangement,
+      ConditionExpression: 'attribute_not_exists(arrangementId)',
+    }));
+  });
+
+  it('leaves an existing arrangement unchanged', async () => {
+    const alreadyExists = new Error('The conditional request failed');
+    alreadyExists.name = 'ConditionalCheckFailedException';
+    mockedSend.mockRejectedValueOnce(alreadyExists as never);
+
+    await expect(repository.createArrangement(sampleArrangement)).resolves.toBeUndefined();
   });
 
   it('throws UpstreamServiceError when createArrangement fails', async () => {

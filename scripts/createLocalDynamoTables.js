@@ -1,4 +1,4 @@
-const { DynamoDBClient, CreateTableCommand, DescribeTableCommand } = require('@aws-sdk/client-dynamodb');
+const { DynamoDBClient, CreateTableCommand, DeleteTableCommand, DescribeTableCommand } = require('@aws-sdk/client-dynamodb');
 const { DynamoDBDocumentClient, DeleteCommand, GetCommand, PutCommand } = require('@aws-sdk/lib-dynamodb');
 
 const endpoint = process.env.DYNAMODB_ENDPOINT;
@@ -27,12 +27,12 @@ const tables = [
   {
     TableName: process.env.DYNAMODB_ARRANGEMENTS_TABLE_NAME,
     AttributeDefinitions: [
-      { AttributeName: 'userId', AttributeType: 'S' },
       { AttributeName: 'arrangementId', AttributeType: 'S' },
+      { AttributeName: 'arrangement', AttributeType: 'S' },
     ],
     KeySchema: [
-      { AttributeName: 'userId', KeyType: 'HASH' },
-      { AttributeName: 'arrangementId', KeyType: 'RANGE' },
+      { AttributeName: 'arrangementId', KeyType: 'HASH' },
+      { AttributeName: 'arrangement', KeyType: 'RANGE' },
     ],
   },
   {
@@ -59,27 +59,36 @@ const tables = [
   },
 ];
 
+const sameKeySchema = (current, expected) => JSON.stringify(current) === JSON.stringify(expected);
+
 const createTable = async (table) => {
   if (!table.TableName) {
     throw new Error('A DynamoDB table name is missing from the environment');
   }
 
   try {
-    await lowLevelClient.send(
-      new CreateTableCommand({
-        ...table,
-        BillingMode: 'PAY_PER_REQUEST',
-      }),
-    );
-    console.log(`created ${table.TableName}`);
-  } catch (error) {
-    if (error.name === 'ResourceInUseException') {
+    const described = await lowLevelClient.send(new DescribeTableCommand({ TableName: table.TableName }));
+    if (sameKeySchema(described.Table.KeySchema, table.KeySchema)) {
       console.log(`exists ${table.TableName}`);
       return;
     }
 
-    throw error;
+    await lowLevelClient.send(new DeleteTableCommand({ TableName: table.TableName }));
+    console.log(`replaced ${table.TableName}`);
+    await waitUntilDeleted(table.TableName);
+  } catch (error) {
+    if (error.name !== 'ResourceNotFoundException') {
+      throw error;
+    }
   }
+
+  await lowLevelClient.send(
+    new CreateTableCommand({
+      ...table,
+      BillingMode: 'PAY_PER_REQUEST',
+    }),
+  );
+  console.log(`created ${table.TableName}`);
 };
 
 const verifyPlansTable = async () => {
@@ -125,6 +134,26 @@ const verifyPlansTable = async () => {
 };
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const waitUntilDeleted = async (tableName) => {
+  for (let attempt = 1; attempt <= 15; attempt += 1) {
+    try {
+      await lowLevelClient.send(new DescribeTableCommand({ TableName: tableName }));
+    } catch (error) {
+      if (error.name === 'ResourceNotFoundException') {
+        return;
+      }
+
+      throw error;
+    }
+
+    if (attempt === 15) {
+      throw new Error(`${tableName} was not deleted`);
+    }
+
+    await sleep(200);
+  }
+};
 
 const waitForDynamo = async () => {
   for (let attempt = 1; attempt <= 15; attempt += 1) {

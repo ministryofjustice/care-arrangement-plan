@@ -15,6 +15,7 @@ export interface Pdf {
   s3Key: string;
   version: number;
   generatedDate: string;
+  ttl: number;
 }
 
 export default class PdfRepository {

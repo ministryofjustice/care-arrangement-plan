@@ -21,6 +21,7 @@ describe('PdfRepository', () => {
     s3Key: 'plans/plan-123/v1.pdf',
     version: 1,
     generatedDate: '2026-11-23T10:00:00Z',
+    ttl: 1700000000,
   };
 
   beforeEach(() => {

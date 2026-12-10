@@ -9,23 +9,27 @@ import { AppError, UpstreamServiceError } from '../errors/appError';
 
 import dynamoClient from './dynamoClient';
 
+export const ARRANGEMENT_SORT_VALUE = 'ARRANGEMENT';
+
 export interface Arrangement {
   arrangementId: string;
-  userId: string;
+  arrangement: string;
+  email: string;
+  emailVerified: boolean;
   ttl: number;
 }
 
 export default class ArrangementRepository {
   private readonly client = dynamoClient;
 
-  async getArrangement(userId: string, arrangementId: string) {
+  async getArrangement(arrangementId: string) {
     try {
       return await this.client.send(
         new GetCommand({
           TableName: config.dynamo.arrangementsTableName,
           Key: {
-            userId,
             arrangementId,
+            arrangement: ARRANGEMENT_SORT_VALUE,
           },
         }),
       );
@@ -64,9 +68,14 @@ export default class ArrangementRepository {
         new PutCommand({
           TableName: config.dynamo.arrangementsTableName,
           Item: arrangement,
+          ConditionExpression: 'attribute_not_exists(arrangementId)',
         }),
       );
     } catch (err) {
+      if (err instanceof Error && err.name === 'ConditionalCheckFailedException') {
+        return undefined;
+      }
+
       if (err instanceof AppError) {
         throw err;
       }

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { body, matchedData, validationResult } from 'express-validator';
 
+import arrangementService from '../api/arrangementService';
 import formFields from '../constants/formFields';
 import FORM_STEPS from '../constants/formSteps';
 import paths from '../constants/paths';
@@ -24,25 +25,36 @@ const loginStartRoutes = (router: Router) => {
     body(formFields.LOGIN_START)
       .isIn([startNewPlan, signInToContinue])
       .withMessage((_value, { req }) => req.__('loginStart.error')),
-    (request, response) => {
+    async (request, response, next) => {
       const errors = validationResult(request);
       if (!errors.isEmpty()) {
         request.flash('errors', errors.array());
-        return response.redirect(paths.LOGIN_START);
+        response.redirect(paths.LOGIN_START);
+        return;
       }
 
       const { [formFields.LOGIN_START]: choice } = matchedData<{
         [formFields.LOGIN_START]: typeof startNewPlan | typeof signInToContinue;
       }>(request);
 
+      try {
+        if (request.session.oneLogin?.sub) {
+          await arrangementService.createSignedInArrangement(request.session.oneLogin);
+        }
+      } catch (error) {
+        next(error);
+        return;
+      }
+
       if (choice === signInToContinue) {
         request.session.returnUrl = paths.LOGIN_ACCOUNT;
-        return response.redirect(paths.SIGN_IN);
+        response.redirect(paths.SIGN_IN);
+        return;
       }
 
       request.session.continueWithoutSignIn = true;
       addCompletedStep(request, FORM_STEPS.LOGIN_START);
-      return response.redirect(paths.CHILDREN_SAFETY_CHECK);
+      response.redirect(paths.CHILDREN_SAFETY_CHECK);
     },
   );
 };

@@ -2,6 +2,7 @@ import crypto from 'crypto';
 
 import type { Request, Response, Router } from 'express-serve-static-core';
 
+import arrangementService from '../api/arrangementService';
 import config from '../config';
 import paths from '../constants/paths';
 import logger from '../logging/logger';
@@ -108,6 +109,7 @@ const accountRoutes = (router: Router) => {
         codeVerifier,
         nonce,
       });
+      await arrangementService.createSignedInArrangement(user);
       const signedInPath = paths.LOGIN_ACCOUNT;
 
       request.session.regenerate((regenerateError) => {

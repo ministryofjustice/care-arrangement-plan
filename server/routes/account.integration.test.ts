@@ -8,6 +8,7 @@ import path from 'path';
 
 import request from 'supertest';
 
+import arrangementService from '../api/arrangementService';
 import config from '../config';
 import formFields from '../constants/formFields';
 import paths from '../constants/paths';
@@ -15,6 +16,13 @@ import { clearDiscoveryCache } from '../oneLogin/client';
 import { JsonWebKeyWithKid } from '../oneLogin/jwt';
 import testAppSetup from '../test-utils/testAppSetup';
 import { sessionMock } from '../test-utils/testMocks';
+
+jest.mock('../api/arrangementService', () => ({
+  __esModule: true,
+  default: {
+    createSignedInArrangement: jest.fn(),
+  },
+}));
 
 const app = testAppSetup();
 const clientKeys = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
@@ -328,7 +336,13 @@ describe('GOV.UK One Login routes', () => {
     expect(sessionMock.oneLogin).toEqual({
       sub: 'user-1',
       email: 'person@example.com',
+      emailVerified: true,
       idToken: issuedLogin.idToken,
+    });
+    expect(arrangementService.createSignedInArrangement).toHaveBeenCalledWith({
+      sub: 'user-1',
+      email: 'person@example.com',
+      emailVerified: true,
     });
     expect(tokenRequest?.get('client_id')).toBe(clientId);
     expect(tokenRequest?.get('redirect_uri')).toBe('http://localhost:3001/oidc/authorization-code/callback');
