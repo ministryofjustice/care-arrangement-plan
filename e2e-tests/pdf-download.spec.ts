@@ -112,7 +112,7 @@ test.describe('PDF Download Functionality', () => {
 
     // The minimal journey answers living, handover, travel, health, education,
     // special days, other things and decision making. Consent is always included.
-    expect(pageCount).toBe(13);
-    expect(textFields).toBe(29);
+    expect(pageCount).toBe(14);
+    expect(textFields).toBe(30);
   });
 });

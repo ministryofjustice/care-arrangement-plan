@@ -232,6 +232,22 @@
         })
       }}
 
+      <h2 class="govuk-heading-m">{{ __('taskList.rulesAndBehaviour.title') }}</h2>
+      {{
+        govukTaskList({
+          idPrefix: 'rulesAndBehaviour-taskList',
+          items: [
+            {
+              title: {
+                text: __('rulesAndBehaviour.title', { childName: childName })
+              },
+              href: paths.RULES_AND_BEHAVIOUR,
+              status: completeStatus if rulesAndBehaviourComplete else incompleteStatus
+            }
+          ]
+        })
+      }}
+
       <h2 class="govuk-heading-m">{{ __('taskList.decisionMaking') }}</h2>
       {{
         govukTaskList({

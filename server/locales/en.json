@@ -498,6 +498,10 @@
     "theChildren": "The children",
     "whoIsUsing": "Who is using this service?",
     "livingAndVisiting": "Living and visiting",
+    "rulesAndBehaviour": {
+      "title": "Rules and behaviour",
+      "question": "How will rules and behaviour be managed for {{ childName }}?"
+    },
     "handoverAndHolidays": {
       "title": "Handovers and holidays",
       "getBetweenHouseholds": "How will {{{ childName }}} get between households?",
@@ -740,6 +744,11 @@
       "otherContact": "other types of contact, such as video calls",
       "error": "Describe what other things matter to your children"
     }
+  },
+  "rulesAndBehaviour": {
+    "title": "How will rules and behaviour be managed for {{ childName }}?",
+    "description": "For example, bedtimes, screen time, house rules and how you will address any concerns about your children's behaviour.",
+    "emptyError": "Enter how rules and behaviour will be managed"
   },
   "decisionMaking": {
     "planLastMinuteChanges": {

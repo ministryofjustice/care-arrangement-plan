@@ -13,6 +13,7 @@ import {
   fillAdultDetails,
   fillAllChildrenAndContinue,
   fillNumberOfChildren,
+  completeRulesAndBehaviourSection,
 } from './fixtures/test-helpers';
 
 test.describe('Check Your Answers Summary Page', () => {
@@ -265,7 +266,8 @@ test.describe('Check Your Answers Summary Page', () => {
     expect(headingTexts[4]).toMatch(/health/i);
     expect(headingTexts[5]).toMatch(/special days/i);
     expect(headingTexts[6]).toMatch(/other things/i);
-    expect(headingTexts[7]).toMatch(/decision making/i);
+    expect(headingTexts[7]).toMatch(/rules and behaviour/i);
+    expect(headingTexts[8]).toMatch(/decision making/i);
   });
 
   test('should format data appropriately (not raw field values)', async ({ page }) => {
@@ -294,6 +296,7 @@ test.describe('Check Your Answers Summary Page', () => {
     await completeSpecialDaysSection(page);
     await completeOtherThingsSection(page);
     await completeDecisionMakingSection(page);
+    await completeRulesAndBehaviourSection(page);
 
     await page.goto('/make-a-plan');
     await page.getByRole('button', { name: /continue/i }).click();

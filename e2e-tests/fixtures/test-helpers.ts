@@ -373,6 +373,18 @@ export async function completeOtherThingsSection(page: Page) {
 }
 
 /**
+ * Complete the Rules and Behaviour section with minimal required data
+ */
+export async function completeRulesAndBehaviourSection(page: Page) {
+  await page.getByRole('link', { name: /how will rules and behaviour be managed/i }).click();
+  await page.fill('textarea', 'Consistent bedtime and screen time routines');
+  await page.getByRole('button', { name: /continue/i }).click();
+
+  // Wait for return to task list
+  await page.waitForURL(/\/make-a-plan/);
+}
+
+/**
  * Complete the Decision Making section with minimal required data
  */
 export async function completeDecisionMakingSection(page: Page) {
@@ -408,6 +420,7 @@ export async function completeMinimalJourney(page: Page) {
   await completeEducationSection(page);
   await completeSpecialDaysSection(page);
   await completeOtherThingsSection(page);
+  await completeRulesAndBehaviourSection(page);
   await completeDecisionMakingSection(page);
 
   // Return to task list

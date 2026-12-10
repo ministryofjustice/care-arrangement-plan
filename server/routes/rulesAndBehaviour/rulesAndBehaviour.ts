@@ -1,0 +1,76 @@
+import { Router } from 'express';
+import { body, matchedData, validationResult } from 'express-validator';
+
+import formFields from '../../constants/formFields';
+import FORM_STEPS from '../../constants/formSteps';
+import paths from '../../constants/paths';
+import checkFormProgressFromConfig from '../../middleware/checkFormProgressFromConfig';
+import addCompletedStep from '../../utils/addCompletedStep';
+import { childrenReference, getBackUrl } from '../../utils/sessionHelpers';
+
+const rulesAndBehaviourRoutes = (router: Router) => {
+  router.get(paths.RULES_AND_BEHAVIOUR, checkFormProgressFromConfig(FORM_STEPS.RULES_AND_BEHAVIOUR), (request, response) => {
+    const errors = request.flash('errors');
+    const childName = childrenReference(request);
+    const formValues = {
+      [formFields.RULES_AND_BEHAVIOUR]: request.session.rulesAndBehaviour?.answer,
+      ...request.flash('formValues')?.[0],
+    };
+
+    response.render('pages/rulesAndBehaviour/rulesAndBehaviour', {
+      title: request.__('rulesAndBehaviour.title', { childName }),
+      backLinkHref: getBackUrl(request.session, paths.TASK_LIST),
+      errors,
+      formValues,
+    });
+  });
+
+  router.post(
+    paths.RULES_AND_BEHAVIOUR,
+    checkFormProgressFromConfig(FORM_STEPS.RULES_AND_BEHAVIOUR),
+    (request, response, next) => {
+      if (request.body.skip !== 'true') {
+        return next();
+      }
+
+      request.session.rulesAndBehaviour = {
+        noDecisionRequired: true,
+        answer: undefined,
+      };
+
+      addCompletedStep(request, FORM_STEPS.RULES_AND_BEHAVIOUR);
+
+      return response.redirect(paths.TASK_LIST);
+    },
+    body(formFields.RULES_AND_BEHAVIOUR)
+      .trim()
+      .notEmpty()
+      .withMessage((_value, { req }) => req.__('rulesAndBehaviour.emptyError')),
+    (request, response) => {
+      const formData = matchedData<{
+        [formFields.RULES_AND_BEHAVIOUR]: string;
+      }>(request, { onlyValidData: false });
+
+      const errors = validationResult(request);
+
+      if (!errors.isEmpty()) {
+        request.flash('errors', errors.array());
+        request.flash('formValues', formData);
+        return response.redirect(paths.RULES_AND_BEHAVIOUR);
+      }
+
+      const { [formFields.RULES_AND_BEHAVIOUR]: answer } = formData;
+
+      request.session.rulesAndBehaviour = {
+        noDecisionRequired: false,
+        answer,
+      };
+
+      addCompletedStep(request, FORM_STEPS.RULES_AND_BEHAVIOUR);
+
+      return response.redirect(paths.TASK_LIST);
+    },
+  );
+};
+
+export default rulesAndBehaviourRoutes;

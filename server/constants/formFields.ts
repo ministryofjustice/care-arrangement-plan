@@ -60,6 +60,7 @@ enum formFields {
   PLAN_LONG_TERM_NOTICE_DESCRIBE_ARRANGEMENT = 'plan-long-term-notice-describe-arrangement',
   PLAN_REVIEW_MONTHS = 'plan-review-months',
   PLAN_REVIEW_YEARS = 'plan-review-years',
+  RULES_AND_BEHAVIOUR = 'rules-and-behaviour',
 }
 
 export default formFields;

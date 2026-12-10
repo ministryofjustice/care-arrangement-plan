@@ -498,6 +498,10 @@
     "theChildren": "Y plant",
     "whoIsUsing": "Pwy sy'n defnyddio'r gwasanaeth hwn?",
     "livingAndVisiting": "Byw ac ymweld",
+    "rulesAndBehaviour": {
+      "title": "Rules and behaviour",
+      "question": "How will rules and behaviour be managed for {{ childName }}?"
+    },
     "handoverAndHolidays": {
       "title": "Trosglwyddo a gwyliau",
       "getBetweenHouseholds": "How will {{{ childName }}} get between households?",
@@ -740,6 +744,11 @@
       "otherContact": "mathau eraill o gyswllt, fel galwadau fideo",
       "error": "Disgrifiwch pa bethau eraill sy'n bwysig i'ch plant?"
     }
+  },
+  "rulesAndBehaviour": {
+    "title": "How will rules and behaviour be managed for {{ childName }}?",
+    "description": "For example, bedtimes, screen time, house rules and how you will address any concerns about your children's behaviour.",
+    "emptyError": "Enter how rules and behaviour will be managed"
   },
   "decisionMaking": {
     "planLastMinuteChanges": {

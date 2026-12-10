@@ -9,6 +9,7 @@ import {
   completeHandoverAndHolidaysSection,
   completeSpecialDaysSection,
   completeOtherThingsSection,
+  completeRulesAndBehaviourSection,
 } from './fixtures/test-helpers';
 
 const LAST_MINUTE_FIELD_ID = 'plan-last-minute-changes';
@@ -433,6 +434,9 @@ test.describe('Decision Making Section', () => {
       await completeEducationSection(page);
       await completeSpecialDaysSection(page);
       await completeOtherThingsSection(page);
+      await completeSpecialDaysSection(page);
+      await completeOtherThingsSection(page);
+      await completeRulesAndBehaviourSection(page);
 
       // Complete decision making with specific answers
       await page.getByRole('link', { name: /how should last-minute changes/i }).click();

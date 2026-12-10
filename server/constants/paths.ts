@@ -70,6 +70,7 @@ enum paths {
   DOWNLOAD_HTML = '/download-html',
   PRINT_PDF = '/print-pdf',
   DOWNLOAD_PAPER_FORM = '/download-paper-form',
+  RULES_AND_BEHAVIOUR = '/rules-and-behaviour',
 }
 
 export default paths;

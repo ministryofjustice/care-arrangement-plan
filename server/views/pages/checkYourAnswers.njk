@@ -491,6 +491,31 @@
         })
       }}
 
+      <h2 class="govuk-heading-m">{{ __('taskList.rulesAndBehaviour.title') }}</h2>
+      {{
+        govukSummaryList({
+          rows: [
+            {
+              key: {
+                text: __('rulesAndBehaviour.title', { childName: values.children })
+              },
+              value: {
+                text: values.rulesAndBehaviour
+              },
+              actions: {
+                items: [
+                  {
+                    href: paths.RULES_AND_BEHAVIOUR,
+                    text: __('checkYourAnswers.change.text'),
+                    visuallyHiddenText: __('checkYourAnswers.change.rulesAndBehaviour')
+                  }
+                ]
+              }
+            }
+          ]
+        })
+      }}
+
       <h2 class="govuk-heading-m">{{ __('taskList.decisionMaking') }}</h2>
       {{
         govukSummaryList({
