@@ -5,6 +5,8 @@ import PlanRepository from './planRepository';
 
 const planRepository = new PlanRepository();
 
+const DEFAULT_TTL_SECONDS = 60 * 60 * 24 * 30;
+
 const validatePlanPayload = (plan: Plan) => {
   if (!plan || typeof plan !== 'object') {
     throw new ValidationError('plan is required');
@@ -12,12 +14,24 @@ const validatePlanPayload = (plan: Plan) => {
   if (!plan.arrangementId?.trim() || !plan.planId?.trim()) {
     throw new ValidationError('arrangementId and planId are required');
   }
-  if (!plan.status?.trim() || !plan.createdDate?.trim() || !plan.updatedDate?.trim()) {
-    throw new ValidationError('status, createdDate, and updatedDate are required');
-  }
-  if (typeof plan.ttl !== 'number' || Number.isNaN(plan.ttl)) {
-    throw new ValidationError('ttl is required');
-  }
+};
+
+const normalizePlanForSave = (plan: Plan, isCreate: boolean): Plan => {
+  const nowIso = new Date().toISOString();
+  const nowEpochSeconds = Math.floor(Date.now() / 1000);
+
+  return {
+    ...plan,
+    status: plan.status?.trim() ? plan.status : 'draft',
+    createdDate: isCreate
+      ? plan.createdDate?.trim() || nowIso
+      : plan.createdDate?.trim() || nowIso,
+    updatedDate: plan.updatedDate?.trim() || nowIso,
+    ttl:
+      typeof plan.ttl === 'number' && !Number.isNaN(plan.ttl)
+        ? plan.ttl
+        : nowEpochSeconds + DEFAULT_TTL_SECONDS,
+  };
 };
 
 const getPlan = async (arrangementId: string, planId: string) => {
@@ -44,14 +58,16 @@ const getPlansByArrangement = async (arrangementId: string) => {
 
 const createPlan = async (plan: Plan) => {
   validatePlanPayload(plan);
+  const normalizedPlan = normalizePlanForSave(plan, true);
 
-  return planRepository.createPlan(plan);
+  return planRepository.createPlan(normalizedPlan);
 };
 
 const updatePlan = async (plan: Plan) => {
   validatePlanPayload(plan);
+  const normalizedPlan = normalizePlanForSave(plan, false);
 
-  return planRepository.updatePlan(plan);
+  return planRepository.updatePlan(normalizedPlan);
 };
 
 export default {
