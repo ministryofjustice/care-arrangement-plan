@@ -1,10 +1,18 @@
 import { JSDOM } from 'jsdom';
 import request from 'supertest';
 
+import planService from '../api/planService';
 import formFields from '../constants/formFields';
 import paths from '../constants/paths';
 import testAppSetup from '../test-utils/testAppSetup';
 import { flashFormValues, flashMock, flashMockErrors, sessionMock } from '../test-utils/testMocks';
+
+jest.mock('../api/planService', () => ({
+  __esModule: true,
+  default: {
+    createPlan: jest.fn(),
+  },
+}));
 
 const app = testAppSetup();
 
@@ -97,6 +105,15 @@ describe(paths.ABOUT_THE_ADULTS, () => {
   });
 
   describe('POST', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+      delete sessionMock.oneLogin;
+      delete sessionMock.plans;
+      delete sessionMock.numberOfChildren;
+      delete sessionMock.namesOfChildren;
+      (planService.createPlan as jest.Mock).mockResolvedValue({});
+    });
+
     it('should reload page and set flash when the page is not correctly filled', async () => {
       const initialName = 'initialName';
       await request(app)
@@ -118,6 +135,7 @@ describe(paths.ABOUT_THE_ADULTS, () => {
         [formFields.INITIAL_ADULT_NAME]: initialName,
         [formFields.SECONDARY_ADULT_NAME]: '',
       });
+      expect(planService.createPlan).not.toHaveBeenCalled();
     });
 
     it('should reload page and set flash when the initial adult name is missing', async () => {
@@ -177,6 +195,63 @@ describe(paths.ABOUT_THE_ADULTS, () => {
 
       expect(sessionMock.initialAdultName).toEqual(initialName);
       expect(sessionMock.secondaryAdultName).toEqual(secondaryName);
+      expect(planService.createPlan).toHaveBeenCalledWith(expect.objectContaining({
+        arrangementId: 'anonymous',
+        initialAdultName: initialName,
+        secondaryAdultName: secondaryName,
+        planId: expect.stringMatching(/^plan-\d+$/),
+      }));
+      expect(sessionMock.plans).toEqual([
+        expect.objectContaining({
+          arrangementId: 'anonymous',
+          initialAdultName: initialName,
+          secondaryAdultName: secondaryName,
+        }),
+      ]);
+    });
+
+    it('stores the plan under the signed-in user', async () => {
+      sessionMock.oneLogin = { sub: 'user-1', email: 'person@example.com', idToken: 'token' };
+      sessionMock.numberOfChildren = 1;
+      sessionMock.namesOfChildren = ['Alex'];
+
+      await request(app)
+        .post(paths.ABOUT_THE_ADULTS)
+        .send({ [formFields.INITIAL_ADULT_NAME]: 'Harper', [formFields.SECONDARY_ADULT_NAME]: 'Jordan' })
+        .expect(302)
+        .expect('location', paths.TASK_LIST);
+
+      expect(planService.createPlan).toHaveBeenCalledWith(expect.objectContaining({
+        arrangementId: 'user-1',
+        numberOfChildren: 1,
+        namesOfChildren: ['Alex'],
+        initialAdultName: 'Harper',
+        secondaryAdultName: 'Jordan',
+      }));
+    });
+
+    it('creates a separate plan each time the adults page is submitted', async () => {
+      let clock = 1_000;
+      const now = jest.spyOn(Date, 'now').mockImplementation(() => {
+        clock += 1;
+        return clock;
+      });
+
+      await request(app)
+        .post(paths.ABOUT_THE_ADULTS)
+        .send({ [formFields.INITIAL_ADULT_NAME]: 'Harper', [formFields.SECONDARY_ADULT_NAME]: 'Jordan' })
+        .expect(302);
+
+      await request(app)
+        .post(paths.ABOUT_THE_ADULTS)
+        .send({ [formFields.INITIAL_ADULT_NAME]: 'Harper', [formFields.SECONDARY_ADULT_NAME]: 'Sam' })
+        .expect(302);
+
+      const createdPlans = (planService.createPlan as jest.Mock).mock.calls.map((call) => call[0].planId);
+      expect(createdPlans).toHaveLength(2);
+      expect(createdPlans[0]).not.toEqual(createdPlans[1]);
+      expect(sessionMock.plans).toHaveLength(2);
+      now.mockRestore();
     });
   });
 });

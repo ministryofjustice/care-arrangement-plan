@@ -1,11 +1,19 @@
 import { JSDOM } from 'jsdom';
 import request from 'supertest';
 
+import arrangementService from '../api/arrangementService';
 import config from '../config';
 import formFields from '../constants/formFields';
 import paths from '../constants/paths';
 import testAppSetup from '../test-utils/testAppSetup';
 import { flashMock, flashMockErrors, sessionMock } from '../test-utils/testMocks';
+
+jest.mock('../api/arrangementService', () => ({
+  __esModule: true,
+  default: {
+    createSignedInArrangement: jest.fn(),
+  },
+}));
 
 const app = testAppSetup();
 
@@ -82,6 +90,23 @@ describe(paths.LOGIN_START, () => {
         .expect('location', paths.CHILDREN_SAFETY_CHECK);
 
       expect(sessionMock.continueWithoutSignIn).toBe(true);
+    });
+
+    it('creates an arrangement for the signed-in user', async () => {
+      sessionMock.oneLogin = {
+        sub: 'user-1',
+        email: 'person@example.com',
+        emailVerified: true,
+        idToken: 'token',
+      };
+
+      await request(app)
+        .post(paths.LOGIN_START)
+        .send({ [formFields.LOGIN_START]: 'sign-in' })
+        .expect(302)
+        .expect('location', paths.SIGN_IN);
+
+      expect(arrangementService.createSignedInArrangement).toHaveBeenCalledWith(sessionMock.oneLogin);
     });
 
     it('should redirect to sign in only when continuing an existing plan', async () => {

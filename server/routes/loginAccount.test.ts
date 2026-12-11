@@ -1,15 +1,28 @@
 import { JSDOM } from 'jsdom';
 import request from 'supertest';
 
+import planService from '../api/planService';
 import formFields from '../constants/formFields';
 import paths from '../constants/paths';
 import testAppSetup from '../test-utils/testAppSetup';
 import { sessionMock } from '../test-utils/testMocks';
 
+jest.mock('../api/planService', () => ({
+  __esModule: true,
+  default: {
+    getPlansByArrangement: jest.fn().mockResolvedValue([]),
+  },
+}));
+
 const app = testAppSetup();
 
 describe(paths.LOGIN_ACCOUNT, () => {
   describe('GET', () => {
+    beforeEach(() => {
+      (planService.getPlansByArrangement as jest.Mock).mockReset();
+      (planService.getPlansByArrangement as jest.Mock).mockResolvedValue([]);
+    });
+
     it('should render the login account page', async () => {
       const response = await request(app).get(paths.LOGIN_ACCOUNT).expect(200).expect('Content-Type', /html/);
 
@@ -24,6 +37,19 @@ describe(paths.LOGIN_ACCOUNT, () => {
     });
 
     it('should render the saved plan and its actions', async () => {
+      sessionMock.oneLogin = { sub: 'user-1', email: 'person@example.com', idToken: 'token' };
+      (planService.getPlansByArrangement as jest.Mock).mockResolvedValue([
+        {
+          arrangementId: 'user-1',
+          planId: 'plan-1',
+          namesOfChildren: ['Jason', 'Amelia'],
+          initialAdultName: 'Harrison',
+          secondaryAdultName: 'Jennifer',
+          status: 'draft',
+          ttl: Date.parse('2026-10-23T00:00:00.000Z') / 1000,
+        },
+      ]);
+
       const response = await request(app).get(paths.LOGIN_ACCOUNT).expect(200);
 
       const { document } = new JSDOM(response.text).window;
@@ -38,6 +64,9 @@ describe(paths.LOGIN_ACCOUNT, () => {
       );
       expect(continuePlan).toHaveAttribute('href', paths.LOGIN_ACCOUNT);
       expect(document.body).toHaveTextContent('Delete this plan');
+      expect(planService.getPlansByArrangement).toHaveBeenCalledWith('user-1');
+
+      delete sessionMock.oneLogin;
     });
 
     it('should show account links and sign out when the user is signed in', async () => {
@@ -70,6 +99,7 @@ describe(paths.LOGIN_ACCOUNT, () => {
       const response = await request(app).get(paths.LOGIN_ACCOUNT).expect(200);
       const { document } = new JSDOM(response.text).window;
 
+      expect(planService.getPlansByArrangement).toHaveBeenCalledWith('anonymous');
       expect(document.querySelector('.one-login-header__nav')).toBeNull();
       expect(document.querySelector('.govuk-header__navigation')).toBeNull();
       expect(document.querySelector('.govuk-service-navigation__list')).toBeNull();

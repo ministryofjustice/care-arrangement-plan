@@ -28,13 +28,12 @@ const arrangementRoutes = (router: Router) => {
   );
 
   router.get(
-    '/api/arrangements/:userId/:arrangementId',
+    '/api/arrangements/:arrangementId',
     async (request, response) => {
-      const { userId, arrangementId } = request.params;
+      const { arrangementId } = request.params;
 
       const arrangement =
         await arrangementService.getArrangement(
-          userId,
           arrangementId,
         );
 

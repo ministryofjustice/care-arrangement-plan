@@ -21,7 +21,7 @@ const planRoutes = (router: Router) => {
 
       response
         .status(200)
-        .json(plans.Items ?? plans);
+        .json(plans);
     },
   );
 

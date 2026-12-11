@@ -1,4 +1,5 @@
-import PlanRepository, { Plan } from '../api/planRepository';
+import { Plan } from '../@types/plan';
+import PlanRepository from '../api/planRepository';
 
 export default class PlanService {
   private readonly planRepository: PlanRepository;

@@ -31,9 +31,14 @@ export default defineConfig({
   // Local: All browsers
   projects: process.env.CI ? [allBrowsers[0]] : allBrowsers,
   webServer: {
-    command: 'npm run build && ENV_FILE_OPTION="--env-file=.env.test" npm start',
+    command: [
+      'docker compose up -d dynamodb',
+      'DYNAMODB_ENDPOINT=http://localhost:8000 DYNAMODB_ARRANGEMENTS_TABLE_NAME=local-arrangements DYNAMODB_PLANS_TABLE_NAME=local-plans DYNAMODB_PDFS_TABLE_NAME=local-pdfs node scripts/createLocalDynamoTables.js',
+      'npm run build',
+      'DYNAMODB_ENDPOINT=http://localhost:8000 DYNAMODB_ARRANGEMENTS_TABLE_NAME=local-arrangements DYNAMODB_PLANS_TABLE_NAME=local-plans DYNAMODB_PDFS_TABLE_NAME=local-pdfs ENV_FILE_OPTION="--env-file=.env.test" npm start',
+    ].join(' && '),
     url: 'http://localhost:8001/health',
     reuseExistingServer: !process.env.CI,
-    timeout: 120000,
+    timeout: 180000,
   },
 });

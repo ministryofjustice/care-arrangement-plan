@@ -1,6 +1,7 @@
+import { Plan } from '../@types/plan';
 import { AppError, NotFoundError, ValidationError } from '../errors/appError';
 
-import PlanRepository, { Plan } from './planRepository';
+import PlanRepository from './planRepository';
 
 const planRepository = new PlanRepository();
 
