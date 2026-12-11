@@ -2,6 +2,8 @@ import crypto from 'crypto';
 
 import type { Request, Response, Router } from 'express-serve-static-core';
 
+import arrangementService from '../api/arrangementService';
+import planService from '../api/planService';
 import config from '../config';
 import paths from '../constants/paths';
 import logger from '../logging/logger';
@@ -108,6 +110,9 @@ const accountRoutes = (router: Router) => {
         codeVerifier,
         nonce,
       });
+      await arrangementService.createSignedInArrangement(user);
+      const plans = await planService.getPlansByArrangement(user.sub); // Preload plans for the user
+      request.session.plans = plans; // Store plans in session for later use
       const signedInPath = paths.LOGIN_ACCOUNT;
 
       request.session.regenerate((regenerateError) => {

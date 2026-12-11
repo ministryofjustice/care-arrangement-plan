@@ -41,10 +41,10 @@ describe('arrangementRoutes', () => {
     expect(arrangementService.createArrangement).toHaveBeenCalledWith(body);
   });
 
-  test('GET /api/arrangements/:userId/:arrangementId returns arrangement', async () => {
+  test('GET /api/arrangements/:arrangementId returns arrangement', async () => {
     const arrangement = {
-      userId: 'user-1',
       arrangementId: 'arrangement-1',
+      arrangement: 'ARRANGEMENT',
     };
 
     (arrangementService.getArrangement as jest.Mock).mockResolvedValue(
@@ -52,14 +52,13 @@ describe('arrangementRoutes', () => {
     );
 
     const response = await request(app).get(
-      '/api/arrangements/user-1/arrangement-1',
+      '/api/arrangements/arrangement-1',
     );
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual(arrangement);
 
     expect(arrangementService.getArrangement).toHaveBeenCalledWith(
-      'user-1',
       'arrangement-1',
     );
   });

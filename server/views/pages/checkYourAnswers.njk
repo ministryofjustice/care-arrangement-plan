@@ -1,7 +1,18 @@
 {% extends "partials/layout.njk" %}
 {% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "macros/title.njk" import getTitle with context %}
 
+{% block pageTitle %}
+  {{
+    getTitle(
+      null,
+      null,
+      null,
+      __('checkYourAnswers.pageTitle')
+    )
+  }}
+{% endblock %}
 
 {% block content %}
   {% include "partials/exitThisPage.njk" %}
@@ -10,7 +21,7 @@
   </div>
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds-from-desktop">
-      <h1 class="govuk-heading-l">{{ __('taskList.title') }}</h1>
+      <h1 class="govuk-heading-l">{{ title }}</h1>
 
       <h2 class="govuk-heading-m">{{ __('taskList.whoThePlanIsFor') }}</h2>
       {{
@@ -477,6 +488,31 @@
             }
           }
         ]
+        })
+      }}
+
+      <h2 class="govuk-heading-m">{{ __('taskList.rulesAndBehaviour.title') }}</h2>
+      {{
+        govukSummaryList({
+          rows: [
+            {
+              key: {
+                text: __('rulesAndBehaviour.title', { childName: values.children })
+              },
+              value: {
+                text: values.rulesAndBehaviour
+              },
+              actions: {
+                items: [
+                  {
+                    href: paths.RULES_AND_BEHAVIOUR,
+                    text: __('checkYourAnswers.change.text'),
+                    visuallyHiddenText: __('checkYourAnswers.change.rulesAndBehaviour')
+                  }
+                ]
+              }
+            }
+          ]
         })
       }}
 

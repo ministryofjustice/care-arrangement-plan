@@ -4,7 +4,14 @@ import config from '../config';
 import logger from '../logging/logger';
 import { generateHashedIdentifier } from '../utils/hashedIdentifier';
 
-import { logDownload, logLinkClick, logPageExit, logPageVisit, logQuickExit } from './analyticsService';
+import {
+  logDownload,
+  logException,
+  logLinkClick,
+  logPageExit,
+  logPageVisit,
+  logQuickExit,
+} from './analyticsService';
 
 // Mock the logger
 jest.mock('../logging/logger', () => ({
@@ -598,6 +605,110 @@ describe('analyticsService', () => {
           hashed_user_id: mockHashedId,
         }),
         'quick_exit event'
+      );
+    });
+  });
+
+  describe('logException', () => {
+    it('logs an exception event with description, fatal flag, and currentPage', () => {
+      const mockHashedId = 'exception1234567';
+      mockedGenerateHashedIdentifier.mockReturnValue(mockHashedId);
+
+      const mockReq = {
+        path: '/api/analytics/exception',
+        ip: '192.168.1.1',
+        get: jest.fn().mockReturnValue('Mozilla/5.0 (Test Browser)'),
+      } as unknown as Request;
+
+      logException(mockReq, 'TypeError: Cannot read properties of undefined', true, '/share-plan');
+
+      expect(mockedGenerateHashedIdentifier).toHaveBeenCalledWith(
+        '192.168.1.1',
+        'Mozilla/5.0 (Test Browser)'
+      );
+
+      expect(mockedLogger.info).toHaveBeenCalledWith(
+        expect.objectContaining({
+          timestamp: expect.any(String),
+          event_type: 'exception',
+          hashed_user_id: mockHashedId,
+          description: 'TypeError: Cannot read properties of undefined',
+          fatal: 'true',
+          page: '/share-plan',
+        }),
+        'exception event'
+      );
+    });
+
+    it('defaults fatal to false and falls back to req.path when currentPage is omitted', () => {
+      const mockHashedId = 'exception7654321';
+      mockedGenerateHashedIdentifier.mockReturnValue(mockHashedId);
+
+      const mockReq = {
+        path: '/api/analytics/exception',
+        ip: '192.168.1.2',
+        get: jest.fn().mockReturnValue('Chrome/120.0'),
+      } as unknown as Request;
+
+      logException(mockReq, 'Unhandled promise rejection');
+
+      expect(mockedLogger.info).toHaveBeenCalledWith(
+        expect.objectContaining({
+          timestamp: expect.any(String),
+          event_type: 'exception',
+          hashed_user_id: mockHashedId,
+          description: 'Unhandled promise rejection',
+          fatal: 'false',
+          page: '/api/analytics/exception',
+        }),
+        'exception event'
+      );
+    });
+
+    it('truncates description at 100 characters', () => {
+      const mockHashedId = 'exceptiontrunc123';
+      mockedGenerateHashedIdentifier.mockReturnValue(mockHashedId);
+
+      const mockReq = {
+        path: '/api/analytics/exception',
+        ip: '192.168.1.3',
+        get: jest.fn().mockReturnValue('Mozilla/5.0'),
+      } as unknown as Request;
+
+      const longDescription = 'A'.repeat(150);
+
+      logException(mockReq, longDescription, false, '/safety-check');
+
+      expect(mockedLogger.info).toHaveBeenCalledWith(
+        expect.objectContaining({
+          description: 'A'.repeat(100),
+        }),
+        'exception event'
+      );
+    });
+
+    it('handles requests with missing IP address and User-Agent', () => {
+      const mockHashedId = 'noipuaexception1';
+      mockedGenerateHashedIdentifier.mockReturnValue(mockHashedId);
+
+      const mockReq = {
+        path: '/api/analytics/exception',
+        ip: undefined,
+        get: jest.fn().mockReturnValue(undefined),
+      } as unknown as Request;
+
+      logException(mockReq, 'Network error', false, '/cookies');
+
+      expect(mockedGenerateHashedIdentifier).toHaveBeenCalledWith(
+        undefined,
+        undefined
+      );
+
+      expect(mockedLogger.info).toHaveBeenCalledWith(
+        expect.objectContaining({
+          hashed_user_id: mockHashedId,
+        }),
+        'exception event'
       );
     });
   });

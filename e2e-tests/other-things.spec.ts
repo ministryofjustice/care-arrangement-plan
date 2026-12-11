@@ -9,6 +9,7 @@ import {
   completeHandoverAndHolidaysSection,
   completeSpecialDaysSection,
   completeDecisionMakingSection,
+  completeRulesAndBehaviourSection,
 } from './fixtures/test-helpers';
 
 const FIELD_ID = 'what-other-things-matter';
@@ -152,6 +153,9 @@ test.describe('Other Things Page', () => {
       await page.getByRole('link', { name: /what other things matter/i }).click();
       await page.locator(`#${FIELD_ID}`).fill(SAMPLE_TEXT);
       await page.getByRole('button', { name: /continue/i }).click();
+
+      // Complete rules and behaviour
+      await completeRulesAndBehaviourSection(page);
 
       // Complete decision making
       await completeDecisionMakingSection(page);

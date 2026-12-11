@@ -111,7 +111,7 @@ export const verifyIdToken = (
   const claims = decodeJson<IdTokenClaims>(encodedPayload);
   const jwk = selectJwk(options.jwks.keys, header.kid);
 
-  if (!header.alg || !jwk) {
+  if (!header.alg || !jwk?.alg || header.alg !== jwk.alg) {
     throw new OneLoginError('ID token signature is invalid');
   }
 

@@ -29,7 +29,9 @@
     </div>
 
     <aside class="support-box">
-      <p>{{ __('sharePlan.contact') | customUrlize | replace('">childarrangements@justice.gov.uk</a>', '">childarrangements@<br>justice.gov.uk</a>') | safe }}</p>
+      <p>
+        {{ __('sharePlan.contact') | customUrlize | replace('">childarrangements@justice.gov.uk</a>', '">childarrangements@<br>justice.gov.uk</a>') | safe }}
+      </p>
       <p>{{ __('sharePlan.unableToAssist') }}</p>
     </aside>
   </div>
@@ -53,23 +55,27 @@
     <li>{{ __('sharePlan.beforeYouStart.howToRespond.options.suggestedPlan') }}</li>
     <li>{{ __('sharePlan.beforeYouStart.howToRespond.options.markYourChoice') }}</li>
     <li>{{ __('sharePlan.beforeYouStart.howToRespond.options.addYourComments') }}</li>
-    <li>{{ __('sharePlan.beforeYouStart.howToRespond.options.completedDocument') }}</li>
+    <li>
+      {{ __('sharePlan.beforeYouStart.howToRespond.options.completedDocument', {senderName: values.initialAdultName}) }}
+    </li>
   </ol>
 
   <h3 class="govuk-heading-s">{{ __('sharePlan.suggested.title', {senderName: values.initialAdultName}) }}</h3>
-  <p class="govuk-body">{{ __('sharePlan.suggested.intro', {senderName: values.initialAdultName, childrenNames: values.childrenNames}) | customUrlize | safe }}</p>
+  <p class="govuk-body">
+    {{ __('sharePlan.suggested.intro', {senderName: values.initialAdultName, childrenNames: values.childrenNames}) | customUrlize | safe }}
+  </p>
 
   <h4 class="govuk-heading-s">{{ __('sharePlan.suggested.howPlanCanHelp.title') }}</h4>
   <p class="govuk-body">{{ __('sharePlan.suggested.howPlanCanHelp.intro', {senderName: values.initialAdultName}) }}</p>
   <ul>
-    <li>{{ __('sharePlan.suggested.howPlanCanHelp.options.cheaperAndQuicker')}}</li>
-    <li>{{ __('sharePlan.suggested.howPlanCanHelp.options.betterOutcome')}}</li>
+    <li>{{ __('sharePlan.suggested.howPlanCanHelp.options.cheaperAndQuicker') }}</li>
+    <li>{{ __('sharePlan.suggested.howPlanCanHelp.options.betterOutcome') }}</li>
   </ul>
 
   <h4 class="govuk-heading-s">{{ __('sharePlan.suggested.yourPlanShould.title') }}</h4>
   <ul>
-    <li>{{ __('sharePlan.suggested.yourPlanShould.options.welfareFirst')}}</li>
-    <li>{{ __('sharePlan.suggested.yourPlanShould.options.reflectTheWishes')}}</li>
+    <li>{{ __('sharePlan.suggested.yourPlanShould.options.welfareFirst') }}</li>
+    <li>{{ __('sharePlan.suggested.yourPlanShould.options.reflectTheWishes') }}</li>
   </ul>
 
   <div class="shaded-text">
@@ -81,22 +87,24 @@
 
   <h4 class="govuk-heading-s">{{ __('sharePlan.decideNotToRespond.title') }}</h4>
   <ul>
-    <li>{{ __('sharePlan.decideNotToRespond.options.noNegativeConsequences')}}</li>
-    <li>{{ __('sharePlan.decideNotToRespond.options.noCourtImpact')}}</li>
-    <li>{{ __('sharePlan.decideNotToRespond.options.noInformationSharing')}}</li>
+    <li>{{ __('sharePlan.decideNotToRespond.options.noNegativeConsequences') }}</li>
+    <li>{{ __('sharePlan.decideNotToRespond.options.noCourtImpact') }}</li>
+    <li>{{ __('sharePlan.decideNotToRespond.options.noInformationSharing') }}</li>
   </ul>
 
   <h4 class="govuk-heading-s">{{ __('sharePlan.gettingHelpFindingChildArrangementOptions.title') }}</h4>
   <p class="govuk-body">{{ __('sharePlan.gettingHelpFindingChildArrangementOptions.intro') | customUrlize | safe }}</p>
-  <p class="govuk-body">{{ __('sharePlan.gettingHelpFindingChildArrangementOptions.independentFamilyMediator') | customUrlize | safe }}</p>
+  <p class="govuk-body">
+    {{ __('sharePlan.gettingHelpFindingChildArrangementOptions.independentFamilyMediator') | customUrlize | safe }}
+  </p>
 
   <h4 class="govuk-heading-s">{{ __('sharePlan.gettingHelpFindingChildArrangementOptions.notSuitable.title') }}</h4>
   <ul>
-    <li>{{ __('sharePlan.gettingHelpFindingChildArrangementOptions.notSuitable.options.domesticAbuse')}}</li>
-    <li>{{ __('sharePlan.gettingHelpFindingChildArrangementOptions.notSuitable.options.childAbduction')}}</li>
-    <li>{{ __('sharePlan.gettingHelpFindingChildArrangementOptions.notSuitable.options.childAbuse')}}</li>
-    <li>{{ __('sharePlan.gettingHelpFindingChildArrangementOptions.notSuitable.options.substanceMisuse')}}</li>
-    <li>{{ __('sharePlan.gettingHelpFindingChildArrangementOptions.notSuitable.options.otherConcerns')}}</li>
+    <li>{{ __('sharePlan.gettingHelpFindingChildArrangementOptions.notSuitable.options.domesticAbuse') }}</li>
+    <li>{{ __('sharePlan.gettingHelpFindingChildArrangementOptions.notSuitable.options.childAbduction') }}</li>
+    <li>{{ __('sharePlan.gettingHelpFindingChildArrangementOptions.notSuitable.options.childAbuse') }}</li>
+    <li>{{ __('sharePlan.gettingHelpFindingChildArrangementOptions.notSuitable.options.substanceMisuse') }}</li>
+    <li>{{ __('sharePlan.gettingHelpFindingChildArrangementOptions.notSuitable.options.otherConcerns') }}</li>
   </ul>
 
   <h4 class="govuk-heading-s">{{ __('sharePlan.gettingHelpDomesticAbuse.title') }}</h4>

@@ -9,6 +9,7 @@
     "postbuild": "node scripts/generatePdf.js en && node scripts/generatePdf.js cy",
     "start": "node $ENV_FILE_OPTION $NODE_OPTIONS dist/app.js | bunyan -o short",
     "start:dev": "ENV_FILE_OPTION='--env-file=.env' node --experimental-require-module ./node_modules/nodemon/bin/nodemon.js --exec 'npm run build && npm run start'",
+    "dynamodb:local": "docker compose up -d dynamodb && node --env-file=.env scripts/createLocalDynamoTables.js",
     "lint": "eslint . --cache --max-warnings 0",
     "lint:fix": "eslint . --cache --max-warnings 0 --fix",
     "prettier": "prettier . --cache --check",
@@ -36,7 +37,7 @@
   "overrides": {
     "axios": "1.20.0",
     "chokidar": "5.0.0",
-    "dompurify": "3.4.17",
+    "dompurify": "3.5.1",
     "source-map-js": "1.2.2",
     "brace-expansion": "5.0.12",
     "js-yaml": "5.4.2",
@@ -45,22 +46,22 @@
     "follow-redirects": "1.16.2",
     "joi": "18.3.1",
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.4"
+      "minimatch": "11.0.10"
     },
     "nodemon": {
-      "minimatch": "11.0.4"
+      "minimatch": "11.0.10"
     },
     "test-exclude": {
-      "minimatch": "11.0.4"
+      "minimatch": "11.0.10"
     },
     "eslint": {
-      "minimatch": "11.0.4"
+      "minimatch": "11.0.10"
     },
     "@eslint/config-array": {
-      "minimatch": "11.0.4"
+      "minimatch": "11.0.10"
     },
     "@eslint/eslintrc": {
-      "minimatch": "11.0.4"
+      "minimatch": "11.0.10"
     },
     "eslint-plugin-import": {
       "minimatch": "3.1.5"
@@ -84,7 +85,7 @@
     "cookie-parser": "1.4.7",
     "csrf-sync": "4.2.1",
     "express": "^4.22.3",
-    "express-rate-limit": "^7.5.1",
+    "express-rate-limit": "^8.7.5",
     "express-session": "1.19.0",
     "express-validator": "^7.3.2",
     "govuk-frontend": "5.14.0",
@@ -150,7 +151,7 @@
     "ts-jest": "29.4.14",
     "typescript": "5.9.3",
     "typescript-eslint": "8.70.0",
-    "ws": "^8.21.3"
+    "ws": "^8.23.1"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,

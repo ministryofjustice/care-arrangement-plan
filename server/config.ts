@@ -56,9 +56,12 @@ const config = {
     proxyUrl: process.env.OPENSEARCH_PROXY_URL,
   },
   dynamo: {
-  region: getStringConfigValue('AWS_REGION'),
-  tableName: getStringConfigValue('DYNAMODB_TABLE_NAME'),
-},
+    region: getStringConfigValue('AWS_REGION'),
+    endpoint: process.env.DYNAMODB_ENDPOINT,
+    arrangementsTableName: getStringConfigValue('DYNAMODB_ARRANGEMENTS_TABLE_NAME'),
+    plansTableName: getStringConfigValue('DYNAMODB_PLANS_TABLE_NAME'),
+    pdfsTableName: getStringConfigValue('DYNAMODB_PDFS_TABLE_NAME'),
+  },
   cache: getCacheConfig(),
   session: {
     secret: getStringConfigValue('SESSION_SECRET'),

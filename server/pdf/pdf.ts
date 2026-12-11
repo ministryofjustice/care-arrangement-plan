@@ -31,6 +31,26 @@ type SupportToken = {
   email?: string;
 };
 
+type LinkCopy = {
+  text: string;
+  href: string;
+};
+
+export const getLinkCopies = (value: string): LinkCopy[] => {
+  const pattern = /(?:https?:\/\/|www\.)\S+|[^\s@]+@[^\s@]+\.[^\s@]+/g;
+
+  return [...value.matchAll(pattern)].map((match) => {
+    const text = match[0].replace(/^[(|<|&lt;]+|[.|,|)|\n|&gt;]+$/g, '');
+    if (text.startsWith('www.')) {
+      return { text, href: `https://${text}` };
+    }
+    if (!text.startsWith('http') && text.includes('@')) {
+      return { text, href: `mailto:${text}` };
+    }
+    return { text, href: text };
+  });
+};
+
 class Pdf {
   public readonly document: jsPDF;
   public readonly request: Request;
@@ -180,13 +200,57 @@ class Pdf {
     return fullWidth - SUPPORT_BOX_WIDTH - SUPPORT_BOX_GAP;
   }
 
+  private pendingHeading: Paragraph[] | undefined;
+
+  setPendingHeading(paragraphs: Paragraph[]) {
+    this.drawPendingHeading();
+    this.pendingHeading = paragraphs;
+  }
+
+  pendingHeadingHeight() {
+    return (this.pendingHeading ?? []).reduce((total, paragraph) => total + this.getParagraphHeight(paragraph), 0);
+  }
+
+  // A section heading is held until the question under it is placed, so the heading
+  // moves with that question instead of being left at the bottom of the previous page.
+  drawPendingHeading() {
+    const paragraphs = this.pendingHeading;
+    if (!paragraphs?.length) return;
+
+    this.pendingHeading = undefined;
+    const height = paragraphs.reduce((total, paragraph) => total + this.getParagraphHeight(paragraph), 0);
+    if (this.currentY > HEADER_HEIGHT && this.heightWillOverflowDocument(height)) {
+      this.addPage();
+    }
+    paragraphs.forEach((paragraph) => this.addParagraph(paragraph));
+  }
+
+  // Keep a block that still fits on one page from splitting across the footer.
+  // A block already at the top of a page stays there, so a question taller than one
+  // page can still break instead of leaving a blank page.
+  startOnNextPageIfNeeded(followingHeight: number) {
+    const height = this.pendingHeadingHeight() + followingHeight;
+    if (this.currentY > HEADER_HEIGHT && this.heightWillOverflowDocument(height)) {
+      this.addPage();
+    }
+  }
+
+  private addPage() {
+    this.document.addPage();
+    this.currentY = HEADER_HEIGHT;
+  }
+
   heightWillOverflowDocument(height: number) {
     return height + this.currentY > this.document.internal.pageSize.getHeight() - FOOTER_HEIGHT;
   }
 
+  usableContentHeight() {
+    return this.document.internal.pageSize.getHeight() - FOOTER_HEIGHT - HEADER_HEIGHT;
+  }
+
   createNewPage() {
-    this.document.addPage();
-    this.currentY = HEADER_HEIGHT;
+    this.drawPendingHeading();
+    this.addPage();
   }
 
   drawBorder(x: number, y: number, xSize: number, ySize: number) {
@@ -231,9 +295,11 @@ class Pdf {
       return;
     }
 
-    // Transport has no italic face, so shear the upright glyphs. jsPDF combines a caller
-    // matrix with the line position, which would also slide the line sideways, so each
-    // line cancels that shift and stays on the same left edge as upright text.
+    // Transport has no italic face, so shear the upright glyphs. jsPDF only applies a
+    // matrix passed as options.angle; a Matrix in the transform argument is ignored
+    // unless advanced API mode is on, and one passed as the options argument throws.
+    // It then combines that matrix with the line position, which would also slide the
+    // line sideways, so each line cancels that shift and stays on the same left edge.
     const skew = Math.tan((12 * Math.PI) / 180);
     const scaleFactor = this.document.internal.scaleFactor;
     const pageHeight = this.document.internal.pageSize.getHeight() * scaleFactor;
@@ -243,7 +309,7 @@ class Pdf {
       const lineY = y + index * lineHeight;
       const pdfY = pageHeight - lineY * scaleFactor;
       const matrix = this.document.Matrix(1, 0, skew, 1, -pdfY * skew, 0);
-      this.document.text(line, x, lineY, undefined, matrix);
+      this.document.text(line, x, lineY, { angle: matrix });
     });
   }
 
@@ -340,9 +406,7 @@ class Pdf {
         const width = this.getTextWidth({ text: token.text, size, style: token.style });
         this.addText({ text: token.text, x, y: this.currentY, size, style: token.style });
         if (token.underline) {
-          this.document.setDrawColor(0, 0, 0);
-          this.document.setLineWidth(0.3);
-          this.document.line(x, this.currentY + 0.7, x + width, this.currentY + 0.7);
+          this.underlineLink(x, this.currentY, width);
         }
         x += width;
       });
@@ -368,6 +432,69 @@ class Pdf {
     this.document.setFillColor(0, 0, 0);
   }
 
+  private underlineLink(x: number, baseline: number, width: number) {
+    this.document.setDrawColor(0, 0, 0);
+    this.document.setLineWidth(0.3);
+    this.document.line(x, baseline + 0.7, x + width, baseline + 0.7);
+  }
+
+  drawLinkedLine(
+    line: string,
+    x: number,
+    y: number,
+    size: number,
+    style: FontStyles,
+    links: LinkCopy[],
+    startedLink?: LinkCopy,
+  ) {
+    let currentX = x;
+    let started = startedLink;
+    this.document.setFontSize(size).setFont(FONT, style);
+
+    line
+      .trim()
+      .split(/(\s+)/)
+      .forEach((word) => {
+        const nextLink = links[0];
+        const matches = RegExp(/^(\(|<|&lt;)?(.*?)(\.|,|\)|\n|&gt;)?$/).exec(word);
+        const leadingPunctuation = matches?.[1] || '';
+        const wordWithoutPunctuation = matches?.[2] ?? '';
+        const trailingPunctuation = matches?.[3] || '';
+
+        if (leadingPunctuation) {
+          this.document.text(leadingPunctuation, currentX, y);
+          currentX += this.getTextWidth({ text: leadingPunctuation, size, style });
+        }
+
+        const looksLikeLinkStart =
+          /^(https?:\/\/|www\.)/.test(wordWithoutPunctuation) || wordWithoutPunctuation.includes('@');
+        const beginsLink = Boolean(
+          wordWithoutPunctuation && looksLikeLinkStart && !started && nextLink?.text.startsWith(wordWithoutPunctuation),
+        );
+        const continuesLink = Boolean(wordWithoutPunctuation && started?.text.startsWith(wordWithoutPunctuation));
+        const activeLink = beginsLink ? nextLink : continuesLink ? started : undefined;
+        const width = this.getTextWidth({ text: wordWithoutPunctuation, size, style });
+
+        if (activeLink) {
+          this.document.textWithLink(wordWithoutPunctuation, currentX, y, { url: activeLink.href });
+          this.underlineLink(currentX, y, width);
+          const rest = activeLink.text.slice(wordWithoutPunctuation.length);
+          started = rest.length === 0 ? undefined : { text: rest, href: activeLink.href };
+          if (rest.length === 0) links.shift();
+        } else if (wordWithoutPunctuation) {
+          this.document.text(wordWithoutPunctuation, currentX, y);
+        }
+        currentX += width;
+
+        if (trailingPunctuation) {
+          this.document.text(trailingPunctuation, currentX, y);
+          currentX += this.getTextWidth({ text: trailingPunctuation, size, style });
+        }
+      });
+
+    return started;
+  }
+
   private addUrlizedParagraph(
     {
       text,
@@ -378,52 +505,14 @@ class Pdf {
       size: number;
       style: FontStyles;
     },
-    urls: string[],
+    links: LinkCopy[],
     left = MARGIN_WIDTH,
   ) {
-    this.document.setFontSize(size).setFont(FONT, style);
-
-    let startedUrl: string;
+    let startedLink: LinkCopy | undefined;
 
     text.forEach((line) => {
       this.currentY += size * LINE_HEIGHT_RATIO * MM_PER_POINT;
-      let currentX = left;
-
-      line
-        .trim()
-        .split(/(\s+)/)
-        .forEach((word) => {
-          const nextUrl = urls[0];
-
-          const matches = RegExp(/^(\(|<|&lt;)?(.*?)(\.|,|\)|\n|&gt;)?$/).exec(word);
-
-          const leadingPunctuation = matches[1] || '';
-          const wordWithoutPunctuation = matches[2];
-          const trailingPunctuation = matches[3] || '';
-
-          if (leadingPunctuation) {
-            this.document.text(leadingPunctuation, currentX, this.currentY);
-            currentX += this.getTextWidth({ text: leadingPunctuation, size, style });
-          }
-
-          if (nextUrl?.startsWith(wordWithoutPunctuation) || startedUrl?.endsWith(wordWithoutPunctuation)) {
-            startedUrl = nextUrl;
-            this.document.textWithLink(wordWithoutPunctuation, currentX, this.currentY, { url: nextUrl });
-          } else {
-            this.document.text(wordWithoutPunctuation, currentX, this.currentY);
-          }
-          currentX += this.getTextWidth({ text: wordWithoutPunctuation, size, style });
-
-          if (startedUrl?.endsWith(wordWithoutPunctuation)) {
-            startedUrl = undefined;
-            urls.shift();
-          }
-
-          if (trailingPunctuation) {
-            this.document.text(trailingPunctuation, currentX, this.currentY);
-            currentX += this.getTextWidth({ text: trailingPunctuation, size, style });
-          }
-        });
+      startedLink = this.drawLinkedLine(line, left, this.currentY, size, style, links, startedLink);
     });
   }
 
@@ -443,14 +532,12 @@ class Pdf {
 
     if (inset) this.drawInsetBar(blockTop, size, textLines.length);
 
-    if (urlize) {
-      const urls = (text.match(/https?:\/\/\S+/g) || []).map((url) =>
-        url.replace(/^[(|<|&lt;]+|[.|,|)|\n|&gt;]+$/g, ''),
-      );
-      this.addUrlizedParagraph({ text: textLines, size, style }, urls, left);
+    const links = getLinkCopies(text);
+    if (urlize || links.length > 0) {
+      this.addUrlizedParagraph({ text: textLines, size, style }, links, left);
 
-      if (urls.length !== 0) {
-        logger.error('URL was not linked in PDF. URL missed: ' + urls);
+      if (links.length !== 0) {
+        logger.error('URL was not linked in PDF. URL missed: ' + links.map((link) => link.text));
       }
     } else {
       this.currentY += size * LINE_HEIGHT_RATIO * MM_PER_POINT;

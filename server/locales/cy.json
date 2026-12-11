@@ -498,6 +498,10 @@
     "theChildren": "Y plant",
     "whoIsUsing": "Pwy sy'n defnyddio'r gwasanaeth hwn?",
     "livingAndVisiting": "Byw ac ymweld",
+    "rulesAndBehaviour": {
+      "title": "Rules and behaviour",
+      "question": "How will rules and behaviour be managed for {{ childName }}?"
+    },
     "handoverAndHolidays": {
       "title": "Trosglwyddo a gwyliau",
       "getBetweenHouseholds": "How will {{{ childName }}} get between households?",
@@ -741,6 +745,11 @@
       "error": "Disgrifiwch pa bethau eraill sy'n bwysig i'ch plant?"
     }
   },
+  "rulesAndBehaviour": {
+    "title": "How will rules and behaviour be managed for {{ childName }}?",
+    "description": "For example, bedtimes, screen time, house rules and how you will address any concerns about your children's behaviour.",
+    "emptyError": "Enter how rules and behaviour will be managed"
+  },
   "decisionMaking": {
     "planLastMinuteChanges": {
       "title": "Sut dylid cyfathrebu newidiadau munud olaf?",
@@ -774,7 +783,8 @@
     }
   },
   "checkYourAnswers": {
-    "title": "Cynllun trefniadau plant ar gyfer",
+    "pageTitle": "Cynllun trefniadau plant gyda manylion y plentyn/plant",
+    "title": "Cynllun trefniadau plant ar gyfer {{{ names }}}",
     "livingAndVisiting": {
       "whichDaysOvernight": "Bydd y plant yn aros dros nos efo {{{ adult }}} ar {{ days }}",
       "whichDaysDaytimeVisits": "Bydd y plant yn cael ymweliadau yn ystod dydd efo {{{ adult }}} ar {{ days }}"
@@ -928,7 +938,7 @@
           "suggestedPlan": "Read each section of the suggested plan.",
           "markYourChoice": "Mark your choice to show if you agree or disagree.",
           "addYourComments": "Add your comments if you want to suggest a change.",
-          "completedDocument": "Send the completed document back to Harrison."
+          "completedDocument": "Send the completed document back to {{{ senderName }}}."
         }
       }
     },
@@ -1030,7 +1040,7 @@
         "title": "Joint agreement",
         "intro": "Now that you have recorded your decisions, you should download or print a copy of this plan so you both have one.",
         "signBelowToConfirm": "You can both sign below to confirm your joint commitment to what you have agreed. As with all parts of this document, you don't have to complete this section if you don’t want to.",
-        "declarationText": "“As parents of Jason, we jointly accept responsibility for their future welfare, stability, development and happiness. We have discussed and agreed the arrangements laid out in this Plan and commit ourselves to these arrangements. We have also discussed these arrangements with our children. We will jointly re-visit these arrangements in future, as necessary. In this way we will take account of changing circumstances and ensure that our children’s best interests come first.”",
+        "declarationText": "“As parents of {{{ childrenNames }}}, we jointly accept responsibility for their future welfare, stability, development and happiness. We have discussed and agreed the arrangements laid out in this Plan and commit ourselves to these arrangements. We have also discussed these arrangements with our children. We will jointly re-visit these arrangements in future, as necessary. In this way we will take account of changing circumstances and ensure that our children’s best interests come first.”",
         "Name": "Name",
         "Signature": "Signature",
         "Date": "Date",
@@ -1042,7 +1052,7 @@
       },
       "whatToDoNext": {
         "title": "What to do next",
-        "intro": "You can send this proposed child arrangements plan back to Harrison. You should try to create a written record of what you have both agreed.",
+        "intro": "You can send this proposed child arrangements plan back to {{{ senderName }}}. You should try to create a written record of what you have both agreed.",
         "legallyBinding": "Any plan you make using this form is not legally binding. The other person does not have to do what it says and either of you can suggest changes to it at any time.",
         "cannotReachAnAgreement": {
           "title": "If you cannot reach an agreement",

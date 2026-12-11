@@ -105,6 +105,8 @@ describe('One Login JWTs', () => {
 
     expect(() => verify('a.b', rsaJwk)).toThrow(new OneLoginError('ID token is not a signed JWT'));
     expect(() => verify(token, { ...rsaJwk, kid: 'other' })).toThrow('ID token signature is invalid');
+    expect(() => verify(token, { ...rsaJwk, alg: undefined })).toThrow('ID token signature is invalid');
+    expect(() => verify(token, { ...rsaJwk, alg: 'ES256' })).toThrow('ID token signature is invalid');
     expect(() => verify(token, { ...(otherKey as JsonWebKeyWithKid), kid: 'rsa-1', alg: 'RS256' })).toThrow(
       'ID token signature is invalid',
     );

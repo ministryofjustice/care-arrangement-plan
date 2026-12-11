@@ -13,6 +13,7 @@ import {
   fillAdultDetails,
   fillAllChildrenAndContinue,
   fillNumberOfChildren,
+  completeRulesAndBehaviourSection,
 } from './fixtures/test-helpers';
 
 test.describe('Check Your Answers Summary Page', () => {
@@ -24,9 +25,8 @@ test.describe('Check Your Answers Summary Page', () => {
 
     await expect(page).toHaveURL(/\/check-your-answers/);
 
-    // Verify page heading
-    const heading = page.locator('h1');
-    await expect(heading).toBeVisible();
+    await expect(page.locator('h1')).toHaveText('Child arrangements plan for Test');
+    await expect(page).toHaveTitle(/Child arrangement plan with child\(ren\) details/);
 
     // Verify all section headings are present
     await expect(page.getByRole('heading', { name: /who the plan is for/i })).toBeVisible();
@@ -37,6 +37,16 @@ test.describe('Check Your Answers Summary Page', () => {
     await expect(page.getByRole('heading', { name: /special days/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /other things/i })).toBeVisible();
     await expect(page.getByRole('heading', { name: /decision making/i })).toBeVisible();
+  });
+
+  test('should render the Welsh plan heading and browser title', async ({ page }) => {
+    await completeMinimalJourney(page);
+    await page.goto('/check-your-answers?lang=cy');
+
+    await expect(page).toHaveURL(/\/check-your-answers\?lang=cy/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'cy');
+    await expect(page.locator('h1')).toHaveText('Cynllun trefniadau plant ar gyfer Test');
+    await expect(page).toHaveTitle(/Cynllun trefniadau plant gyda manylion y plentyn\/plant/);
   });
 
   test('should list handover locations, changeover items and travel information separately', async ({ page }) => {
@@ -256,7 +266,8 @@ test.describe('Check Your Answers Summary Page', () => {
     expect(headingTexts[4]).toMatch(/health/i);
     expect(headingTexts[5]).toMatch(/special days/i);
     expect(headingTexts[6]).toMatch(/other things/i);
-    expect(headingTexts[7]).toMatch(/decision making/i);
+    expect(headingTexts[7]).toMatch(/rules and behaviour/i);
+    expect(headingTexts[8]).toMatch(/decision making/i);
   });
 
   test('should format data appropriately (not raw field values)', async ({ page }) => {
@@ -285,6 +296,7 @@ test.describe('Check Your Answers Summary Page', () => {
     await completeSpecialDaysSection(page);
     await completeOtherThingsSection(page);
     await completeDecisionMakingSection(page);
+    await completeRulesAndBehaviourSection(page);
 
     await page.goto('/make-a-plan');
     await page.getByRole('button', { name: /continue/i }).click();

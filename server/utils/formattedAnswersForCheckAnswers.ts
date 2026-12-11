@@ -392,6 +392,13 @@ export const whatOtherThingsMatter = (request: Request) => {
     : otherThings.whatOtherThingsMatter.answer;
 };
 
+export const rulesAndBehaviour = (request: Request) => {
+  const rules = request.session.rulesAndBehaviour;
+  if (!rules) return undefined;
+
+  return rules.noDecisionRequired ? request.__('doNotNeedToDecide') : rules.answer;
+};
+
 export const planLastMinuteChanges = (request: Request) => {
   const { decisionMaking } = request.session;
   if (decisionMaking.planLastMinuteChanges.noDecisionRequired) {

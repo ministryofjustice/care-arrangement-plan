@@ -8,6 +8,7 @@ const app = testAppSetup();
 
 jest.mock('../services/analyticsService');
 
+const mockedLogException = analyticsService.logException as jest.MockedFunction<typeof analyticsService.logException>;
 const mockedLogLinkClick = analyticsService.logLinkClick as jest.MockedFunction<typeof analyticsService.logLinkClick>;
 const mockedLogPageExit = analyticsService.logPageExit as jest.MockedFunction<typeof analyticsService.logPageExit>;
 const mockedLogQuickExit = analyticsService.logQuickExit as jest.MockedFunction<typeof analyticsService.logQuickExit>;
@@ -400,5 +401,104 @@ describe('POST /api/analytics/quick-exit', () => {
       expect.anything(),
       exitData.exitPage
     );
+  });
+});
+
+describe('POST /api/analytics/exception', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('logs an exception event with description, fatal, and currentPage', async () => {
+    const exceptionData = {
+      description: 'TypeError: Cannot read properties of undefined',
+      fatal: true,
+      currentPage: '/share-plan',
+    };
+
+    const response = await request(app)
+      .post('/api/analytics/exception')
+      .send(exceptionData)
+      .expect(204);
+
+    expect(response.body).toEqual({});
+    expect(mockedLogException).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: '/api/analytics/exception',
+      }),
+      exceptionData.description,
+      exceptionData.fatal,
+      exceptionData.currentPage
+    );
+  });
+
+  it('logs an exception event with description only (defaults)', async () => {
+    const exceptionData = {
+      description: 'Unhandled promise rejection',
+    };
+
+    await request(app)
+      .post('/api/analytics/exception')
+      .send(exceptionData)
+      .expect(204);
+
+    expect(mockedLogException).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: '/api/analytics/exception',
+      }),
+      exceptionData.description,
+      false,
+      undefined
+    );
+  });
+
+  it('returns 400 when description is missing', async () => {
+    const response = await request(app)
+      .post('/api/analytics/exception')
+      .send({ fatal: false })
+      .expect(400);
+
+    expect(response.body).toEqual({ error: 'Invalid request: description is required' });
+    expect(mockedLogException).not.toHaveBeenCalled();
+  });
+
+  it('returns 400 when description is not a string', async () => {
+    const response = await request(app)
+      .post('/api/analytics/exception')
+      .send({ description: 12345 })
+      .expect(400);
+
+    expect(response.body).toEqual({ error: 'Invalid request: description is required' });
+    expect(mockedLogException).not.toHaveBeenCalled();
+  });
+
+  it('returns 400 when description is an empty string', async () => {
+    const response = await request(app)
+      .post('/api/analytics/exception')
+      .send({ description: '' })
+      .expect(400);
+
+    expect(response.body).toEqual({ error: 'Invalid request: description is required' });
+    expect(mockedLogException).not.toHaveBeenCalled();
+  });
+
+  it('returns 400 when fatal is not a boolean', async () => {
+    const response = await request(app)
+      .post('/api/analytics/exception')
+      .send({ description: 'Some error', fatal: 'yes' })
+      .expect(400);
+
+    expect(response.body).toEqual({ error: 'Invalid request: fatal must be a boolean' });
+    expect(mockedLogException).not.toHaveBeenCalled();
+  });
+
+  it('returns 400 when currentPage is not a string', async () => {
+    const response = await request(app)
+      .post('/api/analytics/exception')
+      .send({ description: 'Some error', currentPage: 123 })
+      .expect(400);
+
+    expect(response.body).toEqual({ error: 'Invalid request: currentPage must be a string' });
+    expect(mockedLogException).not.toHaveBeenCalled();
   });
 });

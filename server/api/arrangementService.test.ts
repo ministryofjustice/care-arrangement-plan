@@ -13,6 +13,7 @@ jest.mock('./arrangementRepository', () => {
 
   return {
     __esModule: true,
+    ARRANGEMENT_SORT_VALUE: 'ARRANGEMENT',
     default: jest.fn(() => instance),
   };
 });
@@ -43,31 +44,30 @@ describe('arrangementService', () => {
       expect(arrangementService.getArrangement).toBeDefined();
     });
 
-    it('throws ValidationError when userId or arrangementId is missing', async () => {
-      await expect(arrangementService.getArrangement('', 'arr-1')).rejects.toThrow(ValidationError);
-      await expect(arrangementService.getArrangement('user-1', '')).rejects.toThrow(ValidationError);
+    it('throws ValidationError when arrangementId is missing', async () => {
+      await expect(arrangementService.getArrangement('')).rejects.toThrow(ValidationError);
     });
 
     it('throws NotFoundError when arrangement is not found', async () => {
       mockRepositoryInstance.getArrangement.mockResolvedValueOnce({});
 
-      await expect(arrangementService.getArrangement('user-1', 'arr-1')).rejects.toThrow(NotFoundError);
-      expect(mockRepositoryInstance.getArrangement).toHaveBeenCalledWith('user-1', 'arr-1');
+      await expect(arrangementService.getArrangement('arr-1')).rejects.toThrow(NotFoundError);
+      expect(mockRepositoryInstance.getArrangement).toHaveBeenCalledWith('arr-1');
     });
 
     it('rethrows UpstreamServiceError from repository unchanged', async () => {
       const upstreamError = new UpstreamServiceError('DynamoDB unavailable');
       mockRepositoryInstance.getArrangement.mockRejectedValueOnce(upstreamError);
 
-      await expect(arrangementService.getArrangement('user-1', 'arr-1')).rejects.toBe(upstreamError);
+      await expect(arrangementService.getArrangement('arr-1')).rejects.toBe(upstreamError);
     });
 
     it('returns the arrangement item when found', async () => {
       const record = { id: 'arr-1' };
       mockRepositoryInstance.getArrangement.mockResolvedValueOnce({ Item: record });
 
-      await expect(arrangementService.getArrangement('user-1', 'arr-1')).resolves.toEqual(record);
-      expect(mockRepositoryInstance.getArrangement).toHaveBeenCalledWith('user-1', 'arr-1');
+      await expect(arrangementService.getArrangement('arr-1')).resolves.toEqual(record);
+      expect(mockRepositoryInstance.getArrangement).toHaveBeenCalledWith('arr-1');
     });
   });
 
@@ -98,12 +98,86 @@ describe('arrangementService', () => {
       await expect(arrangementService.createArrangement(undefined as never)).rejects.toThrow(ValidationError);
     });
 
-    it('delegates to arrangementRepository.createArrangement', async () => {
-      const arrangement = { ...validArrangement } as never;
-      mockRepositoryInstance.createArrangement.mockResolvedValueOnce(arrangement);
+    it('creates an arrangement when the arrangement id does not exist', async () => {
+      const arrangement = {
+        arrangementId: 'arr-1',
+        arrangement: 'ARRANGEMENT',
+        email: 'person@example.com',
+        emailVerified: true,
+        ttl: 1,
+      };
+      mockRepositoryInstance.getArrangement.mockResolvedValueOnce({});
+      mockRepositoryInstance.createArrangement.mockResolvedValueOnce({});
 
       await expect(arrangementService.createArrangement(arrangement)).resolves.toEqual(arrangement);
       expect(mockRepositoryInstance.createArrangement).toHaveBeenCalledWith(arrangement);
+    });
+
+    it('does not create an arrangement when the arrangement id already exists', async () => {
+      const existing = {
+        arrangementId: 'arr-1',
+        arrangement: 'ARRANGEMENT',
+        email: 'person@example.com',
+        emailVerified: true,
+        ttl: 1,
+      };
+      mockRepositoryInstance.getArrangement.mockResolvedValueOnce({ Item: existing });
+
+      await expect(arrangementService.createArrangement({
+        ...existing,
+        email: 'new@example.com',
+      })).resolves.toEqual(existing);
+      expect(mockRepositoryInstance.createArrangement).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('createSignedInArrangement', () => {
+    it('stores the One Login sub as the arrangement id when it does not exist', async () => {
+      jest.useFakeTimers();
+      jest.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+      mockRepositoryInstance.getArrangement.mockResolvedValueOnce({});
+      mockRepositoryInstance.createArrangement.mockResolvedValueOnce({});
+
+      try {
+        await arrangementService.createSignedInArrangement({
+          sub: 'user-1',
+          email: 'person@example.com',
+          emailVerified: true,
+        });
+
+        expect(mockRepositoryInstance.createArrangement).toHaveBeenCalledWith({
+          arrangementId: 'user-1',
+          arrangement: 'ARRANGEMENT',
+          email: 'person@example.com',
+          emailVerified: true,
+          ttl: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 365,
+        });
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it('does not create an arrangement when the sub already exists', async () => {
+      const existing = {
+        arrangementId: 'user-1',
+        arrangement: 'ARRANGEMENT',
+        email: 'person@example.com',
+        emailVerified: true,
+        ttl: 1,
+      };
+      mockRepositoryInstance.getArrangement.mockResolvedValueOnce({ Item: existing });
+
+      await expect(arrangementService.createSignedInArrangement({
+        sub: 'user-1',
+        email: 'new@example.com',
+        emailVerified: false,
+      })).resolves.toEqual(existing);
+
+      expect(mockRepositoryInstance.createArrangement).not.toHaveBeenCalled();
+    });
+
+    it('throws ValidationError when the sub is missing', async () => {
+      await expect(arrangementService.createSignedInArrangement({ sub: ' ' })).rejects.toThrow(ValidationError);
     });
   });
 

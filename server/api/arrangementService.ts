@@ -1,6 +1,8 @@
 import { NotFoundError, ValidationError } from '../errors/appError';
 
-import ArrangementRepository, { Arrangement } from './arrangementRepository';
+import ArrangementRepository, { ARRANGEMENT_SORT_VALUE, Arrangement } from './arrangementRepository';
+
+const ARRANGEMENT_TTL_SECONDS = 60 * 60 * 24 * 365;
 
 const arrangementRepository = new ArrangementRepository();
 
@@ -31,9 +33,39 @@ const getArrangement = async (userId: string, arrangementId: string) => {
 };
 
 const createArrangement = async (arrangement: Arrangement) => {
-  validateArrangementPayload(arrangement);
+  if (!arrangement?.arrangementId?.trim()) {
+    throw new ValidationError('arrangementId is required');
+  }
 
-  return arrangementRepository.createArrangement(arrangement);
+  const existing = await arrangementRepository.getArrangement(arrangement.arrangementId);
+  if (existing.Item) {
+    return existing.Item;
+  }
+
+  const created = await arrangementRepository.createArrangement(arrangement);
+  if (created) {
+    console.log('Created arrangement:', arrangement);
+  }
+  return arrangement;
+};
+
+const createSignedInArrangement = async (user: {
+  sub: string;
+  email?: string;
+  emailVerified?: boolean;
+}) => {
+  const arrangementId = user?.sub?.trim();
+  if (!arrangementId) {
+    throw new ValidationError('arrangementId is required');
+  }
+
+  return createArrangement({
+    arrangementId,
+    arrangement: ARRANGEMENT_SORT_VALUE,
+    email: user.email ?? '',
+    emailVerified: user.emailVerified ?? false,
+    ttl: Math.floor(Date.now() / 1000) + ARRANGEMENT_TTL_SECONDS,
+  });
 };
 
 const updateArrangement = async (arrangement: Arrangement) => {
@@ -53,6 +85,7 @@ const getArrangementsByUserId = async (userId: string) => {
 export default {
   getArrangement,
   createArrangement,
+  createSignedInArrangement,
   updateArrangement,
   getArrangementsByUserId,
 };

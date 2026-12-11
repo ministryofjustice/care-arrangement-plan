@@ -1,4 +1,11 @@
 services:
+  dynamodb:
+    image: amazon/dynamodb-local:latest
+    container_name: dynamodb-local
+    ports:
+      - '8000:8000'
+    command: -jar DynamoDBLocal.jar -sharedDb -inMemory
+
   cache:
     image: redis:7.4
     container_name: redis

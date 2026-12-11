@@ -1,0 +1,51 @@
+{% extends "partials/layout.njk" %}
+{% from "govuk/components/textarea/macro.njk" import govukTextarea %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "macros/title.njk" import getTitle with context %}
+
+{% block pageTitle %}
+  {{
+    getTitle(
+      errors,
+      titleIds.RULES_AND_BEHAVIOUR,
+      [formFields.RULES_AND_BEHAVIOUR]
+    )
+  }}
+{% endblock %}
+
+{% block content %}
+  {% include "partials/exitThisPage.njk" %}
+  <div class="govuk-visually-hidden" role="status" aria-live="polite" aria-atomic="true">
+    {{ __('exitThisPage') | safe }}
+  </div>
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {% include "partials/errorSummary.njk" %}
+
+      <form class="form" action="{{ paths.RULES_AND_BEHAVIOUR }}" method="post" novalidate>
+        <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+        {{
+          govukTextarea({
+            label: {
+              text: title,
+              classes: "govuk-label--l",
+              isPageHeading: true
+            },
+            hint: {
+              text: __('rulesAndBehaviour.description')
+            },
+            name: formFields.RULES_AND_BEHAVIOUR,
+            value: formValues[formFields.RULES_AND_BEHAVIOUR],
+            errorMessage: errors | findError(formFields.RULES_AND_BEHAVIOUR)
+          })
+        }}
+        <div class="govuk-!-margin-bottom-2">
+          <button type="submit" name="skip" value="true" class="govuk-link link-styled-button">
+            {{ __('doNotNeedToDecide') }}
+          </button>
+        </div>
+        {{ govukButton({ text: __('continue') }) }}
+      </form>
+    </div>
+  </div>
+{% endblock %}

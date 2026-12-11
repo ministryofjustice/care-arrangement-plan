@@ -1,9 +1,10 @@
 import { GetCommand, PutCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 
+import { Plan } from '../@types/plan';
 import { UpstreamServiceError, ValidationError } from '../errors/appError';
 
 import dynamoClient from './dynamoClient';
-import PlanRepository, { Plan } from './planRepository';
+import PlanRepository from './planRepository';
 
 jest.mock('./dynamoClient', () => ({
   send: jest.fn(),
@@ -65,11 +66,17 @@ describe('PlanRepository', () => {
   });
 
   it('gets plans by arrangement', async () => {
-    mockedSend.mockResolvedValueOnce({} as never);
+    mockedSend.mockResolvedValueOnce({ Items: [samplePlan] } as never);
 
-    await repository.getPlansByArrangement('arrangement-123');
+    await expect(repository.getPlansByArrangement('arrangement-123')).resolves.toEqual([samplePlan]);
 
     expect(mockedSend).toHaveBeenCalledWith(expect.any(QueryCommand));
+  });
+
+  it('returns an empty list when an arrangement has no plans', async () => {
+    mockedSend.mockResolvedValueOnce({} as never);
+
+    await expect(repository.getPlansByArrangement('arrangement-123')).resolves.toEqual([]);
   });
 
   it('throws UpstreamServiceError when getPlansByArrangement fails', async () => {

@@ -177,6 +177,14 @@ test.describe('Complete-journey', () => {
     await page.fill('textarea', 'test');
     await page.getByRole('button', { name: /continue/i }).click();
 
+    // Make a plan, next section (Rules and behaviour)
+    await expect(page).toHaveURL(/make-a-plan/);
+    await page.getByRole('link', { name: /how will rules and behaviour be managed/i }).click();
+
+    await expect(page).toHaveURL(/rules-and-behaviour/);
+    await page.fill('textarea', 'Consistent bedtime and screen time routines');
+    await page.getByRole('button', { name: /continue/i }).click();
+
     // Make a plan, next section
     await expect(page).toHaveURL(/make-a-plan/);
     await page.getByRole('link', { name: /How should last-minute changes be communicated/i }).click();

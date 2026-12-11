@@ -8,6 +8,7 @@ import addHealth from './addHealth';
 import addLivingAndVisiting from './addLivingAndVisiting';
 import addOtherThings from './addOtherThings';
 import addPreamble from './addPreamble';
+import addRulesAndBehaviour from './addRulesAndBehaviour';
 import addSpecialDays from './addSpecialDays';
 import addWhatHappensNow from './addWhatHappensNow';
 import Pdf from './pdf';
@@ -26,6 +27,7 @@ const createPdf = (autoPrint: boolean, request: Request) => {
   addHealth(pdf);
   addSpecialDays(pdf);
   addOtherThings(pdf);
+  addRulesAndBehaviour(pdf);
   addDecisionMaking(pdf);
   addWhatHappensNow(pdf);
 
