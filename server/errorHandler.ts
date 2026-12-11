@@ -33,8 +33,27 @@ function isApiRequest(request: Request): boolean {
 }
 
 function getSafeErrorCode(rawCode: unknown, status: number): SafeErrorCode {
-  if (typeof rawCode === 'string' && Object.hasOwn(SAFE_API_ERROR_MESSAGES, rawCode)) {
-    return rawCode as SafeErrorCode;
+  switch (rawCode) {
+    case 'BAD_REQUEST':
+      return 'BAD_REQUEST';
+    case 'VALIDATION_ERROR':
+      return 'VALIDATION_ERROR';
+    case 'UNAUTHORIZED':
+      return 'UNAUTHORIZED';
+    case 'FORBIDDEN':
+      return 'FORBIDDEN';
+    case 'NOT_FOUND':
+      return 'NOT_FOUND';
+    case 'CONFLICT':
+      return 'CONFLICT';
+    case 'UNPROCESSABLE_ENTITY':
+      return 'UNPROCESSABLE_ENTITY';
+    case 'TOO_MANY_REQUESTS':
+      return 'TOO_MANY_REQUESTS';
+    case 'INTERNAL_SERVER_ERROR':
+      return 'INTERNAL_SERVER_ERROR';
+    default:
+      break;
   }
 
   switch (status) {
