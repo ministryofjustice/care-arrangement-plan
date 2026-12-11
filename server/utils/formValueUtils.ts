@@ -1,7 +1,7 @@
 import { Request } from 'express';
 
 import { dayValues, itemsForChangeoverField, whichDaysField, yesOrNo } from '../@types/fields';
-import { WhichDays } from '../@types/session';
+import { WhichDays } from '../@types/livingAndVisiting';
 
 const escapeHtmlText = (text: string): string =>
   text

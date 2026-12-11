@@ -2,8 +2,9 @@ import { GetCommand, PutCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 
 import { UpstreamServiceError, ValidationError } from '../errors/appError';
 
+import { Plan } from '../@types/plan';
 import dynamoClient from './dynamoClient';
-import PlanRepository, { Plan } from './planRepository';
+import PlanRepository from './planRepository';
 
 jest.mock('./dynamoClient', () => ({
   send: jest.fn(),

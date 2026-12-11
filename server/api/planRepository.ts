@@ -1,29 +1,10 @@
 import { GetCommand, PutCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 
+import { Plan } from '../@types/plan';
 import config from '../config';
 import { AppError, UpstreamServiceError } from '../errors/appError';
 
 import dynamoClient from './dynamoClient';
-
-export interface Plan {
-  arrangementId: string;
-  planId: string;
-  status?: string;
-  createdDate?: string;
-  updatedDate?: string;
-  ttl?: number;
-  numberOfChildren?: number;
-  namesOfChildren?: string[];
-  initialAdultName?: string;
-  secondaryAdultName?: string;
-  livingAndVisiting?: object;
-  handoverAndHolidays?: object;
-  education?: object;
-  childHealth?: object;
-  specialDays?: object;
-  otherThings?: object;
-  decisionMaking?: object;
-}
 
 export default class PlanRepository {
   private readonly client = dynamoClient;

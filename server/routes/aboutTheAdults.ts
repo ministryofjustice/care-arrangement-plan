@@ -1,14 +1,14 @@
 import { Router } from 'express';
 import { body, matchedData, validationResult } from 'express-validator';
 
+import { Plan } from '../@types/plan';
+import planService from '../api/planService';
 import formFields from '../constants/formFields';
 import FORM_STEPS from '../constants/formSteps';
 import paths from '../constants/paths';
-import checkFormProgressFromConfig  from '../middleware/checkFormProgressFromConfig';
+import checkFormProgressFromConfig from '../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../utils/addCompletedStep';
 import { getBackUrl, getRedirectUrlAfterFormSubmit } from '../utils/sessionHelpers';
-import { Plan } from '../api/planRepository';
-import planService from '../api/planService';
 
 const aboutTheAdultsRoutes = (router: Router) => {
   router.get(paths.ABOUT_THE_ADULTS, checkFormProgressFromConfig(FORM_STEPS.ABOUT_THE_ADULTS), async (request, response) => {

@@ -2,8 +2,8 @@ import { Request } from 'express';
 import i18n from 'i18n';
 
 import { dayValues, itemsForChangeoverField, planLastMinuteChangesField } from '../@types/fields';
-import { WhichDays } from '../@types/session';
 
+import { WhichDays } from '../@types/livingAndVisiting';
 import {
   convertBooleanValueToRadioButtonValue,
   convertWhichDaysFieldToSessionValue,
