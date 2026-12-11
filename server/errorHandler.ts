@@ -9,7 +9,7 @@ import logger from './logging/logger';
 // They can safely 404 and shouldn't be logged as application errors.
 const QUIET_404_PATH_PREFIXES = ['/.well-known/appspecific/'];
 
-const SAFE_API_ERROR_MESSAGES: Record<string, string> = {
+const SAFE_API_ERROR_MESSAGES = {
   BAD_REQUEST: 'Invalid request',
   VALIDATION_ERROR: 'Invalid request parameters',
   UNAUTHORIZED: 'Authentication required',
@@ -19,7 +19,9 @@ const SAFE_API_ERROR_MESSAGES: Record<string, string> = {
   UNPROCESSABLE_ENTITY: 'Unable to process request',
   TOO_MANY_REQUESTS: 'Too many requests',
   INTERNAL_SERVER_ERROR: 'An unexpected error occurred',
-};
+} as const;
+
+type SafeErrorCode = keyof typeof SAFE_API_ERROR_MESSAGES;
 
 function shouldQuiet404(request: Request, status: number): boolean {
   if (status !== 404) return false;
@@ -30,12 +32,29 @@ function isApiRequest(request: Request): boolean {
   return request.originalUrl?.startsWith('/api/') || request.path?.startsWith('/api/');
 }
 
-function getSafeApiMessage(code: string, isOperational: boolean): string {
-  if (!isOperational) {
-    return SAFE_API_ERROR_MESSAGES.INTERNAL_SERVER_ERROR;
+function getSafeErrorCode(rawCode: unknown, status: number): SafeErrorCode {
+  if (typeof rawCode === 'string' && Object.hasOwn(SAFE_API_ERROR_MESSAGES, rawCode)) {
+    return rawCode as SafeErrorCode;
   }
 
-  return SAFE_API_ERROR_MESSAGES[code] ?? 'Request could not be processed';
+  switch (status) {
+    case 400:
+      return 'BAD_REQUEST';
+    case 401:
+      return 'UNAUTHORIZED';
+    case 403:
+      return 'FORBIDDEN';
+    case 404:
+      return 'NOT_FOUND';
+    case 409:
+      return 'CONFLICT';
+    case 422:
+      return 'UNPROCESSABLE_ENTITY';
+    case 429:
+      return 'TOO_MANY_REQUESTS';
+    default:
+      return 'INTERNAL_SERVER_ERROR';
+  }
 }
 
 export default function createErrorHandler() {
@@ -56,29 +75,21 @@ export default function createErrorHandler() {
     }
 
     if (isApiRequest(request)) {
-      const code =
-        error instanceof AppError
-          ? error.code
-          : status === 404
-            ? 'NOT_FOUND'
-            : status === 401
-              ? 'UNAUTHORIZED'
-              : status === 403
-                ? 'FORBIDDEN'
-                : status === 400
-                  ? 'BAD_REQUEST'
-                  : 'INTERNAL_SERVER_ERROR';
-
       const isOperational =
         error instanceof AppError ||
         (typeof (error as { isOperational?: boolean })?.isOperational === 'boolean' &&
           Boolean((error as { isOperational?: boolean }).isOperational));
 
-      const message = getSafeApiMessage(code, isOperational);
+      const rawCode = error instanceof AppError ? error.code : undefined;
+      const safeCode: SafeErrorCode = isOperational
+        ? getSafeErrorCode(rawCode, status)
+        : 'INTERNAL_SERVER_ERROR';
+
+      const safeMessage = SAFE_API_ERROR_MESSAGES[safeCode];
 
       response.status(status).json({
-        error: message,
-        code,
+        error: safeMessage,
+        code: safeCode,
       });
       return;
     }
