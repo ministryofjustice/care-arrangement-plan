@@ -65,11 +65,17 @@ describe('PlanRepository', () => {
   });
 
   it('gets plans by arrangement', async () => {
-    mockedSend.mockResolvedValueOnce({} as never);
+    mockedSend.mockResolvedValueOnce({ Items: [samplePlan] } as never);
 
-    await repository.getPlansByArrangement('arrangement-123');
+    await expect(repository.getPlansByArrangement('arrangement-123')).resolves.toEqual([samplePlan]);
 
     expect(mockedSend).toHaveBeenCalledWith(expect.any(QueryCommand));
+  });
+
+  it('returns an empty list when an arrangement has no plans', async () => {
+    mockedSend.mockResolvedValueOnce({} as never);
+
+    await expect(repository.getPlansByArrangement('arrangement-123')).resolves.toEqual([]);
   });
 
   it('throws UpstreamServiceError when getPlansByArrangement fails', async () => {

@@ -7,9 +7,11 @@ import paths from '../constants/paths';
 import checkFormProgressFromConfig  from '../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../utils/addCompletedStep';
 import { getBackUrl, getRedirectUrlAfterFormSubmit } from '../utils/sessionHelpers';
+import { Plan } from '../api/planRepository';
+import planService from '../api/planService';
 
 const aboutTheAdultsRoutes = (router: Router) => {
-  router.get(paths.ABOUT_THE_ADULTS, checkFormProgressFromConfig(FORM_STEPS.ABOUT_THE_ADULTS), (request, response) => {
+  router.get(paths.ABOUT_THE_ADULTS, checkFormProgressFromConfig(FORM_STEPS.ABOUT_THE_ADULTS), async (request, response) => {
     const formValues = {
       [formFields.INITIAL_ADULT_NAME]: request.session.initialAdultName,
       [formFields.SECONDARY_ADULT_NAME]: request.session.secondaryAdultName,
@@ -51,7 +53,7 @@ const aboutTheAdultsRoutes = (router: Router) => {
         return secondaryAdultName !== initialAdultName;
       })
       .withMessage((_value, { req }) => req.__('aboutTheAdults.sameNameError')),
-    (request, response) => {
+    async (request, response) => {
       const formData = matchedData<{
         [formFields.INITIAL_ADULT_NAME]: string;
         [formFields.SECONDARY_ADULT_NAME]: string;
@@ -66,6 +68,24 @@ const aboutTheAdultsRoutes = (router: Router) => {
 
       request.session.initialAdultName = formData[formFields.INITIAL_ADULT_NAME];
       request.session.secondaryAdultName = formData[formFields.SECONDARY_ADULT_NAME];
+
+      const plan: Plan = {
+        arrangementId: request.session.oneLogin?.sub || 'anonymous',
+        planId: `plan-${Date.now()}`,
+        numberOfChildren: request.session.numberOfChildren,
+        namesOfChildren: request.session.namesOfChildren,
+        initialAdultName: formData[formFields.INITIAL_ADULT_NAME],
+        secondaryAdultName: formData[formFields.SECONDARY_ADULT_NAME],
+      }
+
+      await planService.createPlan(plan);
+      
+      request.session.plans = [...(request.session.plans || []), plan];
+
+      console.log('Saved adult names to session:', request.session);
+
+      const ppp = await planService.getPlansByArrangement(request.session.oneLogin?.sub || 'anonymous');
+      console.log('Retrieved plans for arrangement:', ppp);
 
       addCompletedStep(request, FORM_STEPS.ABOUT_THE_ADULTS);
       return response.redirect(getRedirectUrlAfterFormSubmit(request.session, paths.TASK_LIST));

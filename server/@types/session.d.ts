@@ -146,4 +146,5 @@ export type CAPSession = {
     noDecisionRequired?: boolean;
     answer?: string;
   };
+  plans?: any[];
 };

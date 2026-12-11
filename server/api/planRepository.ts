@@ -8,21 +8,21 @@ import dynamoClient from './dynamoClient';
 export interface Plan {
   arrangementId: string;
   planId: string;
-  status: string;
-  createdDate: string;
-  updatedDate: string;
-  ttl: number;
-  numberOfChildren: number;
-  namesOfChildren: string[];
-  initialAdultName: string;
-  secondaryAdultName: string;
-  livingAndVisiting: object;
-  handoverAndHolidays: object;
-  education: object;
-  childHealth: object;
-  specialDays: object;
-  otherThings: object;
-  decisionMaking: object;
+  status?: string;
+  createdDate?: string;
+  updatedDate?: string;
+  ttl?: number;
+  numberOfChildren?: number;
+  namesOfChildren?: string[];
+  initialAdultName?: string;
+  secondaryAdultName?: string;
+  livingAndVisiting?: object;
+  handoverAndHolidays?: object;
+  education?: object;
+  childHealth?: object;
+  specialDays?: object;
+  otherThings?: object;
+  decisionMaking?: object;
 }
 
 export default class PlanRepository {
@@ -48,9 +48,9 @@ export default class PlanRepository {
     }
   }
 
-  async getPlansByArrangement(arrangementId: string) {
+  async getPlansByArrangement(arrangementId: string): Promise<Plan[]> {
     try {
-      return await this.client.send(
+      const result = await this.client.send(
         new QueryCommand({
           TableName: config.dynamo.plansTableName,
           KeyConditionExpression: 'arrangementId = :arrangementId',
@@ -59,6 +59,8 @@ export default class PlanRepository {
           },
         }),
       );
+
+      return (result.Items ?? []) as Plan[];
     } catch (err) {
       if (err instanceof AppError) {
         throw err;
