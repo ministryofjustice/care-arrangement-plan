@@ -9,6 +9,7 @@ import path from 'path';
 import request from 'supertest';
 
 import arrangementService from '../api/arrangementService';
+import planService from '../api/planService';
 import config from '../config';
 import formFields from '../constants/formFields';
 import paths from '../constants/paths';
@@ -21,6 +22,13 @@ jest.mock('../api/arrangementService', () => ({
   __esModule: true,
   default: {
     createSignedInArrangement: jest.fn(),
+  },
+}));
+
+jest.mock('../api/planService', () => ({
+  __esModule: true,
+  default: {
+    getPlansByArrangement: jest.fn().mockResolvedValue([]),
   },
 }));
 
@@ -344,6 +352,7 @@ describe('GOV.UK One Login routes', () => {
       email: 'person@example.com',
       emailVerified: true,
     });
+    expect(planService.getPlansByArrangement).toHaveBeenCalledWith('user-1');
     expect(tokenRequest?.get('client_id')).toBe(clientId);
     expect(tokenRequest?.get('redirect_uri')).toBe('http://localhost:3001/oidc/authorization-code/callback');
 

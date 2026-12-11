@@ -1,6 +1,5 @@
 import { ChildHealth } from './childHealth';
 import { Education } from './education';
-import { planLastMinuteChangesField } from './fields';
 import { HandoverAndHolidays } from './handoverAndHolidays';
 import { LivingAndVisiting } from './livingAndVisiting';
 

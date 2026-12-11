@@ -38,13 +38,8 @@ const loginStartRoutes = (router: Router) => {
       }>(request);
 
       try {
-
-        console.log('request.session', request.session);
-
         if (request.session.oneLogin?.sub) {
           await arrangementService.createSignedInArrangement(request.session.oneLogin);
-        } else {
-          console.log('No oneLogin in session, creating arrangement with random id');
         }
       } catch (error) {
         next(error);

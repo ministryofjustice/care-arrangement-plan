@@ -2,9 +2,17 @@ import { SessionData } from 'express-session';
 import { JSDOM } from 'jsdom';
 import request from 'supertest';
 
+import planService from '../../api/planService';
 import paths from '../../constants/paths';
 import testAppSetup from '../../test-utils/testAppSetup';
 import { sessionMock } from '../../test-utils/testMocks';
+
+jest.mock('../../api/planService', () => ({
+  __esModule: true,
+  default: {
+    getPlansByArrangement: jest.fn().mockResolvedValue([]),
+  },
+}));
 
 const app = testAppSetup();
 
@@ -95,6 +103,17 @@ const pagesIncludingExitThisPage = [
   { path: paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES, name: 'plan last minute changes' },
   { path: paths.DECISION_MAKING_PLAN_LONG_TERM_NOTICE, name: 'plan long term notice' },
   { path: paths.DECISION_MAKING_PLAN_REVIEW, name: 'plan review' },
+  { path: paths.HANDOVER_HOLIDAYS_TRAVEL_ABROAD, name: 'travel abroad' },
+  { path: paths.HANDOVER_HOLIDAYS_TRAVEL_DOCUMENTS, name: 'travel documents' },
+  { path: paths.HANDOVER_HOLIDAYS_TRAVEL_CONSENT, name: 'consent to travel' },
+  { path: paths.HANDOVER_HOLIDAYS_TRAVEL_INFORMATION, name: 'travel information' },
+  { path: paths.CHILD_HEALTH, name: 'child health' },
+  { path: paths.CHILD_HEALTH_NEEDS, name: 'child health needs' },
+  { path: paths.EDUCATION_SHARE_INFORMATION, name: 'share education information' },
+  { path: paths.EDUCATION_ROUTINE_DECISIONS, name: 'education routine decisions' },
+  { path: paths.EDUCATION_SCHOOL_MEETINGS, name: 'education school meetings' },
+  { path: paths.RULES_AND_BEHAVIOUR, name: 'rules and behaviour' },
+  { path: paths.LOGIN_ACCOUNT, name: 'login account' },
 ] as const;
 
 const pagesWithoutExitThisPage = [
@@ -104,6 +123,7 @@ const pagesWithoutExitThisPage = [
   { path: paths.CONTACT_US, name: 'contact us' },
   { path: paths.PRIVACY_NOTICE, name: 'privacy notice' },
   { path: paths.TERMS_AND_CONDITIONS, name: 'terms and conditions' },
+  { path: paths.LOGIN_YOUR_DETAILS, name: 'your details' },
 ] as const;
 
 const getPageDocument = async (path: string) => {
@@ -121,6 +141,7 @@ const getExitThisPageButton = (document: Document) =>
 describe('Exit this page button usage', () => {
   beforeEach(() => {
     Object.assign(sessionMock, structuredClone(session));
+    (planService.getPlansByArrangement as jest.Mock).mockResolvedValue([]);
   });
 
   it.each(pagesIncludingExitThisPage)(

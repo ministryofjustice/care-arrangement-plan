@@ -99,6 +99,7 @@ describe(paths.LOGIN_ACCOUNT, () => {
       const response = await request(app).get(paths.LOGIN_ACCOUNT).expect(200);
       const { document } = new JSDOM(response.text).window;
 
+      expect(planService.getPlansByArrangement).toHaveBeenCalledWith('anonymous');
       expect(document.querySelector('.one-login-header__nav')).toBeNull();
       expect(document.querySelector('.govuk-header__navigation')).toBeNull();
       expect(document.querySelector('.govuk-service-navigation__list')).toBeNull();

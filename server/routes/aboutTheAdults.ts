@@ -82,10 +82,7 @@ const aboutTheAdultsRoutes = (router: Router) => {
       
       request.session.plans = [...(request.session.plans || []), plan];
 
-      console.log('Saved adult names to session:', request.session);
-
-      const ppp = await planService.getPlansByArrangement(request.session.oneLogin?.sub || 'anonymous');
-      console.log('Retrieved plans for arrangement:', ppp);
+      // await planService.getPlansByArrangement(request.session.oneLogin?.sub || 'anonymous');
 
       addCompletedStep(request, FORM_STEPS.ABOUT_THE_ADULTS);
       return response.redirect(getRedirectUrlAfterFormSubmit(request.session, paths.TASK_LIST));

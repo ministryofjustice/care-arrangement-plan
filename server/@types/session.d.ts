@@ -1,8 +1,8 @@
 import { ChildHealth } from './childHealth';
+import { DecisionMaking } from './decisionMaking';
 import { Education } from './education';
 import { HandoverAndHolidays } from './handoverAndHolidays';
 import { LivingAndVisiting } from './livingAndVisiting';
-import { DecisionMaking } from './decisionMaking';
 import { OtherThings, Plan, RulesAndBehaviour, SpecialDays } from './plan';
 
 export type CAPSession = {

@@ -14,6 +14,10 @@
 {% endblock %}
 
 {% block content %}
+  {% include "partials/exitThisPage.njk" %}
+  <div class="govuk-visually-hidden" role="status" aria-live="polite" aria-atomic="true">
+    {{ __('exitThisPage') | safe }}
+  </div>
   <div class="govuk-width-container">
     {% set currentAccountPage = 'plans' %}
     {% set activeLinkClass = "govuk-!-font-weight-bold" %}
@@ -31,12 +35,6 @@
           <input type="hidden" name="{{ formFields.LOGIN_START }}" value="start-new-plan" />
           {{ govukButton({text: __('loginAccount.createPlanButton')}) }}
         </form>
-      </div>
-      <div class="govuk-grid-column-one-third">
-        {% include "partials/exitThisPage.njk" %}
-        <div class="govuk-visually-hidden" role="status" aria-live="polite" aria-atomic="true">
-          {{ __('exitThisPage') | safe }}
-        </div>
       </div>
     </div>
     <div class="govuk-grid-row">

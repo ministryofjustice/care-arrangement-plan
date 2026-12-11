@@ -3,13 +3,12 @@ import crypto from 'crypto';
 import type { Request, Response, Router } from 'express-serve-static-core';
 
 import arrangementService from '../api/arrangementService';
+import planService from '../api/planService';
 import config from '../config';
 import paths from '../constants/paths';
 import logger from '../logging/logger';
 import { buildAuthorizeUrl, buildLogoutUrl, completeAuthorization, createAuthorizeRequest } from '../oneLogin/client';
 import OneLoginError from '../oneLogin/error';
-import planService from '../api/planService';
-import { request } from 'https';
 
 const sameSecret = (left: string, right: string) => {
   const leftBytes = Buffer.from(left);
@@ -111,11 +110,9 @@ const accountRoutes = (router: Router) => {
         codeVerifier,
         nonce,
       });
-      console.log('GOV.UK One Login callback successful', { user, idToken });
       await arrangementService.createSignedInArrangement(user);
       const plans = await planService.getPlansByArrangement(user.sub); // Preload plans for the user
       request.session.plans = plans; // Store plans in session for later use
-      console.log('Preloaded plans for user:', plans);
       const signedInPath = paths.LOGIN_ACCOUNT;
 
       request.session.regenerate((regenerateError) => {

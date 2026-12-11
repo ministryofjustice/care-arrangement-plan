@@ -36,7 +36,6 @@ const createArrangement = async (arrangement: Arrangement) => {
   }
 
   const existing = await arrangementRepository.getArrangement(arrangement.arrangementId);
-  console.log('Existing arrangement:', existing.Item);
   if (existing.Item) {
     return existing.Item;
   }
@@ -57,8 +56,6 @@ const createSignedInArrangement = async (user: {
   if (!arrangementId) {
     throw new ValidationError('arrangementId is required');
   }
-
-  console.log('Creating arrangement for user:', user);
 
   return createArrangement({
     arrangementId,
