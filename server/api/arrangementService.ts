@@ -10,20 +10,20 @@ const validateArrangementPayload = (arrangement: Arrangement) => {
   if (!arrangement || typeof arrangement !== 'object') {
     throw new ValidationError('arrangement is required');
   }
-  if (!arrangement.userId?.trim() || !arrangement.arrangementId?.trim()) {
-    throw new ValidationError('userId and arrangementId are required');
+  if (!arrangement.arrangementId?.trim()) {
+    throw new ValidationError('arrangementId is required');
   }
   if (typeof arrangement.ttl !== 'number' || Number.isNaN(arrangement.ttl)) {
     throw new ValidationError('ttl is required');
   }
 };
 
-const getArrangement = async (userId: string, arrangementId: string) => {
-  if (!userId?.trim() || !arrangementId?.trim()) {
-    throw new ValidationError('userId and arrangementId are required');
+const getArrangement = async (arrangementId: string) => {
+  if (!arrangementId?.trim()) {
+    throw new ValidationError('arrangementId is required');
   }
 
-  const result = await arrangementRepository.getArrangement(userId, arrangementId);
+  const result = await arrangementRepository.getArrangement(arrangementId);
 
   if (!result?.Item) {
     throw new NotFoundError(`Arrangement ${arrangementId} not found`);
@@ -33,9 +33,7 @@ const getArrangement = async (userId: string, arrangementId: string) => {
 };
 
 const createArrangement = async (arrangement: Arrangement) => {
-  if (!arrangement?.arrangementId?.trim()) {
-    throw new ValidationError('arrangementId is required');
-  }
+  validateArrangementPayload(arrangement);
 
   const existing = await arrangementRepository.getArrangement(arrangement.arrangementId);
   if (existing.Item) {

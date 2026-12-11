@@ -34,7 +34,7 @@ const planRoutes = (router: Router) => {
 
       const plans = await planService.getPlansByArrangement(arrangementId);
 
-      response.status(200).json(plans.Items ?? plans);
+      response.status(200).json(plans);
     }),
   );
 

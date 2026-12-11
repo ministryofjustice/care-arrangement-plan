@@ -1,5 +1,5 @@
 import { Plan } from '../@types/plan';
-import { AppError, NotFoundError, ValidationError } from '../errors/appError';
+import { NotFoundError, ValidationError } from '../errors/appError';
 
 import PlanRepository from './planRepository';
 
