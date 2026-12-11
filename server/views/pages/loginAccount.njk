@@ -24,12 +24,62 @@
     {% set inactiveLinkClass = "govuk-link--no-underline" %}
     {% set plansLinkClass = "govuk-link govuk-link--no-visited-state " + (activeLinkClass if currentAccountPage == "plans" else inactiveLinkClass) %}
     {% set detailsLinkClass = "govuk-link govuk-link--no-visited-state govuk-!-margin-left-4 " + (activeLinkClass if currentAccountPage == "details" else inactiveLinkClass) %}
-    
+
+    {% if showCreatedBanner %}
+      <div class="govuk-grid-row">
+        <div class="govuk-grid-column-full">
+          <div class="govuk-notification-banner govuk-notification-banner--success" role="alert" aria-labelledby="plan-created-title" data-module="govuk-notification-banner">
+            <div class="govuk-notification-banner__header">
+              <h2 class="govuk-notification-banner__title" id="plan-created-title">
+                {{ __('loginAccount.createdBanner.title') }}
+              </h2>
+            </div>
+            <div class="govuk-notification-banner__content">
+              <h3 class="govuk-notification-banner__heading">
+                {{ __('loginAccount.createdBanner.heading', { childName: createdPlanChildName }) }}
+              </h3>
+              <p class="govuk-body">
+                {{ __('loginAccount.createdBanner.manageText') }}
+              </p>
+              <p class="govuk-body">
+                {{ __('loginAccount.createdBanner.retentionText') }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% elif showSavedBanner %}
+      <div class="govuk-grid-row">
+        <div class="govuk-grid-column-full">
+          <div class="govuk-notification-banner govuk-notification-banner--success" role="alert" aria-labelledby="plan-saved-title" data-module="govuk-notification-banner">
+            <div class="govuk-notification-banner__header">
+              <h2 class="govuk-notification-banner__title" id="plan-saved-title">
+                {{ __('loginAccount.savedBanner.title') }}
+              </h2>
+            </div>
+            <div class="govuk-notification-banner__content">
+              <h3 class="govuk-notification-banner__heading">
+                {{ __('loginAccount.savedBanner.heading', { childName: savedPlanChildName }) }}
+              </h3>
+              <p class="govuk-body">
+                {{ __('loginAccount.savedBanner.continueText') }}
+              </p>
+              <p class="govuk-body">
+                {{ __('loginAccount.savedBanner.retentionText') }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+
     <div class="govuk-grid-row">
       <div class="govuk-grid-column-two-thirds">
         <h1 class="govuk-heading-l">{{ __('loginAccount.title') }}</h1>
-        <p class="govuk-body">{{ __('loginAccount.description') }}</p>
-        <p class="govuk-body">{{ __('loginAccount.readMore') | safe }}</p>
+        <div class="govuk-inset-text">
+          <p class="govuk-body">{{ __('loginAccount.description') }}</p>
+          <p class="govuk-body">{{ __('loginAccount.readMore') | safe }}</p>
+        </div>
         <form class="form" action="{{ paths.LOGIN_START }}" method="post" novalidate>
           <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
           <input type="hidden" name="{{ formFields.LOGIN_START }}" value="start-new-plan" />
@@ -37,54 +87,73 @@
         </form>
       </div>
     </div>
-    <div class="govuk-grid-row">
-      <div class="govuk-grid-column govuk-!-padding-3">
-        {% set planRows = [] %}
-        {% for plan in plans %}
-          {% set childNames = '' %}
-          {% if plan.namesOfChildren and plan.namesOfChildren | length == 1 %}
-            {% set childNames = plan.namesOfChildren[0] %}
-          {% elif plan.namesOfChildren and plan.namesOfChildren | length == 2 %}
-            {% set childNames = __('aAndB', { itemA: plan.namesOfChildren[0], itemB: plan.namesOfChildren[1] }) %}
-          {% elif plan.namesOfChildren and plan.namesOfChildren | length > 2 %}
-            {% set childNames = __('aAndB', { itemA: plan.namesOfChildren.slice(0, -1) | join(', '), itemB: plan.namesOfChildren | last }) %}
-          {% endif %}
-          {% set parentNames = '' %}
-          {% if plan.initialAdultName and plan.secondaryAdultName %}
-            {% set parentNames = __('aAndB', { itemA: plan.initialAdultName, itemB: plan.secondaryAdultName }) %}
-          {% elif plan.initialAdultName %}
-            {% set parentNames = plan.initialAdultName %}
-          {% elif plan.secondaryAdultName %}
-            {% set parentNames = plan.secondaryAdultName %}
-          {% endif %}
-          {% set planStatus = plan.status if plan.status != 'draft' else __('loginAccount.table.rows.status') %}
-          {% set planRows = (planRows.push([
-            { text: childNames },
-            { text: parentNames },
-            { text: planStatus },
-            { text: plan.ttl | formatUnixDate },
-            {
-              html: __('loginAccount.table.rows.actions.continue') | safe +
-                '<div class="govuk-!-margin-top-2">' +
-                __('loginAccount.table.rows.actions.delete') | safe +
-                '</div>'
-            }
-          ]), planRows) %}
-        {% endfor %}
-        {{
-          govukTable({
-            classes: "app-login-account-table",
-            head: [
-              { text: __('loginAccount.table.headerRow.child') },
-              { text: __('loginAccount.table.headerRow.parents') },
-              { text: __('loginAccount.table.headerRow.status') },
-              { text: __('loginAccount.table.headerRow.savedUntil') },
-              { text: __('loginAccount.table.headerRow.actions') }
-            ],
-            rows: planRows
-          })
-        }}
+
+    {% if plans and plans.length > 0 %}
+      <div class="govuk-grid-row">
+        <div class="govuk-grid-column govuk-!-padding-3">
+          {% set planRows = [] %}
+          {% for plan in plans %}
+            {% set childNames = '' %}
+            {% if plan.namesOfChildren and plan.namesOfChildren | length == 1 %}
+              {% set childNames = plan.namesOfChildren[0] %}
+            {% elif plan.namesOfChildren and plan.namesOfChildren | length == 2 %}
+              {% set childNames = __('aAndB', { itemA: plan.namesOfChildren[0], itemB: plan.namesOfChildren[1] }) %}
+            {% elif plan.namesOfChildren and plan.namesOfChildren | length > 2 %}
+              {% set childNames = __('aAndB', { itemA: plan.namesOfChildren.slice(0, -1) | join(', '), itemB: plan.namesOfChildren | last }) %}
+            {% endif %}
+
+            {% set parentNames = '' %}
+            {% if plan.initialAdultName and plan.secondaryAdultName %}
+              {% set parentNames = __('aAndB', { itemA: plan.initialAdultName, itemB: plan.secondaryAdultName }) %}
+            {% elif plan.initialAdultName %}
+              {% set parentNames = plan.initialAdultName %}
+            {% elif plan.secondaryAdultName %}
+              {% set parentNames = plan.secondaryAdultName %}
+            {% endif %}
+
+            {% set isCompleted = plan.status == 'completed' %}
+            {% set planStatusLabel = __('loginAccount.table.rows.statusCompleted') if isCompleted else (plan.status if plan.status != 'draft' else __('loginAccount.table.rows.status')) %}
+            {% set statusTagClass = 'govuk-tag--green' if isCompleted else 'govuk-tag--light-blue' %}
+            {% set statusHtml = '<strong class="govuk-tag ' + statusTagClass + '">' + planStatusLabel + '</strong>' %}
+
+            {% set lastUpdatedText = (plan.updatedAt | formatUnixDate) if plan.updatedAt else (plan.ttl | formatUnixDate) %}
+
+            {% set actionsHtml = (
+              '<p class="govuk-body">' + (__('loginAccount.table.rows.actions.manage') | safe) + '</p>' +
+              '<p class="govuk-body">' + (__('loginAccount.table.rows.actions.downloadPdf') | safe) + '</p>'
+            ) if isCompleted else (
+              (__('loginAccount.table.rows.actions.continue') | safe) +
+              '<div class="govuk-!-margin-top-2">' +
+              (__('loginAccount.table.rows.actions.delete') | safe) +
+              '</div>'
+            ) %}
+
+            {% set planRows = (planRows.push([
+              { text: childNames },
+              { text: parentNames },
+              { html: statusHtml | safe },
+              { text: lastUpdatedText },
+              { text: plan.ttl | formatUnixDate },
+              { html: actionsHtml | safe }
+            ]), planRows) %}
+          {% endfor %}
+
+          {{
+            govukTable({
+              classes: "app-login-account-table",
+              head: [
+                { text: __('loginAccount.table.headerRow.child') },
+                { text: __('loginAccount.table.headerRow.parents') },
+                { text: __('loginAccount.table.headerRow.status') },
+                { text: __('loginAccount.table.headerRow.lastUpdated') },
+                { text: __('loginAccount.table.headerRow.savedUntil') },
+                { text: __('loginAccount.table.headerRow.actions') }
+              ],
+              rows: planRows
+            })
+          }}
+        </div>
       </div>
-    </div>
+    {% endif %}
   </div>
 {% endblock %}
