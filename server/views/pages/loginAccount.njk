@@ -41,6 +41,38 @@
     </div>
     <div class="govuk-grid-row">
       <div class="govuk-grid-column govuk-!-padding-3">
+        {% set planRows = [] %}
+        {% for plan in plans %}
+          {% set childNames = '' %}
+          {% if plan.namesOfChildren and plan.namesOfChildren | length == 1 %}
+            {% set childNames = plan.namesOfChildren[0] %}
+          {% elif plan.namesOfChildren and plan.namesOfChildren | length == 2 %}
+            {% set childNames = __('aAndB', { itemA: plan.namesOfChildren[0], itemB: plan.namesOfChildren[1] }) %}
+          {% elif plan.namesOfChildren and plan.namesOfChildren | length > 2 %}
+            {% set childNames = __('aAndB', { itemA: plan.namesOfChildren.slice(0, -1) | join(', '), itemB: plan.namesOfChildren | last }) %}
+          {% endif %}
+          {% set parentNames = '' %}
+          {% if plan.initialAdultName and plan.secondaryAdultName %}
+            {% set parentNames = __('aAndB', { itemA: plan.initialAdultName, itemB: plan.secondaryAdultName }) %}
+          {% elif plan.initialAdultName %}
+            {% set parentNames = plan.initialAdultName %}
+          {% elif plan.secondaryAdultName %}
+            {% set parentNames = plan.secondaryAdultName %}
+          {% endif %}
+          {% set planStatus = plan.status if plan.status != 'draft' else __('loginAccount.table.rows.status') %}
+          {% set planRows = (planRows.push([
+            { text: childNames },
+            { text: parentNames },
+            { text: planStatus },
+            { text: plan.ttl | formatUnixDate },
+            {
+              html: __('loginAccount.table.rows.actions.continue') | safe +
+                '<div class="govuk-!-margin-top-2">' +
+                __('loginAccount.table.rows.actions.delete') | safe +
+                '</div>'
+            }
+          ]), planRows) %}
+        {% endfor %}
         {{
           govukTable({
             classes: "app-login-account-table",
@@ -51,19 +83,7 @@
               { text: __('loginAccount.table.headerRow.savedUntil') },
               { text: __('loginAccount.table.headerRow.actions') }
             ],
-            rows: [
-              [
-                { text: __('loginAccount.table.rows.child') },
-                { text: __('loginAccount.table.rows.parents') },
-                { text: __('loginAccount.table.rows.status') },
-                { text: __('loginAccount.table.rows.savedUntil') },
-                {
-                  html: __('loginAccount.table.rows.actions.continue') | safe +
-                    '<div class="govuk-!-margin-top-2">' +
-                    __('loginAccount.table.rows.actions.delete') | safe +
-                    '</div>' }
-              ]
-            ]
+            rows: planRows
           })
         }}
       </div>

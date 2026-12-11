@@ -53,6 +53,18 @@ const nunjucksSetup = (app: express.Express): void => {
   njkEnv.addGlobal('sessionTimeoutMinutes', config.session.expiryMinutes);
   njkEnv.addGlobal('__', i18n.__);
   njkEnv.addGlobal('getLocale', () => i18n.getLocale);
+  njkEnv.addFilter('formatUnixDate', (ttl: number) => {
+    if (!ttl) {
+      return '';
+    }
+
+    return new Date(ttl * 1000).toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+  });
   njkEnv.addFilter('findError', findError);
   njkEnv.addFilter('errorSummaryList', errorSummaryList);
   njkEnv.addFilter('customUrlize', urlize);
