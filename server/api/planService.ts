@@ -1,30 +1,51 @@
 import { Plan } from '../@types/plan';
-import { AppError, NotFoundError, ValidationError } from '../errors/appError';
+import { NotFoundError, ValidationError } from '../errors/appError';
 
 import PlanRepository from './planRepository';
 
 const planRepository = new PlanRepository();
+
+const DEFAULT_TTL_SECONDS = 60 * 60 * 24 * 30;
+
+const validatePlanPayload = (plan: Plan) => {
+  if (!plan || typeof plan !== 'object') {
+    throw new ValidationError('plan is required');
+  }
+  if (!plan.arrangementId?.trim() || !plan.planId?.trim()) {
+    throw new ValidationError('arrangementId and planId are required');
+  }
+};
+
+const normalizePlanForSave = (plan: Plan, isCreate: boolean): Plan => {
+  const nowIso = new Date().toISOString();
+  const nowEpochSeconds = Math.floor(Date.now() / 1000);
+
+  return {
+    ...plan,
+    status: plan.status?.trim() ? plan.status : 'draft',
+    createdDate: isCreate
+      ? plan.createdDate?.trim() || nowIso
+      : plan.createdDate?.trim() || nowIso,
+    updatedDate: plan.updatedDate?.trim() || nowIso,
+    ttl:
+      typeof plan.ttl === 'number' && !Number.isNaN(plan.ttl)
+        ? plan.ttl
+        : nowEpochSeconds + DEFAULT_TTL_SECONDS,
+  };
+};
 
 const getPlan = async (arrangementId: string, planId: string) => {
   if (!arrangementId?.trim() || !planId?.trim()) {
     throw new ValidationError('arrangementId and planId are required');
   }
 
-  try {
-    const result = await planRepository.getPlan(arrangementId, planId);
+  const result = await planRepository.getPlan(arrangementId, planId);
 
-    if (!result?.Item) {
-      throw new NotFoundError(`Plan ${planId} not found`);
-    }
-
-    return result.Item;
-  } catch (err) {
-    if (err instanceof AppError) {
-      throw err;
-    }
-
-    throw err;
+  if (!result?.Item) {
+    throw new NotFoundError(`Plan ${planId} not found`);
   }
+
+  return result.Item;
 };
 
 const getPlansByArrangement = async (arrangementId: string) => {
@@ -36,19 +57,17 @@ const getPlansByArrangement = async (arrangementId: string) => {
 };
 
 const createPlan = async (plan: Plan) => {
-  if (!plan) {
-    throw new ValidationError('plan is required');
-  }
+  validatePlanPayload(plan);
+  const normalizedPlan = normalizePlanForSave(plan, true);
 
-  return planRepository.createPlan(plan);
+  return planRepository.createPlan(normalizedPlan);
 };
 
 const updatePlan = async (plan: Plan) => {
-  if (!plan) {
-    throw new ValidationError('plan is required');
-  }
+  validatePlanPayload(plan);
+  const normalizedPlan = normalizePlanForSave(plan, false);
 
-  return planRepository.updatePlan(plan);
+  return planRepository.updatePlan(normalizedPlan);
 };
 
 export default {

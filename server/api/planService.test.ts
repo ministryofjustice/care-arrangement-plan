@@ -25,6 +25,15 @@ describe('planService', () => {
     updatePlan: jest.Mock;
   };
 
+  const validPlan = {
+    arrangementId: 'arr-1',
+    planId: 'plan-1',
+    status: 'draft',
+    createdDate: '2026-01-01T00:00:00.000Z',
+    updatedDate: '2026-01-01T00:00:00.000Z',
+    ttl: 1800000000,
+  };
+
   beforeEach(() => {
     mockRepositoryInstance.getPlan.mockReset();
     mockRepositoryInstance.getPlansByArrangement.mockReset();
@@ -93,7 +102,7 @@ describe('planService', () => {
     });
 
     it('delegates to planRepository.createPlan', async () => {
-      const plan = { id: 'plan-1' } as never;
+      const plan = { ...validPlan } as never;
       mockRepositoryInstance.createPlan.mockResolvedValueOnce(plan);
 
       await expect(planService.createPlan(plan)).resolves.toEqual(plan);
@@ -111,7 +120,7 @@ describe('planService', () => {
     });
 
     it('delegates to planRepository.updatePlan', async () => {
-      const plan = { id: 'plan-1' } as never;
+      const plan = { ...validPlan } as never;
       mockRepositoryInstance.updatePlan.mockResolvedValueOnce(plan);
 
       await expect(planService.updatePlan(plan)).resolves.toEqual(plan);

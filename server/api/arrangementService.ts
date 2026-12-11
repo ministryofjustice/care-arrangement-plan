@@ -1,4 +1,4 @@
-import { AppError, NotFoundError, ValidationError } from '../errors/appError';
+import { NotFoundError, ValidationError } from '../errors/appError';
 
 import ArrangementRepository, { ARRANGEMENT_SORT_VALUE, Arrangement } from './arrangementRepository';
 
@@ -6,34 +6,34 @@ const ARRANGEMENT_TTL_SECONDS = 60 * 60 * 24 * 365;
 
 const arrangementRepository = new ArrangementRepository();
 
+const validateArrangementPayload = (arrangement: Arrangement) => {
+  if (!arrangement || typeof arrangement !== 'object') {
+    throw new ValidationError('arrangement is required');
+  }
+  if (!arrangement.arrangementId?.trim()) {
+    throw new ValidationError('arrangementId is required');
+  }
+  if (typeof arrangement.ttl !== 'number' || Number.isNaN(arrangement.ttl)) {
+    throw new ValidationError('ttl is required');
+  }
+};
+
 const getArrangement = async (arrangementId: string) => {
   if (!arrangementId?.trim()) {
     throw new ValidationError('arrangementId is required');
   }
 
-  try {
-    const result = await arrangementRepository.getArrangement(
-      arrangementId,
-    );
+  const result = await arrangementRepository.getArrangement(arrangementId);
 
-    if (!result?.Item) {
-      throw new NotFoundError(`Arrangement ${arrangementId} not found`);
-    }
-
-    return result.Item;
-  } catch (err) {
-    if (err instanceof AppError) {
-      throw err;
-    }
-
-    throw err;
+  if (!result?.Item) {
+    throw new NotFoundError(`Arrangement ${arrangementId} not found`);
   }
+
+  return result.Item;
 };
 
 const createArrangement = async (arrangement: Arrangement) => {
-  if (!arrangement?.arrangementId?.trim()) {
-    throw new ValidationError('arrangementId is required');
-  }
+  validateArrangementPayload(arrangement);
 
   const existing = await arrangementRepository.getArrangement(arrangement.arrangementId);
   if (existing.Item) {
@@ -67,9 +67,7 @@ const createSignedInArrangement = async (user: {
 };
 
 const updateArrangement = async (arrangement: Arrangement) => {
-  if (!arrangement) {
-    throw new ValidationError('arrangement is required');
-  }
+  validateArrangementPayload(arrangement);
 
   return arrangementRepository.updateArrangement(arrangement);
 };
