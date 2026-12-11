@@ -69,17 +69,21 @@ const aboutTheAdultsRoutes = (router: Router) => {
       request.session.initialAdultName = formData[formFields.INITIAL_ADULT_NAME];
       request.session.secondaryAdultName = formData[formFields.SECONDARY_ADULT_NAME];
 
+      const timestamp = new Date().toISOString();
       const plan: Plan = {
         arrangementId: request.session.oneLogin?.sub || 'anonymous',
         planId: `plan-${Date.now()}`,
+        status: 'draft',
+        createdDate: timestamp,
+        updatedDate: timestamp,
         numberOfChildren: request.session.numberOfChildren,
         namesOfChildren: request.session.namesOfChildren,
         initialAdultName: formData[formFields.INITIAL_ADULT_NAME],
         secondaryAdultName: formData[formFields.SECONDARY_ADULT_NAME],
-      }
+      };
 
       await planService.createPlan(plan);
-      
+
       request.session.plans = [...(request.session.plans || []), plan];
 
       // await planService.getPlansByArrangement(request.session.oneLogin?.sub || 'anonymous');
