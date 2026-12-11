@@ -9,6 +9,18 @@ import logger from './logging/logger';
 // They can safely 404 and shouldn't be logged as application errors.
 const QUIET_404_PATH_PREFIXES = ['/.well-known/appspecific/'];
 
+const SAFE_API_ERROR_MESSAGES: Record<string, string> = {
+  BAD_REQUEST: 'Invalid request',
+  VALIDATION_ERROR: 'Invalid request parameters',
+  UNAUTHORIZED: 'Authentication required',
+  FORBIDDEN: 'Access denied',
+  NOT_FOUND: 'Resource not found',
+  CONFLICT: 'Resource conflict',
+  UNPROCESSABLE_ENTITY: 'Unable to process request',
+  TOO_MANY_REQUESTS: 'Too many requests',
+  INTERNAL_SERVER_ERROR: 'An unexpected error occurred',
+};
+
 function shouldQuiet404(request: Request, status: number): boolean {
   if (status !== 404) return false;
   return QUIET_404_PATH_PREFIXES.some((prefix) => request.originalUrl?.startsWith(prefix));
@@ -16,6 +28,14 @@ function shouldQuiet404(request: Request, status: number): boolean {
 
 function isApiRequest(request: Request): boolean {
   return request.originalUrl?.startsWith('/api/') || request.path?.startsWith('/api/');
+}
+
+function getSafeApiMessage(code: string, isOperational: boolean): string {
+  if (!isOperational) {
+    return SAFE_API_ERROR_MESSAGES.INTERNAL_SERVER_ERROR;
+  }
+
+  return SAFE_API_ERROR_MESSAGES[code] ?? 'Request could not be processed';
 }
 
 export default function createErrorHandler() {
@@ -45,16 +65,16 @@ export default function createErrorHandler() {
               ? 'UNAUTHORIZED'
               : status === 403
                 ? 'FORBIDDEN'
-                : 'INTERNAL_SERVER_ERROR';
+                : status === 400
+                  ? 'BAD_REQUEST'
+                  : 'INTERNAL_SERVER_ERROR';
 
       const isOperational =
         error instanceof AppError ||
         (typeof (error as { isOperational?: boolean })?.isOperational === 'boolean' &&
           Boolean((error as { isOperational?: boolean }).isOperational));
 
-      const message = isOperational && error instanceof Error && error.message
-        ? error.message
-        : 'An unexpected error occurred';
+      const message = getSafeApiMessage(code, isOperational);
 
       response.status(status).json({
         error: message,
