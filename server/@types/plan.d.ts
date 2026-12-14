@@ -1,5 +1,5 @@
 import { ChildHealth } from './childHealth';
-import { DecisionMaking, RulesAndBehaviour } from './decisionMaking';
+import { DecisionMaking } from './decisionMaking';
 import { Education } from './education';
 import { HandoverAndHolidays } from './handoverAndHolidays';
 import { LivingAndVisiting } from './livingAndVisiting';
@@ -40,5 +40,4 @@ export interface Plan {
   specialDays?: SpecialDays;
   otherThings?: OtherThings;
   decisionMaking?: DecisionMaking;
-  rulesAndBehaviour?: RulesAndBehaviour;
 }

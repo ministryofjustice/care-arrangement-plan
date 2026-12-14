@@ -55,6 +55,7 @@ enum paths {
   SPECIAL_DAYS_WHAT_WILL_HAPPEN_NOT_REQUIRED = '/special-days/what-will-happen/not-required',
   OTHER_THINGS_WHAT_OTHER_THINGS_MATTER = '/other-things/what-other-things-matter',
   OTHER_THINGS_WHAT_OTHER_THINGS_MATTER_NOT_REQUIRED = '/other-things/what-other-things-matter/not-required',
+  DECISION_MAKING_RULES_AND_BEHAVIOUR = '/decision-making/rules-and-behaviour',
   DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES = '/decision-making/plan-last-minute-changes',
   DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES_NOT_REQUIRED = '/decision-making/plan-last-minute-changes/not-required',
   DECISION_MAKING_PLAN_LONG_TERM_NOTICE = '/decision-making/plan-long-term-notice',
@@ -70,7 +71,6 @@ enum paths {
   DOWNLOAD_HTML = '/download-html',
   PRINT_PDF = '/print-pdf',
   DOWNLOAD_PAPER_FORM = '/download-paper-form',
-  RULES_AND_BEHAVIOUR = '/rules-and-behaviour',
 }
 
 export default paths;

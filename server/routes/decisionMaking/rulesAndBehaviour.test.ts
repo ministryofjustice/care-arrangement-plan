@@ -9,12 +9,12 @@ import { flashMock, flashMockErrors, sessionMock } from '../../test-utils/testMo
 
 const app = testAppSetup();
 
-describe(paths.RULES_AND_BEHAVIOUR, () => {
+describe(paths.DECISION_MAKING_RULES_AND_BEHAVIOUR, () => {
   describe('GET', () => {
     it('should render the rules and behaviour page', async () => {
       sessionMock.namesOfChildren = ['Alex'];
 
-      const response = await request(app).get(paths.RULES_AND_BEHAVIOUR).expect('Content-Type', /html/);
+      const response = await request(app).get(paths.DECISION_MAKING_RULES_AND_BEHAVIOUR).expect('Content-Type', /html/);
       const dom = new JSDOM(response.text);
 
       expect(dom.window.document.querySelector('h1')).toHaveTextContent(
@@ -36,7 +36,7 @@ describe(paths.RULES_AND_BEHAVIOUR, () => {
         },
       ]);
 
-      const dom = new JSDOM((await request(app).get(paths.RULES_AND_BEHAVIOUR)).text);
+      const dom = new JSDOM((await request(app).get(paths.DECISION_MAKING_RULES_AND_BEHAVIOUR)).text);
 
       expect(dom.window.document.querySelector('h2.govuk-error-summary__title')).toHaveTextContent(
         'There is a problem',
@@ -57,7 +57,7 @@ describe(paths.RULES_AND_BEHAVIOUR, () => {
         },
       };
 
-      const dom = new JSDOM((await request(app).get(paths.RULES_AND_BEHAVIOUR)).text);
+      const dom = new JSDOM((await request(app).get(paths.DECISION_MAKING_RULES_AND_BEHAVIOUR)).text);
 
       expect(dom.window.document.querySelector(`#${formFields.RULES_AND_BEHAVIOUR}`)).toHaveValue(answer);
     });
@@ -65,7 +65,7 @@ describe(paths.RULES_AND_BEHAVIOUR, () => {
 
   describe('POST', () => {
     it('should reload the page and set flash when the answer is empty', async () => {
-      await request(app).post(paths.RULES_AND_BEHAVIOUR).expect(302).expect('location', paths.RULES_AND_BEHAVIOUR);
+      await request(app).post(paths.DECISION_MAKING_RULES_AND_BEHAVIOUR).expect(302).expect('location', paths.DECISION_MAKING_RULES_AND_BEHAVIOUR);
 
       expect(flashMock).toHaveBeenCalledWith('errors', [
         {
@@ -78,31 +78,31 @@ describe(paths.RULES_AND_BEHAVIOUR, () => {
       ]);
     });
 
-    it('should save the answer and return to the task list', async () => {
+    it('should save the answer and continue to last-minute changes', async () => {
       const answer = 'Bedtime is 8pm on school nights';
 
       await request(app)
-        .post(paths.RULES_AND_BEHAVIOUR)
+        .post(paths.DECISION_MAKING_RULES_AND_BEHAVIOUR)
         .send({ [formFields.RULES_AND_BEHAVIOUR]: answer })
         .expect(302)
-        .expect('location', paths.TASK_LIST);
+        .expect('location', paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES);
 
       expect(sessionMock.decisionMaking?.rulesAndBehaviour).toEqual({ noDecisionRequired: false, answer });
-      expect(sessionMock.completedSteps).toContain(FORM_STEPS.RULES_AND_BEHAVIOUR);
+      expect(sessionMock.completedSteps).toContain(FORM_STEPS.DECISION_MAKING_RULES_AND_BEHAVIOUR);
     });
 
     it('should record that no decision is required when the question is skipped', async () => {
       await request(app)
-        .post(paths.RULES_AND_BEHAVIOUR)
+        .post(paths.DECISION_MAKING_RULES_AND_BEHAVIOUR)
         .send({ skip: 'true' })
         .expect(302)
-        .expect('location', paths.TASK_LIST);
+        .expect('location', paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES);
 
       expect(sessionMock.decisionMaking?.rulesAndBehaviour).toEqual({
         noDecisionRequired: true,
         answer: undefined,
       });
-      expect(sessionMock.completedSteps).toContain(FORM_STEPS.RULES_AND_BEHAVIOUR);
+      expect(sessionMock.completedSteps).toContain(FORM_STEPS.DECISION_MAKING_RULES_AND_BEHAVIOUR);
     });
   });
 });

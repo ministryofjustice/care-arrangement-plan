@@ -9,7 +9,7 @@ import addCompletedStep from '../../utils/addCompletedStep';
 import { childrenReference, getBackUrl } from '../../utils/sessionHelpers';
 
 const rulesAndBehaviourRoutes = (router: Router) => {
-  router.get(paths.RULES_AND_BEHAVIOUR, checkFormProgressFromConfig(FORM_STEPS.RULES_AND_BEHAVIOUR), (request, response) => {
+  router.get(paths.DECISION_MAKING_RULES_AND_BEHAVIOUR, checkFormProgressFromConfig(FORM_STEPS.DECISION_MAKING_RULES_AND_BEHAVIOUR), (request, response) => {
     const errors = request.flash('errors');
     const childName = childrenReference(request);
     const formValues = {
@@ -26,8 +26,8 @@ const rulesAndBehaviourRoutes = (router: Router) => {
   });
 
   router.post(
-    paths.RULES_AND_BEHAVIOUR,
-    checkFormProgressFromConfig(FORM_STEPS.RULES_AND_BEHAVIOUR),
+    paths.DECISION_MAKING_RULES_AND_BEHAVIOUR,
+    checkFormProgressFromConfig(FORM_STEPS.DECISION_MAKING_RULES_AND_BEHAVIOUR),
     (request, response, next) => {
       if (request.body.skip !== 'true') {
         return next();
@@ -41,9 +41,9 @@ const rulesAndBehaviourRoutes = (router: Router) => {
         },
       };
 
-      addCompletedStep(request, FORM_STEPS.RULES_AND_BEHAVIOUR);
+      addCompletedStep(request, FORM_STEPS.DECISION_MAKING_RULES_AND_BEHAVIOUR);
 
-      return response.redirect(paths.TASK_LIST);
+      return response.redirect(paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES);
     },
     body(formFields.RULES_AND_BEHAVIOUR)
       .trim()
@@ -59,7 +59,7 @@ const rulesAndBehaviourRoutes = (router: Router) => {
       if (!errors.isEmpty()) {
         request.flash('errors', errors.array());
         request.flash('formValues', formData);
-        return response.redirect(paths.RULES_AND_BEHAVIOUR);
+        return response.redirect(paths.DECISION_MAKING_RULES_AND_BEHAVIOUR);
       }
 
       const { [formFields.RULES_AND_BEHAVIOUR]: answer } = formData;
@@ -72,9 +72,9 @@ const rulesAndBehaviourRoutes = (router: Router) => {
         },
       };
 
-      addCompletedStep(request, FORM_STEPS.RULES_AND_BEHAVIOUR);
+      addCompletedStep(request, FORM_STEPS.DECISION_MAKING_RULES_AND_BEHAVIOUR);
 
-      return response.redirect(paths.TASK_LIST);
+      return response.redirect(paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES);
     },
   );
 };

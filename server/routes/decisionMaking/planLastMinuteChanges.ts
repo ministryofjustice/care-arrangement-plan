@@ -22,7 +22,7 @@ const planLastMinuteChangesRoutes = (router: Router) => {
       errors: request.flash('errors'),
       formValues,
       title: request.__('decisionMaking.planLastMinuteChanges.title'),
-      backLinkHref: getBackUrl(request.session, paths.TASK_LIST),
+      backLinkHref: getBackUrl(request.session, paths.DECISION_MAKING_RULES_AND_BEHAVIOUR),
     });
   });
 

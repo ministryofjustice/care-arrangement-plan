@@ -385,11 +385,11 @@ export async function completeOtherThingsSection(page: Page) {
  */
 export async function completeRulesAndBehaviourSection(page: Page) {
   await page.getByRole('link', { name: /how will rules and behaviour be managed/i }).click();
+  await expect(page).toHaveURL(/\/decision-making\/rules-and-behaviour/);
   await page.fill('textarea', 'Consistent bedtime and screen time routines');
   await page.getByRole('button', { name: /continue/i }).click();
-
-  // Wait for return to task list
-  await page.waitForURL(/\/make-a-plan/);
+  await page.waitForURL(/\/decision-making\/plan-last-minute-changes/);
+  await page.goto('/make-a-plan');
 }
 
 /**
