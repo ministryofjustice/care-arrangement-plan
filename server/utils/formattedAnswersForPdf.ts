@@ -556,7 +556,8 @@ export const educationSchoolMeetings = (request: Request) => {
 };
 
 export const rulesAndBehaviour = (request: Request) => {
-  const { decisionMaking: { rulesAndBehaviour: rules }, initialAdultName } = request.session;
+  const { decisionMaking, initialAdultName } = request.session;
+  const rules = decisionMaking?.rulesAndBehaviour;
   if (!rules) return undefined;
 
   if (rules.noDecisionRequired) {

@@ -382,9 +382,12 @@ test.describe('Decision Making Section', () => {
   });
 
   test.describe('Task List Status', () => {
-    test('should show decision making tasks as incomplete initially', async ({ page }) => {
+    test('should show rules and behaviour as incomplete and later decision making tasks as cannot start', async ({ page }) => {
+      const rulesRow = page.locator('li').filter({ hasText: /how will rules and behaviour be managed/i });
       const lastMinuteRow = page.locator('li').filter({ hasText: /how should last-minute changes/i });
-      await expect(lastMinuteRow).toContainText(/incomplete/i);
+
+      await expect(rulesRow).toContainText(/incomplete/i);
+      await expect(lastMinuteRow).toContainText(/cannot start/i);
     });
 
     test('should show long term notice as "cannot start" before last minute changes is complete', async ({ page }) => {

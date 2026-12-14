@@ -57,11 +57,11 @@ const session: Partial<SessionData> = {
       noDecisionRequired: true,
     },
   },
-  rulesAndBehaviour: {
-  noDecisionRequired: false,
-  answer: 'Agree on consistent routines and boundaries.',
-},
   decisionMaking: {
+    rulesAndBehaviour: {
+      noDecisionRequired: false,
+      answer: 'Agree on consistent routines and boundaries.',
+    },
     planLastMinuteChanges: {
       noDecisionRequired: true,
     },

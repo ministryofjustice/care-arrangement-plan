@@ -248,7 +248,7 @@
               title: {
                 text: __('decisionMaking.planLastMinuteChanges.title')
               },
-              href: paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES,
+              href: paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES if rulesAndBehaviourComplete else null,
               status: completeStatus if planLastMinuteChangesComplete else (incompleteStatus if rulesAndBehaviourComplete else cannotStartStatus)
             },
             {

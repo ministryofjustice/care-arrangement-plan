@@ -745,12 +745,12 @@
       "error": "Disgrifiwch pa bethau eraill sy'n bwysig i'ch plant?"
     }
   },
-  "rulesAndBehaviour": {
-    "title": "How will rules and behaviour be managed for {{ childName }}?",
-    "description": "For example, bedtimes, screen time, house rules and how you will address any concerns about your children's behaviour.",
-    "emptyError": "Enter how rules and behaviour will be managed"
-  },
   "decisionMaking": {
+    "rulesAndBehaviour": {
+      "title": "How will rules and behaviour be managed for {{ childName }}?",
+      "description": "For example, bedtimes, screen time, house rules and how you will address any concerns about your children's behaviour.",
+      "emptyError": "Enter how rules and behaviour will be managed"
+    },
     "planLastMinuteChanges": {
       "title": "Sut dylid cyfathrebu newidiadau munud olaf?",
       "anotherDescriptionLabel": "Disgrifiwch y trefniant",

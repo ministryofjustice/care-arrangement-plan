@@ -1054,6 +1054,10 @@
     "decisionMaking": {
       "sectionTitle": "Section 8",
       "title": "Decision making",
+      "rulesAndBehaviour": {
+        "title": "How will rules and behaviour be managed for the children?",
+        "intro": "For example, bedtimes, screen time, house rules, and how you will handle difficult behaviour consistently."
+      },
       "planLastMinuteChanges": {
         "title": "How should last-minute changes be communicated?",
         "intro": "There will be times when plans will need to change, such as if one parent is suddenly unwell and cannot collect a child from school.",
@@ -1277,6 +1281,7 @@
           "whatOtherThingsMatter": "If you do not agree, suggest what other things matter to your children"
         },
         "decisionMaking": {
+          "rulesAndBehaviour": "If you do not agree, suggest how rules and behaviour should be managed",
           "planLastMinuteChanges": "If you do not agree, suggest how last minute changes should be communicated",
           "planLongTermNotice": "If you do not agree, suggest how much notice you should give each other",
           "planReview": "If you do not agree, suggest when you should review this agreement"

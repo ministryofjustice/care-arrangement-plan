@@ -21,7 +21,7 @@ const addRulesAndBehaviour = (request: Request): string => {
   html += '<div class="answer-section">\n';
   html += `  <h1 class="section-heading-title">${escapeHtmlText(request.__('sharePlan.rulesAndBehaviour.sectionTitle'))}</h1>\n`;
   html += `  <h2 class="section-heading" id="rules-and-behaviour-heading">${escapeHtmlText(request.__('sharePlan.rulesAndBehaviour.title'))}</h2>\n`;
-  html += `  <h3>${escapeHtmlText(request.__('rulesAndBehaviour.title', { childName }))}</h3>\n`;
+  html += `  <h3>${escapeHtmlText(request.__('decisionMaking.rulesAndBehaviour.title', { childName }))}</h3>\n`;
   html += `  <p class="answer">${escapeHtmlText(answer)}</p>\n`;
   html += `  <div class="do-you-agree">\n`;
   html += `    <p>${escapeHtmlText(request.__('sharePlan.yourProposedPlan.doYouAgree'))}</p>\n`;

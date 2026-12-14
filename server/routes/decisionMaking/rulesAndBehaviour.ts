@@ -17,8 +17,8 @@ const rulesAndBehaviourRoutes = (router: Router) => {
       ...request.flash('formValues')?.[0],
     };
 
-    response.render('pages/rulesAndBehaviour/rulesAndBehaviour', {
-      title: request.__('rulesAndBehaviour.title', { childName }),
+    response.render('pages/decisionMaking/rulesAndBehaviour', {
+      title: request.__('decisionMaking.rulesAndBehaviour.title', { childName }),
       backLinkHref: getBackUrl(request.session, paths.TASK_LIST),
       errors,
       formValues,
@@ -48,7 +48,7 @@ const rulesAndBehaviourRoutes = (router: Router) => {
     body(formFields.RULES_AND_BEHAVIOUR)
       .trim()
       .notEmpty()
-      .withMessage((_value, { req }) => req.__('rulesAndBehaviour.emptyError')),
+      .withMessage((_value, { req }) => req.__('decisionMaking.rulesAndBehaviour.emptyError')),
     (request, response) => {
       const formData = matchedData<{
         [formFields.RULES_AND_BEHAVIOUR]: string;

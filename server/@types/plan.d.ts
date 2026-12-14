@@ -1,4 +1,5 @@
 import { ChildHealth } from './childHealth';
+import { DecisionMaking, RulesAndBehaviour } from './decisionMaking';
 import { Education } from './education';
 import { HandoverAndHolidays } from './handoverAndHolidays';
 import { LivingAndVisiting } from './livingAndVisiting';
