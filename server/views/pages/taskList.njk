@@ -232,22 +232,6 @@
         })
       }}
 
-      <h2 class="govuk-heading-m">{{ __('taskList.rulesAndBehaviour.title') }}</h2>
-      {{
-        govukTaskList({
-          idPrefix: 'rulesAndBehaviour-taskList',
-          items: [
-            {
-              title: {
-                text: __('rulesAndBehaviour.title', { childName: childName })
-              },
-              href: paths.RULES_AND_BEHAVIOUR,
-              status: completeStatus if rulesAndBehaviourComplete else incompleteStatus
-            }
-          ]
-        })
-      }}
-
       <h2 class="govuk-heading-m">{{ __('taskList.decisionMaking') }}</h2>
       {{
         govukTaskList({
@@ -255,10 +239,17 @@
           items: [
             {
               title: {
+                text: __('decisionMaking.rulesAndBehaviour.title', { childName: childName })
+              },
+              href: paths.RULES_AND_BEHAVIOUR,
+              status: completeStatus if rulesAndBehaviourComplete else incompleteStatus
+            },
+            {
+              title: {
                 text: __('decisionMaking.planLastMinuteChanges.title')
               },
               href: paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES,
-              status: completeStatus if planLastMinuteChangesComplete else incompleteStatus
+              status: completeStatus if planLastMinuteChangesComplete else (incompleteStatus if rulesAndBehaviourComplete else cannotStartStatus)
             },
             {
               title: {

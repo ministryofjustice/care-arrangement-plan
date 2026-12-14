@@ -118,4 +118,4 @@ export const getRedirectUrlAfterFormSubmit = (session: Partial<SessionData>, def
   return defaultUrl;
 };
 
-export const rulesAndBehaviourComplete = (session: Partial<CAPSession>) => !!session.rulesAndBehaviour;
+export const rulesAndBehaviourComplete = (session: Partial<CAPSession>) => !!session.decisionMaking?.rulesAndBehaviour;

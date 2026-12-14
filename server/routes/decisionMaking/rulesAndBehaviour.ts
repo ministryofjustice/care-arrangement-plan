@@ -13,7 +13,7 @@ const rulesAndBehaviourRoutes = (router: Router) => {
     const errors = request.flash('errors');
     const childName = childrenReference(request);
     const formValues = {
-      [formFields.RULES_AND_BEHAVIOUR]: request.session.rulesAndBehaviour?.answer,
+      [formFields.RULES_AND_BEHAVIOUR]: request.session.decisionMaking?.rulesAndBehaviour?.answer,
       ...request.flash('formValues')?.[0],
     };
 
@@ -33,9 +33,12 @@ const rulesAndBehaviourRoutes = (router: Router) => {
         return next();
       }
 
-      request.session.rulesAndBehaviour = {
-        noDecisionRequired: true,
-        answer: undefined,
+      request.session.decisionMaking = {
+        ...request.session.decisionMaking,
+        rulesAndBehaviour: {
+          noDecisionRequired: true,
+          answer: undefined,
+        },
       };
 
       addCompletedStep(request, FORM_STEPS.RULES_AND_BEHAVIOUR);
@@ -61,9 +64,12 @@ const rulesAndBehaviourRoutes = (router: Router) => {
 
       const { [formFields.RULES_AND_BEHAVIOUR]: answer } = formData;
 
-      request.session.rulesAndBehaviour = {
-        noDecisionRequired: false,
-        answer,
+      request.session.decisionMaking = {
+        ...request.session.decisionMaking,
+        rulesAndBehaviour: {
+          noDecisionRequired: false,
+          answer,
+        },
       };
 
       addCompletedStep(request, FORM_STEPS.RULES_AND_BEHAVIOUR);

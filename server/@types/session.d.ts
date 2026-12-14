@@ -3,7 +3,7 @@ import { DecisionMaking } from './decisionMaking';
 import { Education } from './education';
 import { HandoverAndHolidays } from './handoverAndHolidays';
 import { LivingAndVisiting } from './livingAndVisiting';
-import { OtherThings, Plan, RulesAndBehaviour, SpecialDays } from './plan';
+import { OtherThings, Plan, SpecialDays } from './plan';
 
 export type CAPSession = {
   completedSteps?: string[];
@@ -19,6 +19,5 @@ export type CAPSession = {
   specialDays?: SpecialDays;
   otherThings?: OtherThings;
   decisionMaking?: DecisionMaking;
-  rulesAndBehaviour?: RulesAndBehaviour;
   plans?: Plan[];
 };

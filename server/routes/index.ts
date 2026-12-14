@@ -32,7 +32,6 @@ import loginStartRoutes from './loginStart';
 import loginYourDetailsRoutes from './loginYourDetails';
 import numberOfChildrenRoutes from './numberOfChildren';
 import otherThingsRoutes from './otherThings';
-import rulesAndBehaviourRoutes from './rulesAndBehaviour';
 import safetyCheckRoutes from './safetyCheck';
 import sharePlanRoutes from './sharePlan';
 import specialDaysRoutes from './specialDays';
@@ -54,7 +53,6 @@ function clearSessionData(request: Request): void {
   delete request.session.pageHistory;
   delete request.session.completedSteps;
   delete request.session.continueWithoutSignIn;
-  delete request.session.rulesAndBehaviour;
   request.session.planStartTime = Date.now();
 }
 
@@ -101,7 +99,6 @@ const routes = (): Router => {
   planRoutes(router);
   pdfRoutes(router);
   arrangementRoutes(router);
-  rulesAndBehaviourRoutes(router);
 
   if (!config.production) {
     devSeedRoutes(router);

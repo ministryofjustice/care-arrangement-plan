@@ -393,7 +393,7 @@ export const whatOtherThingsMatter = (request: Request) => {
 };
 
 export const rulesAndBehaviour = (request: Request) => {
-  const rules = request.session.rulesAndBehaviour;
+  const rules = request.session.decisionMaking?.rulesAndBehaviour;
   if (!rules) return undefined;
 
   return rules.noDecisionRequired ? request.__('doNotNeedToDecide') : rules.answer;

@@ -21,11 +21,6 @@ export interface OtherThings {
   whatOtherThingsMatter?: WhatOtherThingsMatter;
 }
 
-export interface RulesAndBehaviour {
-  noDecisionRequired?: boolean;
-  answer?: string;
-}
-
 export interface Plan {
   arrangementId: string;
   planId: string;
