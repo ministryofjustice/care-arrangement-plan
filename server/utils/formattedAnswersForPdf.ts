@@ -560,9 +560,10 @@ export const rulesAndBehaviour = (request: Request) => {
   const rules = decisionMaking?.rulesAndBehaviour;
   if (!rules) return undefined;
 
-  if (rules.noDecisionRequired) {
-    return request.__('sharePlan.yourProposedPlan.senderSuggestedDoNotDecide', { senderName: initialAdultName });
-  }
-
-  return rules.answer;
+  return rules.noDecisionRequired
+    ? request.__('sharePlan.yourProposedPlan.senderSuggestedDoNotDecide', { senderName: initialAdultName })
+    : request.__('sharePlan.yourProposedPlan.senderSuggested', {
+        senderName: initialAdultName,
+        suggestion: rules.answer,
+      });
 };

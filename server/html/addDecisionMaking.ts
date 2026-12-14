@@ -1,6 +1,6 @@
 import { Request } from 'express';
 
-import { planLastMinuteChanges, planLongTermNotice, planReview } from '../utils/formattedAnswersForPdf';
+import { planLastMinuteChanges, planLongTermNotice, planReview, rulesAndBehaviour } from '../utils/formattedAnswersForPdf';
 
 import addAnswer from './addAnswer';
 
@@ -10,7 +10,7 @@ const addRulesAndBehaviour = (request: Request): string => {
     request.__('sharePlan.decisionMaking.title'),
     request.__('sharePlan.decisionMaking.rulesAndBehaviour.title'),
     request.__('sharePlan.decisionMaking.rulesAndBehaviour.intro'),
-    undefined,
+    rulesAndBehaviour(request),
     request.__('sharePlan.yourProposedPlan.doNotAgree.decisionMaking.rulesAndBehaviour'),
     request,
   );

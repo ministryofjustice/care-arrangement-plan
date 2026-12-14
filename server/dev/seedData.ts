@@ -84,6 +84,10 @@ const devSeedData: Partial<CAPSession> = {
     },
   },
   decisionMaking: {
+    rulesAndBehaviour: {
+      noDecisionRequired: false,
+      answer: 'Bedtime is 8pm on school nights',
+    },
     planLastMinuteChanges: {
       noDecisionRequired: false,
       options: ['phone'],
