@@ -78,23 +78,30 @@ export async function completeSafetyChecks(page: Page) {
   await page.getByRole('button', { name: /continue/i }).click();
 }
 
+async function clickContinue(page: Page, nextUrl: RegExp) {
+  await Promise.all([
+    page.waitForURL(nextUrl),
+    page.getByRole('button', { name: /^continue$/i }).click(),
+  ]);
+}
+
 export async function completeOnboardingFlow(page: Page) {
   await startJourney(page);
   await completeSafetyChecks(page);
 
   // do-whats-best page - check the required checkbox (note: uses fancy apostrophe)
   await page.getByRole('checkbox', { name: /I will put my children.s needs first/i }).check();
-  await page.getByRole('button', { name: /continue/i }).click();
+  await clickContinue(page, /\/court-order-check/);
 
   // court-order-check
   await getRadioNo(page).check();
-  await page.getByRole('button', { name: /continue/i }).click();
+  await clickContinue(page, /\/number-of-children/);
 }
 
 export async function fillNumberOfChildren(page: Page, count: number) {
   // The number-of-children page uses a text input, not radio buttons
   await page.getByLabel(/How many children is this for/i).fill(count.toString());
-  await page.getByRole('button', { name: /continue/i }).click();
+  await clickContinue(page, /\/about-the-children/);
 }
 
 export async function fillChildDetails(page: Page, firstName: string, childIndex: number = 0) {
@@ -109,7 +116,7 @@ export async function fillAllChildrenAndContinue(page: Page, childNames: string[
   for (let i = 0; i < childNames.length; i++) {
     await fillChildDetails(page, childNames[i], i);
   }
-  await page.getByRole('button', { name: /continue/i }).click();
+  await clickContinue(page, /\/about-the-adults/);
 }
 
 export async function fillNumberOfChildrenAndDetails(page: Page, count: number, childNames: string[]) {
@@ -132,6 +139,7 @@ export async function navigateToTaskList(page: Page) {
   await fillNumberOfChildren(page, 1);
   await fillAllChildrenAndContinue(page, ['Test']);
   await fillAdultDetails(page, 'Parent', 'Guardian');
+  await expect(page).toHaveURL(/\/make-a-plan/);
 }
 
 export async function acceptCookies(page: Page) {

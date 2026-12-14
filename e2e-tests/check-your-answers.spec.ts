@@ -295,8 +295,8 @@ test.describe('Check Your Answers Summary Page', () => {
     await completeEducationSection(page);
     await completeSpecialDaysSection(page);
     await completeOtherThingsSection(page);
-    await completeDecisionMakingSection(page);
     await completeRulesAndBehaviourSection(page);
+    await completeDecisionMakingSection(page);
 
     await page.goto('/make-a-plan');
     await page.getByRole('button', { name: /continue/i }).click();
