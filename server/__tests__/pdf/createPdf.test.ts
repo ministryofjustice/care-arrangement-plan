@@ -132,6 +132,10 @@ describe('createPdf', () => {
         },
       },
       decisionMaking: {
+        rulesAndBehaviour: {
+          noDecisionRequired: false,
+          answer: 'Bedtime is 8pm on school nights',
+        },
         planLastMinuteChanges: {
           noDecisionRequired: true,
         },
@@ -243,6 +247,10 @@ describe('createPdf', () => {
         },
       },
       decisionMaking: {
+        rulesAndBehaviour: {
+          noDecisionRequired: false,
+          answer: longString,
+        },
         planLastMinuteChanges: {
           noDecisionRequired: false,
           options: ['anotherArrangement'],

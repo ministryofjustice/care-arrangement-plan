@@ -23,6 +23,7 @@ import {
   planReview,
   planLongTermNotice,
   planLastMinuteChanges,
+  rulesAndBehaviour,
   childHealthNeeds,
   childHealthRoutineDecisions,
   educationRoutineDecisions,
@@ -68,6 +69,7 @@ const testAppSetup = (): Express => {
         whatOtherThingsMatter: whatOtherThingsMatter(request),
       },
       decisionMaking: {
+        rulesAndBehaviour: rulesAndBehaviour(request),
         planLastMinuteChanges: planLastMinuteChanges(request),
         planLongTermNotice: planLongTermNotice(request),
         planReview: planReview(request),
@@ -634,6 +636,36 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.decisionMaking).toEqual(expectedValues);
+        });
+    });
+
+    it('should return correctly for no need to decide rules and behaviour', () => {
+      sessionMock.decisionMaking.rulesAndBehaviour = {
+        noDecisionRequired: true,
+      };
+
+      return request(app)
+        .get(testPath)
+        .expect((response) => {
+          expect(response.body.decisionMaking.rulesAndBehaviour).toBe(
+            `${session.initialAdultName} suggested that this does not need to be decided.`,
+          );
+        });
+    });
+
+    it('should return correctly for an answer to rules and behaviour', () => {
+      const answer = 'Bedtime is 8pm on school nights';
+      sessionMock.decisionMaking.rulesAndBehaviour = {
+        noDecisionRequired: false,
+        answer,
+      };
+
+      return request(app)
+        .get(testPath)
+        .expect((response) => {
+          expect(response.body.decisionMaking.rulesAndBehaviour).toBe(
+            `${session.initialAdultName} suggested:\n"${answer}"`,
+          );
         });
     });
   });

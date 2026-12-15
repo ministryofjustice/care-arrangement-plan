@@ -187,14 +187,7 @@ for (const device of mobileDevices) {
       await page.fill('textarea', 'Consistent bedtime and screen time routines');
       await page.getByRole('button', { name: /continue/i }).tap();
 
-      // make-a-plan (Task List)
-      await expect(page).toHaveURL(/\/make-a-plan/);
-      await page
-        .getByRole('link', { name: /How should last-minute changes be communicated/i })
-        .scrollIntoViewIfNeeded();
-      await page.getByRole('link', { name: /How should last-minute changes be communicated/i }).tap();
-
-      // plan-last-minute-changes
+      await expect(page).toHaveURL(/\/decision-making\/plan-last-minute-changes/);
       await page.getByLabel(/By Text Message/i).check();
       await page.getByRole('button', { name: /continue/i }).tap();
 

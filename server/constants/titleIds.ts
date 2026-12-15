@@ -10,6 +10,7 @@ enum titleIds {
   NOT_SAFE = 'notSafe',
   NUMBER_OF_CHILDREN = 'numberOfChildren',
   TASK_LIST = 'taskList',
+  RULES_AND_BEHAVIOUR = 'decisionMaking.rulesAndBehaviour',
   PLAN_LAST_MINUTE_CHANGES = 'decisionMaking.planLastMinuteChanges',
   PLAN_LONG_TERM_NOTICE = 'decisionMaking.planLongTermNotice',
   PLAN_REVIEW = 'decisionMaking.planReview',
@@ -37,7 +38,7 @@ enum titleIds {
   TIME_OUT = 'errors.timeOut.pageTitle',
   LOGIN_START = 'loginStart',
   LOGIN_ACCOUNT = 'loginAccount',
-  LOGIN_YOUR_DETAILS = 'loginYourDetails'
+  LOGIN_YOUR_DETAILS = 'loginYourDetails',
 }
 
 export default titleIds;

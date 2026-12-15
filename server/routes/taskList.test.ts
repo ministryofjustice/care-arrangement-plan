@@ -57,11 +57,11 @@ const session: Partial<SessionData> = {
       noDecisionRequired: true,
     },
   },
-  rulesAndBehaviour: {
-  noDecisionRequired: false,
-  answer: 'Agree on consistent routines and boundaries.',
-},
   decisionMaking: {
+    rulesAndBehaviour: {
+      noDecisionRequired: false,
+      answer: 'Agree on consistent routines and boundaries.',
+    },
     planLastMinuteChanges: {
       noDecisionRequired: true,
     },
@@ -220,6 +220,28 @@ describe(`GET ${paths.TASK_LIST}`, () => {
     const dom = new JSDOM(response.text);
 
     expectContinueButtonHidden(dom.window.document);
+  });
+
+  it('should keep last-minute changes locked until rules and behaviour is answered', async () => {
+    sessionMock.decisionMaking = {};
+
+    const response = await request(app).get(paths.TASK_LIST).expect('Content-Type', /html/);
+
+    expect(response.text).toContain(paths.DECISION_MAKING_RULES_AND_BEHAVIOUR);
+    expect(response.text).not.toContain(paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES);
+    expect(response.text).toContain('Cannot start yet');
+  });
+
+  it('should link last-minute changes after rules and behaviour is answered', async () => {
+    sessionMock.decisionMaking = {
+      rulesAndBehaviour: { noDecisionRequired: true },
+    };
+
+    const response = await request(app).get(paths.TASK_LIST).expect('Content-Type', /html/);
+
+    expect(response.text).toContain(paths.DECISION_MAKING_RULES_AND_BEHAVIOUR);
+    expect(response.text).toContain(paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES);
+    expect(response.text).not.toContain(paths.DECISION_MAKING_PLAN_LONG_TERM_NOTICE);
   });
 
   it('should not render the continue button if the decision making section is not filled out', async () => {

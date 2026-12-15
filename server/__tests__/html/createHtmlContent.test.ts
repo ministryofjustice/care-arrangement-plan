@@ -140,6 +140,10 @@ describe('createHtmlContent', () => {
         },
       },
       decisionMaking: {
+        rulesAndBehaviour: {
+          noDecisionRequired: false,
+          answer: 'Consistent bedtime and screen time routines',
+        },
         planLastMinuteChanges: {
           noDecisionRequired: false,
           options: ['callOrText'],
@@ -179,6 +183,8 @@ describe('createHtmlContent', () => {
       'id="special-days"',
       'id="other-things"',
       'id="decision-making"',
+      'sharePlan.decisionMaking.rulesAndBehaviour.title',
+      'sharePlan.yourProposedPlan.senderSuggested:{&quot;senderName&quot;:&quot;Parent1&quot;,&quot;suggestion&quot;:&quot;Consistent bedtime and screen time routines&quot;}',
       'id="what-happens-now"',
     );
     expect(html).not.toContain('livingAndVisiting.willOvernightsHappen.title');

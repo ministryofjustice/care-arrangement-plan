@@ -41,7 +41,30 @@ test.describe('Decision Making Section', () => {
     await expect(page).toHaveURL(/\/make-a-plan/);
   });
 
+  test.describe('Rules and behaviour', () => {
+    test('should open under decision-making and continue to last-minute changes', async ({ page }) => {
+      await page.getByRole('link', { name: /how will rules and behaviour be managed/i }).click();
+
+      await expect(page).toHaveURL(/\/decision-making\/rules-and-behaviour/);
+      await page.fill('textarea', 'Consistent bedtime and screen time routines');
+      await page.getByRole('button', { name: /continue/i }).click();
+
+      await expect(page).toHaveURL(/\/decision-making\/plan-last-minute-changes/);
+    });
+
+    test('should continue to last-minute changes when this does not need to be decided', async ({ page }) => {
+      await page.getByRole('link', { name: /how will rules and behaviour be managed/i }).click();
+      await page.getByRole('button', { name: /we do not need to decide this/i }).click();
+
+      await expect(page).toHaveURL(/\/decision-making\/plan-last-minute-changes/);
+    });
+  });
+
   test.describe('Last Minute Changes', () => {
+    test.beforeEach(async ({ page }) => {
+      await completeRulesAndBehaviourSection(page);
+    });
+
     test.describe('Navigation', () => {
       test('should navigate to last minute changes from task list', async ({ page }) => {
         await page.getByRole('link', { name: /how should last-minute changes/i }).click();
@@ -57,7 +80,9 @@ test.describe('Decision Making Section', () => {
         await page.getByRole('button', { name: /continue/i }).click();
 
         await expectErrorSummaryVisible(page);
-        await expect(page.locator(`#${LAST_MINUTE_FIELD_ID}-method-error`)).toContainText(ERROR_MESSAGES.lastMinute.empty);
+        await expect(page.locator(`#${LAST_MINUTE_FIELD_ID}-method-error`)).toContainText(
+          ERROR_MESSAGES.lastMinute.empty,
+        );
       });
 
       test('should show error when "another arrangement" is selected without description', async ({ page }) => {
@@ -149,6 +174,10 @@ test.describe('Decision Making Section', () => {
   });
 
   test.describe('Long Term Notice', () => {
+    test.beforeEach(async ({ page }) => {
+      await completeRulesAndBehaviourSection(page);
+    });
+
     // Navigate to long term notice by completing last minute changes first
     async function navigateToLongTermNotice(page: import('@playwright/test').Page) {
       await page.getByRole('link', { name: /how should last-minute changes/i }).click();
@@ -161,7 +190,9 @@ test.describe('Decision Making Section', () => {
       test('should flow from last minute changes to long term notice', async ({ page }) => {
         await navigateToLongTermNotice(page);
 
-        await expect(page.locator('h1')).toContainText('How much notice should you give to change long-term arrangements?');
+        await expect(page.locator('h1')).toContainText(
+          'How much notice should you give to change long-term arrangements?',
+        );
       });
     });
 
@@ -252,6 +283,10 @@ test.describe('Decision Making Section', () => {
   });
 
   test.describe('Plan Review', () => {
+    test.beforeEach(async ({ page }) => {
+      await completeRulesAndBehaviourSection(page);
+    });
+
     // Navigate to plan review by completing previous steps
     async function navigateToPlanReview(page: import('@playwright/test').Page) {
       await page.getByRole('link', { name: /how should last-minute changes/i }).click();
@@ -268,7 +303,7 @@ test.describe('Decision Making Section', () => {
       test('should flow from long term notice to plan review', async ({ page }) => {
         await navigateToPlanReview(page);
 
-        await expect(page.locator('h1')).toContainText("When would you like to review this plan?");
+        await expect(page.locator('h1')).toContainText('When would you like to review this plan?');
       });
     });
 
@@ -382,9 +417,14 @@ test.describe('Decision Making Section', () => {
   });
 
   test.describe('Task List Status', () => {
-    test('should show decision making tasks as incomplete initially', async ({ page }) => {
+    test('should show rules and behaviour as incomplete and later decision making tasks as cannot start', async ({
+      page,
+    }) => {
+      const rulesRow = page.locator('li').filter({ hasText: /how will rules and behaviour be managed/i });
       const lastMinuteRow = page.locator('li').filter({ hasText: /how should last-minute changes/i });
-      await expect(lastMinuteRow).toContainText(/incomplete/i);
+
+      await expect(rulesRow).toContainText(/incomplete/i);
+      await expect(lastMinuteRow).toContainText(/cannot start/i);
     });
 
     test('should show long term notice as "cannot start" before last minute changes is complete', async ({ page }) => {
@@ -398,6 +438,8 @@ test.describe('Decision Making Section', () => {
     });
 
     test('should update statuses as sections are completed', async ({ page }) => {
+      await completeRulesAndBehaviourSection(page);
+
       // Complete last minute changes
       await page.getByRole('link', { name: /how should last-minute changes/i }).click();
       await page.getByLabel(/by text message/i).check();
@@ -414,6 +456,9 @@ test.describe('Decision Making Section', () => {
       await expect(page).toHaveURL(/\/make-a-plan/);
 
       // All three should be completed
+      const rulesRow = page.locator('li').filter({ hasText: /how will rules and behaviour be managed/i });
+      await expect(rulesRow).toContainText(/completed/i);
+
       const lastMinuteRow = page.locator('li').filter({ hasText: /how should last-minute changes/i });
       await expect(lastMinuteRow).toContainText(/completed/i);
 
@@ -456,6 +501,8 @@ test.describe('Decision Making Section', () => {
       await expect(page).toHaveURL(/\/check-your-answers/);
 
       // Verify answers appear
+      await expect(page.locator('body')).toContainText(/how will rules and behaviour be managed/i);
+      await expect(page.locator('body')).toContainText('Consistent bedtime and screen time routines');
       await expect(page.locator('body')).toContainText(/text message/i);
       await expect(page.locator('body')).toContainText(/email/i);
       await expect(page.locator('body')).toContainText(/4 weeks/i);
@@ -464,6 +511,10 @@ test.describe('Decision Making Section', () => {
   });
 
   test.describe('Error Display', () => {
+    test.beforeEach(async ({ page }) => {
+      await completeRulesAndBehaviourSection(page);
+    });
+
     test('should display error summary with link for last minute changes', async ({ page }) => {
       await page.getByRole('link', { name: /how should last-minute changes/i }).click();
       await page.getByRole('button', { name: /continue/i }).click();

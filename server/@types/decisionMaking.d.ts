@@ -1,3 +1,7 @@
+export interface RulesAndBehaviour {
+  noDecisionRequired?: boolean;
+  answer?: string;
+}
 export interface PlanLastMinuteChanges {
   options?: planLastMinuteChangesField[];
   anotherArrangementDescription?: string;
@@ -16,6 +20,7 @@ export interface PlanReview {
 }
 
 export interface DecisionMaking {
+  rulesAndBehaviour?: RulesAndBehaviour;
   planLastMinuteChanges?: PlanLastMinuteChanges;
   planLongTermNotice?: PlanLongTermNotice;
   planReview?: PlanReview;

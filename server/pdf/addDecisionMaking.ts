@@ -3,12 +3,23 @@ import { Request } from 'express';
 import {
   planLastMinuteChanges,
   planLongTermNotice,
-  planReview
+  planReview,
+  rulesAndBehaviour
 } from '../utils/formattedAnswersForPdf';
 
 import addAnswer from './addAnswer';
 import addHeading from './addHeading';
 import Pdf from './pdf';
+
+const addRulesAndBehaviour = (pdf: Pdf, request: Request) => {
+  addAnswer(
+    pdf,
+    request.__('sharePlan.decisionMaking.rulesAndBehaviour.title'),
+    request.__('sharePlan.decisionMaking.rulesAndBehaviour.intro'),
+    rulesAndBehaviour(request),
+    request.__('sharePlan.yourProposedPlan.doNotAgree.decisionMaking.rulesAndBehaviour'),
+  );
+};
 
 const addPlanLastMinuteChanges = (pdf: Pdf, request: Request) => {
   addAnswer(
@@ -43,13 +54,15 @@ const addPlanReview = (pdf: Pdf, request: Request) => {
 const addDecisionMaking = (pdf: Pdf) => {
   const request = pdf.request;
 
-  if (!planLastMinuteChanges(request) &&
+  if (!rulesAndBehaviour(request) &&
+    !planLastMinuteChanges(request) &&
     !planLongTermNotice(request) &&
     !planReview(request)) {
     return;
   }
 
   addHeading(pdf, request.__('sharePlan.decisionMaking.sectionTitle'), request.__('sharePlan.decisionMaking.title'));
+  addRulesAndBehaviour(pdf, request);
   addPlanLastMinuteChanges(pdf, request);
   addPlanLongTermNotice(pdf, request);
   addPlanReview(pdf, request);

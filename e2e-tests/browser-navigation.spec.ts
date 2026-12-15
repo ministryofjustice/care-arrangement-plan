@@ -408,14 +408,6 @@ test.describe('Browser Navigation - Task List Sections', () => {
         await verifyBackNavigation(page, new RegExp(section.path), async () => {
           await expect(radioButtons.first()).toBeChecked();
         });
-      } else if (section.inputType === 'checkbox') {
-        const checkboxes = page.getByRole('checkbox');
-        await checkboxes.first().check();
-        await page.getByRole('button', { name: /continue/i }).click();
-
-        await verifyBackNavigation(page, new RegExp(section.path), async () => {
-          await expect(checkboxes.first()).toBeChecked();
-        });
       } else if (section.inputType === 'textarea') {
         const textarea = page.locator('textarea').first();
         await textarea.fill(section.testValue);
@@ -522,8 +514,10 @@ test.describe('Browser Navigation - Flash Message Redirects', () => {
   test('should allow back navigation when redirected within a section flow', async ({ page }) => {
     await navigateToTaskList(page);
 
-    // Start the decision-making section and complete the first page
-    await page.goto('/decision-making/plan-last-minute-changes');
+    await page.goto('/decision-making/rules-and-behaviour');
+    await page.locator('textarea').fill('Consistent bedtime and screen time routines');
+    await page.getByRole('button', { name: /continue/i }).click();
+    await expect(page).toHaveURL(/\/decision-making\/plan-last-minute-changes/);
     await page.getByRole('checkbox').first().check();
     await page.getByRole('button', { name: /continue/i }).click();
 

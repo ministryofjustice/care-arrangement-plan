@@ -27,8 +27,9 @@ export const taskListSections = [
   },
   {
     name: 'decision-making',
-    path: '/decision-making/plan-last-minute-changes',
-    inputType: 'checkbox' as const,
+    path: '/decision-making/rules-and-behaviour',
+    inputType: 'textarea' as const,
+    testValue: 'Consistent bedtime and screen time routines',
   },
 ];
 

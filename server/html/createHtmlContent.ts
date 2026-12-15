@@ -7,7 +7,6 @@ import addHandoverAndHolidays from './addHandoverAndHolidays';
 import addHealth from './addHealth';
 import addLivingAndVisiting from './addLivingAndVisiting';
 import addOtherThings from './addOtherThings';
-import addRulesAndBehaviour from './addRulesAndBehaviour';
 import addSpecialDays from './addSpecialDays';
 import addWhatHappensNow from './addWhatHappensNow';
 
@@ -25,7 +24,6 @@ const createHtmlContent = (request: Request): string => {
   html += addHealth(request);
   html += addSpecialDays(request);
   html += addOtherThings(request);
-  html += addRulesAndBehaviour(request);
   html += addDecisionMaking(request);
   html += addWhatHappensNow(request);
 

@@ -112,7 +112,7 @@ const pagesIncludingExitThisPage = [
   { path: paths.EDUCATION_SHARE_INFORMATION, name: 'share education information' },
   { path: paths.EDUCATION_ROUTINE_DECISIONS, name: 'education routine decisions' },
   { path: paths.EDUCATION_SCHOOL_MEETINGS, name: 'education school meetings' },
-  { path: paths.RULES_AND_BEHAVIOUR, name: 'rules and behaviour' },
+  { path: paths.DECISION_MAKING_RULES_AND_BEHAVIOUR, name: 'rules and behaviour' },
   { path: paths.LOGIN_ACCOUNT, name: 'login account' },
 ] as const;
 

@@ -22,7 +22,7 @@
     <div class="govuk-grid-column-two-thirds">
       {% include "partials/errorSummary.njk" %}
 
-      <form class="form" action="{{ paths.RULES_AND_BEHAVIOUR }}" method="post" novalidate>
+      <form class="form" action="{{ paths.DECISION_MAKING_RULES_AND_BEHAVIOUR }}" method="post" novalidate>
         <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
         {{
           govukTextarea({
@@ -32,7 +32,7 @@
               isPageHeading: true
             },
             hint: {
-              text: __('rulesAndBehaviour.description')
+              text: __('decisionMaking.rulesAndBehaviour.description')
             },
             name: formFields.RULES_AND_BEHAVIOUR,
             value: formValues[formFields.RULES_AND_BEHAVIOUR],

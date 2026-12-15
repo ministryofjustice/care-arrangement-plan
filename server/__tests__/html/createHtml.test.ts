@@ -88,6 +88,7 @@ describe('createHtml', () => {
         whatOtherThingsMatter: { noDecisionRequired: false, answer: 'whatOtherThingsMatterAnswer' },
       },
       decisionMaking: {
+        rulesAndBehaviour: { noDecisionRequired: false, answer: 'Bedtime is 8pm on school nights' },
         planLastMinuteChanges: { noDecisionRequired: true },
         planLongTermNotice: { noDecisionRequired: true },
         planReview: { months: 1 },
@@ -113,6 +114,8 @@ describe('createHtml', () => {
     expect(response.text).toContain('id="child-health"');
     expect(response.text).toContain('Section 5');
     expect(response.text).toContain('Inhaler every morning');
+    expect(response.text).toContain('How will rules and behaviour be managed?');
+    expect(response.text).toContain('Bob suggested:\n&quot;Bedtime is 8pm on school nights&quot;');
     expect(response.text).not.toContain('</hp>');
 
     const outputPath = path.join(process.cwd(), 'test-assets/fullTestOutput.html');

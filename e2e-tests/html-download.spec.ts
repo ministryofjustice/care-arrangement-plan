@@ -171,6 +171,8 @@ test.describe('HTML Download Functionality', () => {
     expect(htmlContent).toContain('<h1 class="section-heading-title">Section 7</h1>');
     expect(htmlContent).toContain('Regular communication about the children');
     expect(htmlContent).toContain('<h1 class="section-heading-title">Section 8</h1>');
+    expect(htmlContent).toContain('How will rules and behaviour be managed?');
+    expect(htmlContent).toContain('Parent suggested:\n&quot;Consistent bedtime and screen time routines&quot;');
     expect(htmlContent).toContain('with a phone call');
     expect(htmlContent).toContain('2 weeks&#039; notice');
     expect(htmlContent).toContain('6 months&#039; time');

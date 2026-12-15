@@ -1,4 +1,5 @@
 import { ChildHealth } from './childHealth';
+import { DecisionMaking } from './decisionMaking';
 import { Education } from './education';
 import { HandoverAndHolidays } from './handoverAndHolidays';
 import { LivingAndVisiting } from './livingAndVisiting';
@@ -21,11 +22,6 @@ export interface OtherThings {
   whatOtherThingsMatter?: WhatOtherThingsMatter;
 }
 
-export interface RulesAndBehaviour {
-  noDecisionRequired?: boolean;
-  answer?: string;
-}
-
 export interface Plan {
   arrangementId: string;
   planId: string;
@@ -44,5 +40,4 @@ export interface Plan {
   specialDays?: SpecialDays;
   otherThings?: OtherThings;
   decisionMaking?: DecisionMaking;
-  rulesAndBehaviour?: RulesAndBehaviour;
 }

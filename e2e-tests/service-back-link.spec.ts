@@ -328,8 +328,10 @@ test.describe('Service Back Link Navigation - Flash Message Redirects', () => {
   test('should allow service back link when redirected within a section flow', async ({ page }) => {
     await navigateToTaskList(page);
 
-    // Start the decision-making section and complete the first page
-    await page.goto('/decision-making/plan-last-minute-changes');
+    await page.goto('/decision-making/rules-and-behaviour');
+    await page.locator('textarea').fill('Consistent bedtime and screen time routines');
+    await page.getByRole('button', { name: /continue/i }).click();
+    await expect(page).toHaveURL(/\/decision-making\/plan-last-minute-changes/);
     await page.getByRole('checkbox').first().check();
     await page.getByRole('button', { name: /continue/i }).click();
 

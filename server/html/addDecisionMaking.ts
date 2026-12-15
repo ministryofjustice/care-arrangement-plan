@@ -1,13 +1,25 @@
 import { Request } from 'express';
 
-import { planLastMinuteChanges, planLongTermNotice, planReview } from '../utils/formattedAnswersForPdf';
+import { planLastMinuteChanges, planLongTermNotice, planReview, rulesAndBehaviour } from '../utils/formattedAnswersForPdf';
 
 import addAnswer from './addAnswer';
 
-const addPlanLastMinuteChanges = (request: Request): string => {
+const addRulesAndBehaviour = (request: Request): string => {
   return addAnswer(
     request.__('sharePlan.decisionMaking.sectionTitle'),
     request.__('sharePlan.decisionMaking.title'),
+    request.__('sharePlan.decisionMaking.rulesAndBehaviour.title'),
+    request.__('sharePlan.decisionMaking.rulesAndBehaviour.intro'),
+    rulesAndBehaviour(request),
+    request.__('sharePlan.yourProposedPlan.doNotAgree.decisionMaking.rulesAndBehaviour'),
+    request,
+  );
+};
+
+const addPlanLastMinuteChanges = (request: Request): string => {
+  return addAnswer(
+    undefined,
+    undefined,
     request.__('sharePlan.decisionMaking.planLastMinuteChanges.title'),
     request.__('sharePlan.decisionMaking.planLastMinuteChanges.intro'),
     planLastMinuteChanges(request),
@@ -41,7 +53,7 @@ const addPlanReview = (request: Request): string => {
 };
 
 const addDecisionMaking = (request: Request): string => {
-  const answers = [addPlanLastMinuteChanges(request), addPlanLongTermNotice(request), addPlanReview(request)].filter(
+  const answers = [addRulesAndBehaviour(request), addPlanLastMinuteChanges(request), addPlanLongTermNotice(request), addPlanReview(request)].filter(
     (item) => item !== '',
   );
 

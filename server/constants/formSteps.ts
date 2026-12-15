@@ -30,6 +30,7 @@ const FORM_STEPS = {
     HANDOVER_HOLIDAYS_TRAVEL_INFORMATION: 'handoverHolidaysTravelInformation',
     SPECIAL_DAYS_WHAT_WILL_HAPPEN: 'specialDaysWhatWillHappen',
     OTHER_THINGS_WHAT_OTHER_THINGS_MATTER: 'otherThingsWhatOtherThingsMatter',
+    DECISION_MAKING_RULES_AND_BEHAVIOUR: 'decisionMakingRulesAndBehaviour',
     DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES: 'decisionMakingPlanLastMinuteChanges',
     DECISION_MAKING_PLAN_LONG_TERM_NOTICE: 'decisionMakingPlanLongTermNotice',
     DECISION_MAKING_PLAN_REVIEW: 'decisionMakingPlanReview',
@@ -41,7 +42,6 @@ const FORM_STEPS = {
     CHECK_YOUR_ANSWERS: 'checkYourAnswers',
     SHARE_PLAN: 'sharePlan',
     CONFIRMATION: 'confirmation',
-    RULES_AND_BEHAVIOUR: 'rulesAndBehaviour',
 }
 
 export default FORM_STEPS;

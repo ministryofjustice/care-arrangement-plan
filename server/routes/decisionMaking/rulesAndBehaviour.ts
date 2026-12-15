@@ -9,16 +9,16 @@ import addCompletedStep from '../../utils/addCompletedStep';
 import { childrenReference, getBackUrl } from '../../utils/sessionHelpers';
 
 const rulesAndBehaviourRoutes = (router: Router) => {
-  router.get(paths.RULES_AND_BEHAVIOUR, checkFormProgressFromConfig(FORM_STEPS.RULES_AND_BEHAVIOUR), (request, response) => {
+  router.get(paths.DECISION_MAKING_RULES_AND_BEHAVIOUR, checkFormProgressFromConfig(FORM_STEPS.DECISION_MAKING_RULES_AND_BEHAVIOUR), (request, response) => {
     const errors = request.flash('errors');
     const childName = childrenReference(request);
     const formValues = {
-      [formFields.RULES_AND_BEHAVIOUR]: request.session.rulesAndBehaviour?.answer,
+      [formFields.RULES_AND_BEHAVIOUR]: request.session.decisionMaking?.rulesAndBehaviour?.answer,
       ...request.flash('formValues')?.[0],
     };
 
-    response.render('pages/rulesAndBehaviour/rulesAndBehaviour', {
-      title: request.__('rulesAndBehaviour.title', { childName }),
+    response.render('pages/decisionMaking/rulesAndBehaviour', {
+      title: request.__('decisionMaking.rulesAndBehaviour.title', { childName }),
       backLinkHref: getBackUrl(request.session, paths.TASK_LIST),
       errors,
       formValues,
@@ -26,26 +26,29 @@ const rulesAndBehaviourRoutes = (router: Router) => {
   });
 
   router.post(
-    paths.RULES_AND_BEHAVIOUR,
-    checkFormProgressFromConfig(FORM_STEPS.RULES_AND_BEHAVIOUR),
+    paths.DECISION_MAKING_RULES_AND_BEHAVIOUR,
+    checkFormProgressFromConfig(FORM_STEPS.DECISION_MAKING_RULES_AND_BEHAVIOUR),
     (request, response, next) => {
       if (request.body.skip !== 'true') {
         return next();
       }
 
-      request.session.rulesAndBehaviour = {
-        noDecisionRequired: true,
-        answer: undefined,
+      request.session.decisionMaking = {
+        ...request.session.decisionMaking,
+        rulesAndBehaviour: {
+          noDecisionRequired: true,
+          answer: undefined,
+        },
       };
 
-      addCompletedStep(request, FORM_STEPS.RULES_AND_BEHAVIOUR);
+      addCompletedStep(request, FORM_STEPS.DECISION_MAKING_RULES_AND_BEHAVIOUR);
 
-      return response.redirect(paths.TASK_LIST);
+      return response.redirect(paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES);
     },
     body(formFields.RULES_AND_BEHAVIOUR)
       .trim()
       .notEmpty()
-      .withMessage((_value, { req }) => req.__('rulesAndBehaviour.emptyError')),
+      .withMessage((_value, { req }) => req.__('decisionMaking.rulesAndBehaviour.emptyError')),
     (request, response) => {
       const formData = matchedData<{
         [formFields.RULES_AND_BEHAVIOUR]: string;
@@ -56,19 +59,22 @@ const rulesAndBehaviourRoutes = (router: Router) => {
       if (!errors.isEmpty()) {
         request.flash('errors', errors.array());
         request.flash('formValues', formData);
-        return response.redirect(paths.RULES_AND_BEHAVIOUR);
+        return response.redirect(paths.DECISION_MAKING_RULES_AND_BEHAVIOUR);
       }
 
       const { [formFields.RULES_AND_BEHAVIOUR]: answer } = formData;
 
-      request.session.rulesAndBehaviour = {
-        noDecisionRequired: false,
-        answer,
+      request.session.decisionMaking = {
+        ...request.session.decisionMaking,
+        rulesAndBehaviour: {
+          noDecisionRequired: false,
+          answer,
+        },
       };
 
-      addCompletedStep(request, FORM_STEPS.RULES_AND_BEHAVIOUR);
+      addCompletedStep(request, FORM_STEPS.DECISION_MAKING_RULES_AND_BEHAVIOUR);
 
-      return response.redirect(paths.TASK_LIST);
+      return response.redirect(paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES);
     },
   );
 };

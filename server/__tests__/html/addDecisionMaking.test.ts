@@ -26,6 +26,10 @@ describe('addDecisionMaking', () => {
       initialAdultName: 'Parent1',
       secondaryAdultName: 'Parent2',
       decisionMaking: {
+        rulesAndBehaviour: {
+          noDecisionRequired: false,
+          answer: 'Bedtime is 8pm on school nights',
+        },
         planLastMinuteChanges: {
           noDecisionRequired: false,
           options: ['callOrText', 'discussAndAgree'],
@@ -50,10 +54,12 @@ describe('addDecisionMaking', () => {
       'aria-labelledby="decision-making-heading"',
       '<h1 class="section-heading-title">sharePlan.decisionMaking.sectionTitle</h1>',
       '<h2 class="section-heading">sharePlan.decisionMaking.title</h2>',
+      'sharePlan.decisionMaking.rulesAndBehaviour.title',
+      'sharePlan.yourProposedPlan.senderSuggested:{&quot;senderName&quot;:&quot;Parent1&quot;,&quot;suggestion&quot;:&quot;Bedtime is 8pm on school nights&quot;}',
       'sharePlan.decisionMaking.planLastMinuteChanges.title',
       'sharePlan.decisionMaking.planLongTermNotice.title',
       'sharePlan.decisionMaking.planReview.title',
-      '</section>'
+      '</section>',
     );
   });
 
@@ -188,12 +194,7 @@ describe('addDecisionMaking', () => {
     const html = addDecisionMaking(mockRequest as Request);
 
     validateHtmlStructure(html);
-    expectHtmlToContain(
-      html,
-      '<section id="decision-making"',
-      'Use shared calendar',
-      'Monthly planning meetings'
-    );
+    expectHtmlToContain(html, '<section id="decision-making"', 'Use shared calendar', 'Monthly planning meetings');
   });
 
   test('generates HTML when no decisions required', () => {
@@ -203,6 +204,9 @@ describe('addDecisionMaking', () => {
       initialAdultName: 'Adult1',
       secondaryAdultName: 'Adult2',
       decisionMaking: {
+        rulesAndBehaviour: {
+          noDecisionRequired: true,
+        },
         planLastMinuteChanges: {
           noDecisionRequired: true,
         },
@@ -221,7 +225,11 @@ describe('addDecisionMaking', () => {
     // So we check that the section is generated
     expect(html).toBeTruthy();
     validateHtmlStructure(html);
-    expectHtmlToContain(html, '<section id="decision-making"');
+    expectHtmlToContain(
+      html,
+      '<section id="decision-making"',
+      'sharePlan.yourProposedPlan.senderSuggestedDoNotDecide:{&quot;senderName&quot;:&quot;Adult1&quot;}',
+    );
   });
 
   test('does not include an end-of-section compromise box', () => {
@@ -253,7 +261,7 @@ describe('addDecisionMaking', () => {
   test('handles various review periods correctly', () => {
     const reviewPeriods = [1, 3, 6, 12];
 
-    reviewPeriods.forEach(months => {
+    reviewPeriods.forEach((months) => {
       Object.assign(sessionMock, {
         numberOfChildren: 1,
         namesOfChildren: ['Child'],

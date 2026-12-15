@@ -181,16 +181,11 @@ test.describe('Complete-journey', () => {
     await expect(page).toHaveURL(/make-a-plan/);
     await page.getByRole('link', { name: /how will rules and behaviour be managed/i }).click();
 
-    await expect(page).toHaveURL(/rules-and-behaviour/);
+    await expect(page).toHaveURL(/\/decision-making\/rules-and-behaviour/);
     await page.fill('textarea', 'Consistent bedtime and screen time routines');
     await page.getByRole('button', { name: /continue/i }).click();
 
-    // Make a plan, next section
-    await expect(page).toHaveURL(/make-a-plan/);
-    await page.getByRole('link', { name: /How should last-minute changes be communicated/i }).click();
-
-    // Decision making
-    await expect(page).toHaveURL(/plan-last-minute-changes/);
+    await expect(page).toHaveURL(/\/decision-making\/plan-last-minute-changes/);
     await page.getByLabel(/By Text Message/i).check();
     await page.getByRole('button', { name: /continue/i }).click();
 

@@ -44,6 +44,10 @@ const session: Partial<SessionData> = {
     },
   },
   decisionMaking: {
+    rulesAndBehaviour: {
+      noDecisionRequired: false,
+      answer: 'Agree on consistent routines and boundaries.',
+    },
     planLastMinuteChanges: {
       noDecisionRequired: true,
     },
@@ -72,6 +76,9 @@ describe(`GET ${paths.CHECK_YOUR_ANSWERS}`, () => {
     expect(response.text).toContain('Bob and Sam');
     expect(response.text).toContain('James, Rachel and Jack');
     expect(response.text).toContain('Special days');
+    expect(response.text).toContain('How will rules and behaviour be managed for the children?');
+    expect(response.text).toContain('Agree on consistent routines and boundaries.');
+    expect(response.text).toContain(paths.DECISION_MAKING_RULES_AND_BEHAVIOUR);
   });
 
   it('should render the Welsh plan heading and browser title', async () => {
@@ -79,14 +86,10 @@ describe(`GET ${paths.CHECK_YOUR_ANSWERS}`, () => {
     const welshApp = testAppSetup();
     Object.assign(sessionMock, structuredClone(session));
 
-    const response = await request(welshApp)
-      .get(`${paths.CHECK_YOUR_ANSWERS}?lang=cy`)
-      .expect('Content-Type', /html/);
+    const response = await request(welshApp).get(`${paths.CHECK_YOUR_ANSWERS}?lang=cy`).expect('Content-Type', /html/);
     const document = new JSDOM(response.text).window.document;
 
-    expect(document.querySelector('h1')).toHaveTextContent(
-      'Cynllun trefniadau plant ar gyfer James, Rachel a/ac Jack',
-    );
+    expect(document.querySelector('h1')).toHaveTextContent('Cynllun trefniadau plant ar gyfer James, Rachel a/ac Jack');
     expect(document.title).toContain('Cynllun trefniadau plant gyda manylion y plentyn/plant');
   });
 
