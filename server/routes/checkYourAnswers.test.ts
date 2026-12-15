@@ -78,6 +78,7 @@ describe(`GET ${paths.CHECK_YOUR_ANSWERS}`, () => {
     expect(response.text).toContain('Special days');
     expect(response.text).toContain('How will rules and behaviour be managed for the children?');
     expect(response.text).toContain('Agree on consistent routines and boundaries.');
+    expect(response.text).toContain(paths.DECISION_MAKING_RULES_AND_BEHAVIOUR);
   });
 
   it('should render the Welsh plan heading and browser title', async () => {

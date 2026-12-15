@@ -41,6 +41,25 @@ test.describe('Decision Making Section', () => {
     await expect(page).toHaveURL(/\/make-a-plan/);
   });
 
+  test.describe('Rules and behaviour', () => {
+    test('should open under decision-making and continue to last-minute changes', async ({ page }) => {
+      await page.getByRole('link', { name: /how will rules and behaviour be managed/i }).click();
+
+      await expect(page).toHaveURL(/\/decision-making\/rules-and-behaviour/);
+      await page.fill('textarea', 'Consistent bedtime and screen time routines');
+      await page.getByRole('button', { name: /continue/i }).click();
+
+      await expect(page).toHaveURL(/\/decision-making\/plan-last-minute-changes/);
+    });
+
+    test('should continue to last-minute changes when this does not need to be decided', async ({ page }) => {
+      await page.getByRole('link', { name: /how will rules and behaviour be managed/i }).click();
+      await page.getByRole('button', { name: /we do not need to decide this/i }).click();
+
+      await expect(page).toHaveURL(/\/decision-making\/plan-last-minute-changes/);
+    });
+  });
+
   test.describe('Last Minute Changes', () => {
     test.beforeEach(async ({ page }) => {
       await completeRulesAndBehaviourSection(page);

@@ -20,6 +20,10 @@ describe(paths.DECISION_MAKING_RULES_AND_BEHAVIOUR, () => {
       expect(dom.window.document.querySelector('h1')).toHaveTextContent(
         'How will rules and behaviour be managed for Alex?',
       );
+      expect(dom.window.document.querySelector('form')).toHaveAttribute(
+        'action',
+        paths.DECISION_MAKING_RULES_AND_BEHAVIOUR,
+      );
       expect(dom.window.document.querySelector('h2.govuk-error-summary__title')).toBeNull();
       expect(
         dom.window.document.querySelector(`#${formFields.RULES_AND_BEHAVIOUR}`).getAttribute('aria-describedby'),
