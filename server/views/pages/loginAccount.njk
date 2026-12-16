@@ -3,6 +3,7 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/table/macro.njk" import govukTable %}
 {% from "macros/title.njk" import getTitle with context %}
+{% from "macros/banner.njk" import banner %}
 
 {% block pageTitle %}
   {{
@@ -26,51 +27,25 @@
     {% set detailsLinkClass = "govuk-link govuk-link--no-visited-state govuk-!-margin-left-4 " + (activeLinkClass if currentAccountPage == "details" else inactiveLinkClass) %}
 
     {% if showCreatedBanner %}
-      <div class="govuk-grid-row">
-        <div class="govuk-grid-column-full">
-          <div class="govuk-notification-banner govuk-notification-banner--success" role="alert" aria-labelledby="plan-created-title" data-module="govuk-notification-banner">
-            <div class="govuk-notification-banner__header">
-              <h2 class="govuk-notification-banner__title" id="plan-created-title">
-                {{ __('loginAccount.createdBanner.title') }}
-              </h2>
-            </div>
-            <div class="govuk-notification-banner__content">
-              <h3 class="govuk-notification-banner__heading">
-                {{ __('loginAccount.createdBanner.heading', { childName: createdPlanChildName }) }}
-              </h3>
-              <p class="govuk-body">
-                {{ __('loginAccount.createdBanner.manageText') }}
-              </p>
-              <p class="govuk-body">
-                {{ __('loginAccount.createdBanner.retentionText') }}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+      {{ banner(
+        title = __('loginAccount.createdBanner.title'),
+        heading = __('loginAccount.createdBanner.heading', { childName: createdPlanChildName }),
+        paragraphs = [
+          __('loginAccount.createdBanner.manageText'),
+          __('loginAccount.createdBanner.retentionText')
+        ],
+        id = "plan-created-title"
+      ) }}
     {% elif showSavedBanner %}
-      <div class="govuk-grid-row">
-        <div class="govuk-grid-column-full">
-          <div class="govuk-notification-banner govuk-notification-banner--success" role="alert" aria-labelledby="plan-saved-title" data-module="govuk-notification-banner">
-            <div class="govuk-notification-banner__header">
-              <h2 class="govuk-notification-banner__title" id="plan-saved-title">
-                {{ __('loginAccount.savedBanner.title') }}
-              </h2>
-            </div>
-            <div class="govuk-notification-banner__content">
-              <h3 class="govuk-notification-banner__heading">
-                {{ __('loginAccount.savedBanner.heading', { childName: savedPlanChildName }) }}
-              </h3>
-              <p class="govuk-body">
-                {{ __('loginAccount.savedBanner.continueText') }}
-              </p>
-              <p class="govuk-body">
-                {{ __('loginAccount.savedBanner.retentionText') }}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+      {{ banner(
+        title = __('loginAccount.savedBanner.title'),
+        heading = __('loginAccount.savedBanner.heading', { childName: savedPlanChildName }),
+        paragraphs = [
+          __('loginAccount.savedBanner.continueText'),
+          __('loginAccount.savedBanner.retentionText')
+        ],
+        id = "plan-saved-title"
+      ) }}
     {% endif %}
 
     <div class="govuk-grid-row">
