@@ -23,17 +23,28 @@ describe(paths.LOGIN_ACCOUNT, () => {
       (planService.getPlansByArrangement as jest.Mock).mockResolvedValue([]);
     });
 
-    it('should render the login account page', async () => {
+    it('should render the login account page with no plans', async () => {
       const response = await request(app).get(paths.LOGIN_ACCOUNT).expect(200).expect('Content-Type', /html/);
 
       const { document } = new JSDOM(response.text).window;
+      const insetText = document.querySelector('.govuk-inset-text');
+      const shareLink = Array.from(document.querySelectorAll('a')).find((link) =>
+        link.textContent?.includes('Read more about sharing your plan'),
+      );
 
       expect(document.querySelector('h1')).toHaveTextContent('Your child arrangements plans');
-      expect(document.body).toHaveTextContent('Create and manage child arrangements plans for your children.');
+      expect(insetText).toHaveTextContent(
+        "You can create one plan for all your children or separate plans for different needs. You can also copy an existing plan and change what's different for another child.",
+      );
+      expect(insetText).toHaveTextContent(
+        'Your plans are not automatically shared with the other parent or carer.',
+      );
+      expect(shareLink).toHaveAttribute('href', paths.SHARE_PLAN);
       expect(document.querySelector(`form[action="${paths.LOGIN_START}"] button`)).toHaveTextContent(
-        'Create a new plan',
+        'Copy or create a new plan',
       );
       expect(document.querySelector(`input[name="${formFields.LOGIN_START}"]`)).toHaveValue('start-new-plan');
+      expect(document.querySelector('.app-login-account-table')).toBeNull();
     });
 
     it('should render the saved plan and its actions', async () => {
@@ -53,10 +64,14 @@ describe(paths.LOGIN_ACCOUNT, () => {
       const response = await request(app).get(paths.LOGIN_ACCOUNT).expect(200);
 
       const { document } = new JSDOM(response.text).window;
+      const statusTag = document.querySelector('.app-login-account-table .govuk-tag');
 
+      expect(document.querySelector('.app-login-account-table')).not.toBeNull();
       expect(document.body).toHaveTextContent('Jason and Amelia');
       expect(document.body).toHaveTextContent('Harrison and Jennifer');
-      expect(document.body).toHaveTextContent('In progress');
+      expect(document.body).toHaveTextContent('Last updated');
+      expect(statusTag).toHaveTextContent('In progress');
+      expect(statusTag).toHaveClass('govuk-tag--light-blue');
       expect(document.body).toHaveTextContent('23 October 2026');
       expect(document.body).toHaveTextContent('Continue plan');
       const continuePlan = Array.from(document.querySelectorAll('a')).find((link) =>
@@ -64,6 +79,39 @@ describe(paths.LOGIN_ACCOUNT, () => {
       );
       expect(continuePlan).toHaveAttribute('href', paths.LOGIN_ACCOUNT);
       expect(document.body).toHaveTextContent('Delete this plan');
+      expect(planService.getPlansByArrangement).toHaveBeenCalledWith('user-1');
+
+      delete sessionMock.oneLogin;
+    });
+
+    it('should render a completed plan with manage and download links', async () => {
+      sessionMock.oneLogin = { sub: 'user-1', email: 'person@example.com', idToken: 'token' };
+      (planService.getPlansByArrangement as jest.Mock).mockResolvedValue([
+        {
+          arrangementId: 'user-1',
+          planId: 'plan-2',
+          namesOfChildren: ['Jason'],
+          initialAdultName: 'Harrison',
+          secondaryAdultName: 'Jennifer',
+          status: 'completed',
+          ttl: Date.parse('2026-10-23T00:00:00.000Z') / 1000,
+        },
+      ]);
+
+      const response = await request(app).get(paths.LOGIN_ACCOUNT).expect(200);
+
+      const { document } = new JSDOM(response.text).window;
+      const statusTag = document.querySelector('.app-login-account-table .govuk-tag');
+
+      expect(document.querySelector('.app-login-account-table')).not.toBeNull();
+      expect(document.body).toHaveTextContent('Jason');
+      expect(document.body).toHaveTextContent('Harrison and Jennifer');
+      expect(document.body).toHaveTextContent('Last updated');
+      expect(statusTag).toHaveTextContent('Completed');
+      expect(statusTag).toHaveClass('govuk-tag--green');
+      expect(document.body).toHaveTextContent('23 October 2026');
+      expect(document.body).toHaveTextContent('Manage plan');
+      expect(document.body).toHaveTextContent('Download PDF');
       expect(planService.getPlansByArrangement).toHaveBeenCalledWith('user-1');
 
       delete sessionMock.oneLogin;
