@@ -517,7 +517,7 @@
     "livingAndVisiting": "Living and visiting",
     "rulesAndBehaviour": {
       "title": "Rules and behaviour",
-      "question": "How will rules and behaviour be managed for {{ childName }}?"
+      "question": "How will rules and behaviour be managed?"
     },
     "handoverAndHolidays": {
       "title": "Handovers and holidays",
@@ -764,7 +764,7 @@
   },
   "decisionMaking": {
     "rulesAndBehaviour": {
-      "title": "How will rules and behaviour be managed for {{ childName }}?",
+      "title": "How will rules and behaviour be managed?",
       "description": "For example, bedtimes, screen time, house rules and how you will address any concerns about your children's behaviour.",
       "emptyError": "Enter how rules and behaviour will be managed"
     },
