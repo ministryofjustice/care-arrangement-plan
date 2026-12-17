@@ -65,7 +65,8 @@
 
     {% if plans and plans.length > 0 %}
       <div class="govuk-grid-row">
-        <div class="govuk-grid-column govuk-!-padding-3">
+        <div class="govuk-grid-column-full govuk-!-margin-top-0">
+          <hr style="border: 0; border-bottom: 1px solid var(--govuk-border-colour);" class="govuk-!-margin-bottom-0">
           {% set planRows = [] %}
           {% for plan in plans %}
             {% set childNames = '' %}
@@ -91,7 +92,8 @@
             {% set statusTagClass = 'govuk-tag--green' if isCompleted else 'govuk-tag--light-blue' %}
             {% set statusHtml = '<strong class="govuk-tag ' + statusTagClass + '">' + planStatusLabel + '</strong>' %}
 
-            {% set lastUpdatedText = (plan.updatedAt | formatUnixDate) if plan.updatedAt else (plan.ttl | formatUnixDate) %}
+            {% set lastUpdatedText = (plan.updatedAt | formatUnixDate) if plan.updatedAt else ((plan.ttl | formatUnixDate) if plan.ttl else '') %}
+            {% set savedUntilText = (plan.ttl | formatUnixDate) if plan.ttl else '' %}
 
             {% set actionsHtml = (
               '<p class="govuk-body">' + (__('loginAccount.table.rows.actions.manage') | safe) + '</p>' +
@@ -108,7 +110,7 @@
               { text: parentNames },
               { html: statusHtml | safe },
               { text: lastUpdatedText },
-              { text: plan.ttl | formatUnixDate },
+              { text: savedUntilText },
               { html: actionsHtml | safe }
             ]), planRows) %}
           {% endfor %}
