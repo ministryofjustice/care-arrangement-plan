@@ -5,6 +5,7 @@ import formFields from '../constants/formFields';
 import paths from '../constants/paths';
 import testAppSetup from '../test-utils/testAppSetup';
 import { flashFormValues, flashMock, flashMockErrors, sessionMock } from '../test-utils/testMocks';
+import { getCurrentPlan, ensureCurrentPlan } from '../utils/sessionHelpers';
 
 const app = testAppSetup();
 
@@ -23,7 +24,7 @@ describe(paths.NUMBER_OF_CHILDREN, () => {
     });
 
     it('should render error flash responses correctly', async () => {
-      sessionMock.numberOfChildren = 4;
+      ensureCurrentPlan(sessionMock).numberOfChildren = 4;
 
       Object.assign(flashMockErrors, [
         {
@@ -51,7 +52,7 @@ describe(paths.NUMBER_OF_CHILDREN, () => {
     it('should render the previous value if it exists', async () => {
       const numberOfChildren = 4;
 
-      sessionMock.numberOfChildren = numberOfChildren;
+      ensureCurrentPlan(sessionMock).numberOfChildren = numberOfChildren;
 
       const dom = new JSDOM((await request(app).get(paths.NUMBER_OF_CHILDREN)).text);
 
@@ -99,13 +100,13 @@ describe(paths.NUMBER_OF_CHILDREN, () => {
           .expect(302)
           .expect('location', paths.ABOUT_THE_CHILDREN);
 
-        expect(sessionMock.numberOfChildren).toEqual(numberOfChildren);
+        expect(getCurrentPlan(sessionMock)?.numberOfChildren).toEqual(numberOfChildren);
       },
     );
 
     it("should reset the children's names when a new number of children is set", async () => {
-      sessionMock.namesOfChildren = ['James', 'Rachel', 'Jack'];
-      sessionMock.numberOfChildren = 3;
+      ensureCurrentPlan(sessionMock).namesOfChildren = ['James', 'Rachel', 'Jack'];
+      ensureCurrentPlan(sessionMock).numberOfChildren = 3;
 
       await request(app)
         .post(paths.NUMBER_OF_CHILDREN)
@@ -113,14 +114,14 @@ describe(paths.NUMBER_OF_CHILDREN, () => {
         .expect(302)
         .expect('location', paths.ABOUT_THE_CHILDREN);
 
-      expect(sessionMock.namesOfChildren).toBeUndefined();
-      expect(sessionMock.numberOfChildren).toBe(2);
+      expect(getCurrentPlan(sessionMock)?.namesOfChildren).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.numberOfChildren).toBe(2);
     });
 
     it("should not reset the children's names when the same number of children is set", async () => {
       const namesOfChildren = ['James', 'Rachel', 'Jack'];
-      sessionMock.namesOfChildren = namesOfChildren;
-      sessionMock.numberOfChildren = 3;
+      ensureCurrentPlan(sessionMock).namesOfChildren = namesOfChildren;
+      ensureCurrentPlan(sessionMock).numberOfChildren = 3;
 
       await request(app)
         .post(paths.NUMBER_OF_CHILDREN)
@@ -128,8 +129,8 @@ describe(paths.NUMBER_OF_CHILDREN, () => {
         .expect(302)
         .expect('location', paths.ABOUT_THE_CHILDREN);
 
-      expect(sessionMock.namesOfChildren).toEqual(namesOfChildren);
-      expect(sessionMock.numberOfChildren).toBe(3);
+      expect(getCurrentPlan(sessionMock)?.namesOfChildren).toEqual(namesOfChildren);
+      expect(getCurrentPlan(sessionMock)?.numberOfChildren).toBe(3);
     });
   });
 });

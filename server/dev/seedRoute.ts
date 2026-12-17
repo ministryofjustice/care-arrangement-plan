@@ -7,8 +7,9 @@ import devSeedData from './seedData';
 
 const devSeedRoutes = (router: Router) => {
   router.get('/dev/seed', (request, response) => {
-    Object.assign(request.session, devSeedData, { planStartTime: Date.now() });
-
+    Object.assign(request.session, devSeedData);
+    request.session.currentPlanId = devSeedData.plans?.[0]?.planId;
+    request.session.plans[0].planStartTime = Date.now();
     request.session.plans[0].completedSteps = Object.values(FORM_STEPS);
     request.session.pageHistory = [paths.START];
 

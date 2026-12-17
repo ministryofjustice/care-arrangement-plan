@@ -26,31 +26,33 @@ import {
   whatWillHappenComplete,
   whereHandoverComplete,
   willChangeDuringSchoolHolidaysComplete,
+  getCurrentPlan
 } from '../utils/sessionHelpers';
 
 const taskListRoutes = (router: Router) => {
   router.get(paths.TASK_LIST, checkFormProgressFromConfig(FORM_STEPS.TASK_LIST), (request, response) => {
-    const { numberOfChildren, namesOfChildren } = request.session;
+    const currentPlan = getCurrentPlan(request.session);
+    const { numberOfChildren, namesOfChildren } = currentPlan ?? {};
 
-    const isMostlyLiveComplete = mostlyLiveComplete(request.session);
-    const isGetBetweenHouseholdsComplete = getBetweenHouseholdsComplete(request.session);
-    const isWhereHandoverComplete = whereHandoverComplete(request.session);
-    const isWillChangeDuringSchoolHolidaysComplete = willChangeDuringSchoolHolidaysComplete(request.session);
-    const isItemsForChangeoverComplete = itemsForChangeoverComplete(request.session);
-    const isTravelAbroadComplete = travelAbroadComplete(request.session);
-    const isTravelDocumentsComplete = travelDocumentsComplete(request.session);
-    const isTravelInformationComplete = travelInformationComplete(request.session);
-    const isWhatWillHappenComplete = whatWillHappenComplete(request.session);
-    const isWhatOtherThingsMatterComplete = whatOtherThingsMatterComplete(request.session);
-    const isRulesAndBehaviourComplete = rulesAndBehaviourComplete(request.session);
-    const isPlanLastMinuteChangesComplete = planLastMinuteChangesComplete(request.session);
-    const isPlanLongTermNoticeComplete = planLongTermNoticeComplete(request.session);
-    const isPlanReviewComplete = planReviewComplete(request.session);
-    const isChildHealthComplete = childHealthComplete(request.session);
-    const isChildHealthNeedsComplete = childHealthNeedsComplete(request.session);
-    const isEducationShareInformationComplete = educationShareInformationComplete(request.session);
-    const isEducationRoutineDecisionsComplete = educationRoutineDecisionsComplete(request.session);
-    const isEducationSchoolMeetingsComplete = educationSchoolMeetingsComplete(request.session);
+    const isMostlyLiveComplete = mostlyLiveComplete(currentPlan);
+    const isGetBetweenHouseholdsComplete = getBetweenHouseholdsComplete(currentPlan);
+    const isWhereHandoverComplete = whereHandoverComplete(currentPlan);
+    const isWillChangeDuringSchoolHolidaysComplete = willChangeDuringSchoolHolidaysComplete(currentPlan);
+    const isItemsForChangeoverComplete = itemsForChangeoverComplete(currentPlan);
+    const isTravelAbroadComplete = travelAbroadComplete(currentPlan);
+    const isTravelDocumentsComplete = travelDocumentsComplete(currentPlan);
+    const isTravelInformationComplete = travelInformationComplete(currentPlan);
+    const isWhatWillHappenComplete = whatWillHappenComplete(currentPlan);
+    const isWhatOtherThingsMatterComplete = whatOtherThingsMatterComplete(currentPlan);
+    const isRulesAndBehaviourComplete = rulesAndBehaviourComplete(currentPlan);
+    const isPlanLastMinuteChangesComplete = planLastMinuteChangesComplete(currentPlan);
+    const isPlanLongTermNoticeComplete = planLongTermNoticeComplete(currentPlan);
+    const isPlanReviewComplete = planReviewComplete(currentPlan);
+    const isChildHealthComplete = childHealthComplete(currentPlan);
+    const isChildHealthNeedsComplete = childHealthNeedsComplete(currentPlan);
+    const isEducationShareInformationComplete = educationShareInformationComplete(currentPlan);
+    const isEducationRoutineDecisionsComplete = educationRoutineDecisionsComplete(currentPlan);
+    const isEducationSchoolMeetingsComplete = educationSchoolMeetingsComplete(currentPlan);
 
     addCompletedStep(request, FORM_STEPS.TASK_LIST);
 

@@ -8,14 +8,18 @@ import paths from '../../constants/paths';
 import checkFormProgressFromConfig  from '../../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../../utils/addCompletedStep';
 import { convertWhichDaysFieldToSessionValue, convertWhichDaysSessionValueToField } from '../../utils/formValueUtils';
-import { getBackUrl } from '../../utils/sessionHelpers';
+import {
+  getBackUrl,
+  getCurrentPlan,
+  ensureCurrentPlan
+} from '../../utils/sessionHelpers';
 
 const whichDaysOvernightRoutes = (router: Router) => {
   router.get(paths.LIVING_VISITING_WHICH_DAYS_OVERNIGHT, checkFormProgressFromConfig(FORM_STEPS.LIVING_VISITING_WHICH_DAYS_OVERNIGHT),(request, response) => {
-    const { overnightVisits } = request.session.livingAndVisiting;
+    const overnightVisits = getCurrentPlan(request.session)?.livingAndVisiting?.overnightVisits;
 
     const [previousDaysOvernight, previousDescribeArrangement] = convertWhichDaysSessionValueToField(
-      overnightVisits.whichDays,
+      overnightVisits?.whichDays,
     );
 
     const formValues = {
@@ -70,10 +74,11 @@ const whichDaysOvernightRoutes = (router: Router) => {
         [formFields.WHICH_DAYS_OVERNIGHT_DESCRIBE_ARRANGEMENT]: describeArrangement,
       } = formData;
 
-      request.session.livingAndVisiting = {
-        ...request.session.livingAndVisiting,
+      const currentPlan = ensureCurrentPlan(request.session);
+      currentPlan.livingAndVisiting = {
+        ...currentPlan.livingAndVisiting,
         overnightVisits: {
-          ...request.session.livingAndVisiting.overnightVisits,
+          ...currentPlan.livingAndVisiting.overnightVisits,
           whichDays: convertWhichDaysFieldToSessionValue(whichDaysOvernight, describeArrangement),
         },
       };
@@ -85,8 +90,9 @@ const whichDaysOvernightRoutes = (router: Router) => {
   );
 
   router.post(paths.LIVING_VISITING_WHICH_DAYS_OVERNIGHT_NOT_REQUIRED, (request, response) => {
-    request.session.livingAndVisiting = {
-      ...request.session.livingAndVisiting,
+    const currentPlan = ensureCurrentPlan(request.session);
+    currentPlan.livingAndVisiting = {
+      ...currentPlan.livingAndVisiting,
       overnightVisits: {
         willHappen: true,
         whichDays: {

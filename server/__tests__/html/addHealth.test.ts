@@ -3,6 +3,7 @@ import { Request } from 'express';
 import addHealth from '../../html/addHealth';
 import { expectHtmlToContain, validateHtmlStructure } from '../../test-utils/htmlUtils';
 import { sessionMock } from '../../test-utils/testMocks';
+import { getCurrentPlan } from '../../utils/sessionHelpers';
 
 describe('addHealth', () => {
   let mockRequest: Partial<Request>;
@@ -95,7 +96,7 @@ describe('addHealth', () => {
       initialAdultName: 'Bob',
       secondaryAdultName: 'Sam',
     });
-    delete sessionMock.childHealth;
+    delete getCurrentPlan(sessionMock)?.childHealth;
 
     expect(addHealth(mockRequest as Request)).toBe('');
   });

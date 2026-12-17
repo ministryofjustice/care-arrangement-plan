@@ -6,11 +6,16 @@ import FORM_STEPS from '../../constants/formSteps';
 import paths from '../../constants/paths';
 import checkFormProgressFromConfig  from '../../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../../utils/addCompletedStep';
-import { getBackUrl, getRedirectUrlAfterFormSubmit } from '../../utils/sessionHelpers';
+import {
+  getBackUrl,
+  getRedirectUrlAfterFormSubmit,
+  getCurrentPlan,
+  ensureCurrentPlan
+} from '../../utils/sessionHelpers';
 
 const planReviewRoutes = (router: Router) => {
   router.get(paths.DECISION_MAKING_PLAN_REVIEW, checkFormProgressFromConfig(FORM_STEPS.DECISION_MAKING_PLAN_REVIEW), (request, response) => {
-    const planReview = request.session.decisionMaking?.planReview;
+    const planReview = getCurrentPlan(request.session)?.decisionMaking?.planReview;
 
     const formValues = {
       [formFields.PLAN_REVIEW_MONTHS]: planReview?.months,
@@ -66,8 +71,9 @@ const planReviewRoutes = (router: Router) => {
 
       const { [formFields.PLAN_REVIEW_MONTHS]: months, [formFields.PLAN_REVIEW_YEARS]: years } = formData;
 
-      request.session.decisionMaking = {
-        ...request.session.decisionMaking,
+      const currentPlan = ensureCurrentPlan(request.session);
+      currentPlan.decisionMaking = {
+        ...currentPlan.decisionMaking,
         planReview: {
           months: hasSignificantValue(months) ? parseInt(months, 10) : undefined,
           years: hasSignificantValue(years) ? parseInt(years, 10) : undefined,

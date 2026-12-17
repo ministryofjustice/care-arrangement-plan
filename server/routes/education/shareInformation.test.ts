@@ -9,6 +9,7 @@ import paths from '../../constants/paths';
 import setUpWebRequestParsing from '../../middleware/setupRequestParsing';
 import testAppSetup from '../../test-utils/testAppSetup';
 import { flashFormValues, flashMock, flashMockErrors, sessionMock } from '../../test-utils/testMocks';
+import { getCurrentPlan, ensureCurrentPlan } from '../../utils/sessionHelpers';
 
 import shareInformationRoutes from './shareInformation';
 
@@ -36,7 +37,7 @@ const pagesApp = testAppSetup();
 describe(`${paths.EDUCATION_SHARE_INFORMATION} page`, () => {
   describe('GET', () => {
     it('should render the share information page', async () => {
-      sessionMock.namesOfChildren = ['Alex'];
+      ensureCurrentPlan(sessionMock).namesOfChildren = ['Alex'];
 
       const response = await request(pagesApp).get(paths.EDUCATION_SHARE_INFORMATION).expect('Content-Type', /html/);
       const dom = new JSDOM(response.text);
@@ -48,8 +49,8 @@ describe(`${paths.EDUCATION_SHARE_INFORMATION} page`, () => {
     });
 
     it('should render a previously saved answer', async () => {
-      sessionMock.namesOfChildren = ['Alex'];
-      sessionMock.education = {
+      ensureCurrentPlan(sessionMock).namesOfChildren = ['Alex'];
+      ensureCurrentPlan(sessionMock).education = {
         shareInformation: {
           noDecisionRequired: false,
           options: ['bothParents'],
@@ -79,7 +80,7 @@ describe(`${paths.EDUCATION_SHARE_INFORMATION} page`, () => {
     });
 
     it('should prefer flashed answers over the saved answer', async () => {
-      sessionMock.education = {
+      ensureCurrentPlan(sessionMock).education = {
         shareInformation: {
           noDecisionRequired: false,
           options: ['parent'],
@@ -104,7 +105,7 @@ describe(`${paths.EDUCATION_SHARE_INFORMATION} page`, () => {
 
 describe(paths.EDUCATION_SHARE_INFORMATION, () => {
   beforeEach(() => {
-    sessionMock.education = {};
+    ensureCurrentPlan(sessionMock).education = {};
   });
 
   describe('POST', () => {
@@ -124,8 +125,8 @@ describe(paths.EDUCATION_SHARE_INFORMATION, () => {
         ]),
       );
       expect(flashMock).toHaveBeenCalledWith('formValues', expect.any(Object));
-      expect(sessionMock.completedSteps).toBeUndefined();
-      expect(sessionMock.education?.shareInformation).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.education?.shareInformation).toBeUndefined();
     });
 
     it('should reload the page when another arrangement has no description', async () => {
@@ -144,7 +145,7 @@ describe(paths.EDUCATION_SHARE_INFORMATION, () => {
           }),
         ]),
       );
-      expect(sessionMock.completedSteps).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toBeUndefined();
     });
 
     it('should reload the page when the description is only whitespace', async () => {
@@ -157,14 +158,14 @@ describe(paths.EDUCATION_SHARE_INFORMATION, () => {
         .expect(302)
         .expect('location', paths.EDUCATION_SHARE_INFORMATION);
 
-      expect(sessionMock.education?.shareInformation).toBeUndefined();
-      expect(sessionMock.completedSteps).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.education?.shareInformation).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toBeUndefined();
     });
 
     it.each(['parent', 'otherParent', 'bothParents'] as const)(
       'should save %s and continue to routine decisions',
       async (option) => {
-        sessionMock.education = { schoolMeetings: { noDecisionRequired: true } };
+        ensureCurrentPlan(sessionMock).education = { schoolMeetings: { noDecisionRequired: true } };
 
         await request(app)
           .post(paths.EDUCATION_SHARE_INFORMATION)
@@ -172,7 +173,7 @@ describe(paths.EDUCATION_SHARE_INFORMATION, () => {
           .expect(302)
           .expect('location', paths.EDUCATION_ROUTINE_DECISIONS);
 
-        expect(sessionMock.education).toEqual({
+        expect(getCurrentPlan(sessionMock)?.education).toEqual({
           schoolMeetings: { noDecisionRequired: true },
           shareInformation: {
             noDecisionRequired: false,
@@ -180,7 +181,7 @@ describe(paths.EDUCATION_SHARE_INFORMATION, () => {
             describeArrangement: undefined,
           },
         });
-        expect(sessionMock.completedSteps).toEqual([FORM_STEPS.EDUCATION_SHARE_INFORMATION]);
+        expect(getCurrentPlan(sessionMock)?.completedSteps).toEqual([FORM_STEPS.EDUCATION_SHARE_INFORMATION]);
       },
     );
 
@@ -194,7 +195,7 @@ describe(paths.EDUCATION_SHARE_INFORMATION, () => {
         .expect(302)
         .expect('location', paths.EDUCATION_ROUTINE_DECISIONS);
 
-      expect(sessionMock.education?.shareInformation).toEqual({
+      expect(getCurrentPlan(sessionMock)?.education?.shareInformation).toEqual({
         noDecisionRequired: false,
         options: ['anotherArrangement'],
         describeArrangement: 'The school emails both homes',
@@ -202,7 +203,7 @@ describe(paths.EDUCATION_SHARE_INFORMATION, () => {
     });
 
     it('should clear a previous description when a standard option is selected', async () => {
-      sessionMock.education = {
+      ensureCurrentPlan(sessionMock).education = {
         shareInformation: {
           noDecisionRequired: true,
           options: ['anotherArrangement'],
@@ -216,7 +217,7 @@ describe(paths.EDUCATION_SHARE_INFORMATION, () => {
         .expect(302)
         .expect('location', paths.EDUCATION_ROUTINE_DECISIONS);
 
-      expect(sessionMock.education?.shareInformation).toEqual({
+      expect(getCurrentPlan(sessionMock)?.education?.shareInformation).toEqual({
         noDecisionRequired: false,
         options: ['parent'],
         describeArrangement: undefined,
@@ -224,7 +225,7 @@ describe(paths.EDUCATION_SHARE_INFORMATION, () => {
     });
 
     it('should not record the completed step twice', async () => {
-      sessionMock.completedSteps = [FORM_STEPS.EDUCATION_SHARE_INFORMATION];
+      ensureCurrentPlan(sessionMock).completedSteps = [FORM_STEPS.EDUCATION_SHARE_INFORMATION];
 
       await request(app)
         .post(paths.EDUCATION_SHARE_INFORMATION)
@@ -232,7 +233,7 @@ describe(paths.EDUCATION_SHARE_INFORMATION, () => {
         .expect(302)
         .expect('location', paths.EDUCATION_ROUTINE_DECISIONS);
 
-      expect(sessionMock.completedSteps).toEqual([FORM_STEPS.EDUCATION_SHARE_INFORMATION]);
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toEqual([FORM_STEPS.EDUCATION_SHARE_INFORMATION]);
     });
 
     it('should keep validating when skip is not true', async () => {
@@ -242,7 +243,7 @@ describe(paths.EDUCATION_SHARE_INFORMATION, () => {
         .expect(302)
         .expect('location', paths.EDUCATION_SHARE_INFORMATION);
 
-      expect(sessionMock.completedSteps).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toBeUndefined();
     });
   });
 
@@ -254,23 +255,23 @@ describe(paths.EDUCATION_SHARE_INFORMATION, () => {
         .expect(302)
         .expect('location', paths.EDUCATION_ROUTINE_DECISIONS);
 
-      expect(sessionMock.education?.shareInformation).toEqual({
+      expect(getCurrentPlan(sessionMock)?.education?.shareInformation).toEqual({
         noDecisionRequired: true,
         options: undefined,
         describeArrangement: undefined,
       });
-      expect(sessionMock.completedSteps).toEqual([FORM_STEPS.EDUCATION_SHARE_INFORMATION]);
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toEqual([FORM_STEPS.EDUCATION_SHARE_INFORMATION]);
     });
 
     it('should replace a saved answer when the question is skipped', async () => {
-      sessionMock.education = {
+      ensureCurrentPlan(sessionMock).education = {
         shareInformation: {
           noDecisionRequired: false,
           options: ['bothParents'],
           describeArrangement: 'Old arrangement',
         },
       };
-      sessionMock.completedSteps = [FORM_STEPS.EDUCATION_SHARE_INFORMATION];
+      ensureCurrentPlan(sessionMock).completedSteps = [FORM_STEPS.EDUCATION_SHARE_INFORMATION];
 
       await request(app)
         .post(paths.EDUCATION_SHARE_INFORMATION)
@@ -281,12 +282,12 @@ describe(paths.EDUCATION_SHARE_INFORMATION, () => {
         .expect(302)
         .expect('location', paths.EDUCATION_ROUTINE_DECISIONS);
 
-      expect(sessionMock.education?.shareInformation).toEqual({
+      expect(getCurrentPlan(sessionMock)?.education?.shareInformation).toEqual({
         noDecisionRequired: true,
         options: undefined,
         describeArrangement: undefined,
       });
-      expect(sessionMock.completedSteps).toEqual([FORM_STEPS.EDUCATION_SHARE_INFORMATION]);
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toEqual([FORM_STEPS.EDUCATION_SHARE_INFORMATION]);
     });
   });
 });

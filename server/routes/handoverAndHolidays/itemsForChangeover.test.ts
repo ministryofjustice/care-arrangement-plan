@@ -6,6 +6,7 @@ import FORM_STEPS from '../../constants/formSteps';
 import paths from '../../constants/paths';
 import testAppSetup from '../../test-utils/testAppSetup';
 import { flashFormValues, flashMock, flashMockErrors, sessionMock } from '../../test-utils/testMocks';
+import { getCurrentPlan, ensureCurrentPlan } from '../../utils/sessionHelpers';
 
 const app = testAppSetup();
 
@@ -70,7 +71,7 @@ describe(paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER, () => {
     });
 
     it('should render existing values correctly', async () => {
-      sessionMock.handoverAndHolidays = {
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = {
         itemsForChangeover: {
           noDecisionRequired: false,
           options: ['clothesAndShoes', 'toys', 'otherItems'],
@@ -88,7 +89,7 @@ describe(paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER, () => {
     });
 
     it('should prefer flashed answers over the saved answer', async () => {
-      sessionMock.handoverAndHolidays = {
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = {
         itemsForChangeover: {
           noDecisionRequired: false,
           options: ['clothesAndShoes'],
@@ -128,8 +129,8 @@ describe(paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER, () => {
         },
       ]);
       expect(flashMock).toHaveBeenCalledWith('formValues', expect.any(Object));
-      expect(sessionMock.handoverAndHolidays?.itemsForChangeover).toBeUndefined();
-      expect(sessionMock.completedSteps).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.handoverAndHolidays?.itemsForChangeover).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toBeUndefined();
     });
 
     it('should reload the page when other items is selected without a description', async () => {
@@ -148,7 +149,7 @@ describe(paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER, () => {
           value: '',
         },
       ]);
-      expect(sessionMock.completedSteps).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toBeUndefined();
     });
 
     it('should reload the page when the description is only whitespace', async () => {
@@ -161,13 +162,13 @@ describe(paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER, () => {
         .expect(302)
         .expect('location', paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER);
 
-      expect(sessionMock.handoverAndHolidays?.itemsForChangeover).toBeUndefined();
-      expect(sessionMock.completedSteps).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.handoverAndHolidays?.itemsForChangeover).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toBeUndefined();
     });
 
     it('should save selected items and continue to travel abroad', async () => {
       const initialHandoverAndHolidays = { whereHandover: { noDecisionRequired: true } };
-      sessionMock.handoverAndHolidays = initialHandoverAndHolidays;
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = initialHandoverAndHolidays;
 
       await request(app)
         .post(paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER)
@@ -175,7 +176,7 @@ describe(paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER, () => {
         .expect(302)
         .expect('location', paths.HANDOVER_HOLIDAYS_TRAVEL_ABROAD);
 
-      expect(sessionMock.handoverAndHolidays).toEqual({
+      expect(getCurrentPlan(sessionMock)?.handoverAndHolidays).toEqual({
         ...initialHandoverAndHolidays,
         itemsForChangeover: {
           noDecisionRequired: false,
@@ -183,7 +184,7 @@ describe(paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER, () => {
           describeArrangement: undefined,
         },
       });
-      expect(sessionMock.completedSteps).toEqual([FORM_STEPS.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER]);
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toEqual([FORM_STEPS.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER]);
     });
 
     it('should save a trimmed description when other items is selected', async () => {
@@ -196,7 +197,7 @@ describe(paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER, () => {
         .expect(302)
         .expect('location', paths.HANDOVER_HOLIDAYS_TRAVEL_ABROAD);
 
-      expect(sessionMock.handoverAndHolidays?.itemsForChangeover).toEqual({
+      expect(getCurrentPlan(sessionMock)?.handoverAndHolidays?.itemsForChangeover).toEqual({
         noDecisionRequired: false,
         options: ['toys', 'otherItems'],
         describeArrangement: 'A favourite teddy',
@@ -204,7 +205,7 @@ describe(paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER, () => {
     });
 
     it('should clear a previous description when other items is not selected', async () => {
-      sessionMock.handoverAndHolidays = {
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = {
         itemsForChangeover: {
           noDecisionRequired: false,
           options: ['otherItems'],
@@ -221,7 +222,7 @@ describe(paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER, () => {
         .expect(302)
         .expect('location', paths.HANDOVER_HOLIDAYS_TRAVEL_ABROAD);
 
-      expect(sessionMock.handoverAndHolidays?.itemsForChangeover).toEqual({
+      expect(getCurrentPlan(sessionMock)?.handoverAndHolidays?.itemsForChangeover).toEqual({
         noDecisionRequired: false,
         options: ['toiletries'],
         describeArrangement: undefined,
@@ -238,12 +239,12 @@ describe(paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(sessionMock.handoverAndHolidays?.itemsForChangeover).toEqual({
+      expect(getCurrentPlan(sessionMock)?.handoverAndHolidays?.itemsForChangeover).toEqual({
         noDecisionRequired: false,
         options: ['sports'],
         describeArrangement: undefined,
       });
-      expect(sessionMock.completedSteps).toEqual([FORM_STEPS.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER]);
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toEqual([FORM_STEPS.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER]);
     });
 
     it('should not save when save and come back later is used without a selection', async () => {
@@ -253,8 +254,8 @@ describe(paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER, () => {
         .expect(302)
         .expect('location', paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER);
 
-      expect(sessionMock.handoverAndHolidays?.itemsForChangeover).toBeUndefined();
-      expect(sessionMock.completedSteps).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.handoverAndHolidays?.itemsForChangeover).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toBeUndefined();
     });
 
     it('should return to check your answers when that was the previous page', async () => {
@@ -268,7 +269,7 @@ describe(paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER, () => {
     });
 
     it('should not record the completed step twice', async () => {
-      sessionMock.completedSteps = [FORM_STEPS.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER];
+      ensureCurrentPlan(sessionMock).completedSteps = [FORM_STEPS.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER];
 
       await request(app)
         .post(paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER)
@@ -276,7 +277,7 @@ describe(paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER, () => {
         .expect(302)
         .expect('location', paths.HANDOVER_HOLIDAYS_TRAVEL_ABROAD);
 
-      expect(sessionMock.completedSteps).toEqual([FORM_STEPS.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER]);
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toEqual([FORM_STEPS.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER]);
     });
 
     it('should keep validating when skip is not true', async () => {
@@ -286,7 +287,7 @@ describe(paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER, () => {
         .expect(302)
         .expect('location', paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER);
 
-      expect(sessionMock.completedSteps).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toBeUndefined();
     });
   });
 
@@ -298,14 +299,14 @@ describe(paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER, () => {
         .expect(302)
         .expect('location', paths.HANDOVER_HOLIDAYS_TRAVEL_ABROAD);
 
-      expect(sessionMock.handoverAndHolidays?.itemsForChangeover).toEqual({
+      expect(getCurrentPlan(sessionMock)?.handoverAndHolidays?.itemsForChangeover).toEqual({
         noDecisionRequired: true,
       });
-      expect(sessionMock.completedSteps).toEqual([FORM_STEPS.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER]);
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toEqual([FORM_STEPS.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER]);
     });
 
     it('should replace a saved answer when the question is skipped', async () => {
-      sessionMock.handoverAndHolidays = {
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = {
         whereHandover: { noDecisionRequired: true },
         itemsForChangeover: {
           noDecisionRequired: false,
@@ -313,7 +314,7 @@ describe(paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER, () => {
           describeArrangement: 'Old description',
         },
       };
-      sessionMock.completedSteps = [FORM_STEPS.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER];
+      ensureCurrentPlan(sessionMock).completedSteps = [FORM_STEPS.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER];
 
       await request(app)
         .post(paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER)
@@ -324,11 +325,11 @@ describe(paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER, () => {
         .expect(302)
         .expect('location', paths.HANDOVER_HOLIDAYS_TRAVEL_ABROAD);
 
-      expect(sessionMock.handoverAndHolidays).toEqual({
+      expect(getCurrentPlan(sessionMock)?.handoverAndHolidays).toEqual({
         whereHandover: { noDecisionRequired: true },
         itemsForChangeover: { noDecisionRequired: true },
       });
-      expect(sessionMock.completedSteps).toEqual([FORM_STEPS.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER]);
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toEqual([FORM_STEPS.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER]);
     });
   });
 });
@@ -336,14 +337,14 @@ describe(paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER, () => {
 describe(`POST ${paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER_NOT_REQUIRED}`, () => {
   it('should redirect to travel abroad and record that no decision is required', async () => {
     const initialHandoverAndHolidays = { whereHandover: { noDecisionRequired: true } };
-    sessionMock.handoverAndHolidays = initialHandoverAndHolidays;
+    ensureCurrentPlan(sessionMock).handoverAndHolidays = initialHandoverAndHolidays;
 
     await request(app)
       .post(paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER_NOT_REQUIRED)
       .expect(302)
       .expect('location', paths.HANDOVER_HOLIDAYS_TRAVEL_ABROAD);
 
-    expect(sessionMock.handoverAndHolidays).toEqual({
+    expect(getCurrentPlan(sessionMock)?.handoverAndHolidays).toEqual({
       ...initialHandoverAndHolidays,
       itemsForChangeover: { noDecisionRequired: true },
     });

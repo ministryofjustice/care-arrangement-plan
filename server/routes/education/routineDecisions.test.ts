@@ -9,6 +9,7 @@ import paths from '../../constants/paths';
 import setUpWebRequestParsing from '../../middleware/setupRequestParsing';
 import testAppSetup from '../../test-utils/testAppSetup';
 import { flashFormValues, flashMock, flashMockErrors, sessionMock } from '../../test-utils/testMocks';
+import { getCurrentPlan, ensureCurrentPlan } from '../../utils/sessionHelpers';
 
 import routineDecisionsRoutes from './routineDecisions';
 
@@ -36,7 +37,7 @@ const pagesApp = testAppSetup();
 describe(`${paths.EDUCATION_ROUTINE_DECISIONS} page`, () => {
   describe('GET', () => {
     it('should render the routine decisions page', async () => {
-      sessionMock.namesOfChildren = ['Alex'];
+      ensureCurrentPlan(sessionMock).namesOfChildren = ['Alex'];
 
       const response = await request(pagesApp).get(paths.EDUCATION_ROUTINE_DECISIONS).expect('Content-Type', /html/);
       const dom = new JSDOM(response.text);
@@ -48,8 +49,8 @@ describe(`${paths.EDUCATION_ROUTINE_DECISIONS} page`, () => {
     });
 
     it('should render a previously saved answer', async () => {
-      sessionMock.namesOfChildren = ['Alex'];
-      sessionMock.education = {
+      ensureCurrentPlan(sessionMock).namesOfChildren = ['Alex'];
+      ensureCurrentPlan(sessionMock).education = {
         routineDecisions: {
           noDecisionRequired: false,
           options: ['bothParents'],
@@ -63,7 +64,7 @@ describe(`${paths.EDUCATION_ROUTINE_DECISIONS} page`, () => {
 
     it('should render a saved arrangement description', async () => {
       const describeArrangement = 'Agreed in writing each term';
-      sessionMock.education = {
+      ensureCurrentPlan(sessionMock).education = {
         routineDecisions: {
           noDecisionRequired: false,
           options: ['anotherArrangement'],
@@ -97,7 +98,7 @@ describe(`${paths.EDUCATION_ROUTINE_DECISIONS} page`, () => {
     });
 
     it('should prefer flashed answers over the saved answer', async () => {
-      sessionMock.education = {
+      ensureCurrentPlan(sessionMock).education = {
         routineDecisions: {
           noDecisionRequired: false,
           options: ['parent'],
@@ -122,7 +123,7 @@ describe(`${paths.EDUCATION_ROUTINE_DECISIONS} page`, () => {
 
 describe(paths.EDUCATION_ROUTINE_DECISIONS, () => {
   beforeEach(() => {
-    sessionMock.education = {};
+    ensureCurrentPlan(sessionMock).education = {};
   });
 
   describe('POST', () => {
@@ -142,8 +143,8 @@ describe(paths.EDUCATION_ROUTINE_DECISIONS, () => {
         ]),
       );
       expect(flashMock).toHaveBeenCalledWith('formValues', expect.any(Object));
-      expect(sessionMock.completedSteps).toBeUndefined();
-      expect(sessionMock.education?.routineDecisions).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.education?.routineDecisions).toBeUndefined();
     });
 
     it('should reload the page when another arrangement has no description', async () => {
@@ -162,7 +163,7 @@ describe(paths.EDUCATION_ROUTINE_DECISIONS, () => {
           }),
         ]),
       );
-      expect(sessionMock.completedSteps).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toBeUndefined();
     });
 
     it('should reload the page when the description is only whitespace', async () => {
@@ -175,14 +176,14 @@ describe(paths.EDUCATION_ROUTINE_DECISIONS, () => {
         .expect(302)
         .expect('location', paths.EDUCATION_ROUTINE_DECISIONS);
 
-      expect(sessionMock.education?.routineDecisions).toBeUndefined();
-      expect(sessionMock.completedSteps).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.education?.routineDecisions).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toBeUndefined();
     });
 
     it.each(['parent', 'otherParent', 'bothParents'] as const)(
       'should save %s and continue to school meetings',
       async (option) => {
-        sessionMock.education = { shareInformation: { noDecisionRequired: true } };
+        ensureCurrentPlan(sessionMock).education = { shareInformation: { noDecisionRequired: true } };
 
         await request(app)
           .post(paths.EDUCATION_ROUTINE_DECISIONS)
@@ -190,7 +191,7 @@ describe(paths.EDUCATION_ROUTINE_DECISIONS, () => {
           .expect(302)
           .expect('location', paths.EDUCATION_SCHOOL_MEETINGS);
 
-        expect(sessionMock.education).toEqual({
+        expect(getCurrentPlan(sessionMock)?.education).toEqual({
           shareInformation: { noDecisionRequired: true },
           routineDecisions: {
             noDecisionRequired: false,
@@ -198,7 +199,7 @@ describe(paths.EDUCATION_ROUTINE_DECISIONS, () => {
             describeArrangement: undefined,
           },
         });
-        expect(sessionMock.completedSteps).toEqual([FORM_STEPS.EDUCATION_ROUTINE_DECISIONS]);
+        expect(getCurrentPlan(sessionMock)?.completedSteps).toEqual([FORM_STEPS.EDUCATION_ROUTINE_DECISIONS]);
       },
     );
 
@@ -212,7 +213,7 @@ describe(paths.EDUCATION_ROUTINE_DECISIONS, () => {
         .expect(302)
         .expect('location', paths.EDUCATION_SCHOOL_MEETINGS);
 
-      expect(sessionMock.education?.routineDecisions).toEqual({
+      expect(getCurrentPlan(sessionMock)?.education?.routineDecisions).toEqual({
         noDecisionRequired: false,
         options: ['anotherArrangement'],
         describeArrangement: 'Agreed in writing each term',
@@ -220,7 +221,7 @@ describe(paths.EDUCATION_ROUTINE_DECISIONS, () => {
     });
 
     it('should clear a previous description when a standard option is selected', async () => {
-      sessionMock.education = {
+      ensureCurrentPlan(sessionMock).education = {
         routineDecisions: {
           noDecisionRequired: true,
           options: ['anotherArrangement'],
@@ -234,7 +235,7 @@ describe(paths.EDUCATION_ROUTINE_DECISIONS, () => {
         .expect(302)
         .expect('location', paths.EDUCATION_SCHOOL_MEETINGS);
 
-      expect(sessionMock.education?.routineDecisions).toEqual({
+      expect(getCurrentPlan(sessionMock)?.education?.routineDecisions).toEqual({
         noDecisionRequired: false,
         options: ['bothParents'],
         describeArrangement: undefined,
@@ -242,7 +243,7 @@ describe(paths.EDUCATION_ROUTINE_DECISIONS, () => {
     });
 
     it('should not record the completed step twice', async () => {
-      sessionMock.completedSteps = [FORM_STEPS.EDUCATION_ROUTINE_DECISIONS];
+      ensureCurrentPlan(sessionMock).completedSteps = [FORM_STEPS.EDUCATION_ROUTINE_DECISIONS];
 
       await request(app)
         .post(paths.EDUCATION_ROUTINE_DECISIONS)
@@ -250,7 +251,7 @@ describe(paths.EDUCATION_ROUTINE_DECISIONS, () => {
         .expect(302)
         .expect('location', paths.EDUCATION_SCHOOL_MEETINGS);
 
-      expect(sessionMock.completedSteps).toEqual([FORM_STEPS.EDUCATION_ROUTINE_DECISIONS]);
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toEqual([FORM_STEPS.EDUCATION_ROUTINE_DECISIONS]);
     });
 
     it('should keep validating when skip is not true', async () => {
@@ -260,7 +261,7 @@ describe(paths.EDUCATION_ROUTINE_DECISIONS, () => {
         .expect(302)
         .expect('location', paths.EDUCATION_ROUTINE_DECISIONS);
 
-      expect(sessionMock.completedSteps).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toBeUndefined();
     });
   });
 
@@ -272,23 +273,23 @@ describe(paths.EDUCATION_ROUTINE_DECISIONS, () => {
         .expect(302)
         .expect('location', paths.EDUCATION_SCHOOL_MEETINGS);
 
-      expect(sessionMock.education?.routineDecisions).toEqual({
+      expect(getCurrentPlan(sessionMock)?.education?.routineDecisions).toEqual({
         noDecisionRequired: true,
         options: undefined,
         describeArrangement: undefined,
       });
-      expect(sessionMock.completedSteps).toEqual([FORM_STEPS.EDUCATION_ROUTINE_DECISIONS]);
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toEqual([FORM_STEPS.EDUCATION_ROUTINE_DECISIONS]);
     });
 
     it('should replace a saved answer when the question is skipped', async () => {
-      sessionMock.education = {
+      ensureCurrentPlan(sessionMock).education = {
         routineDecisions: {
           noDecisionRequired: false,
           options: ['parent'],
           describeArrangement: 'Old arrangement',
         },
       };
-      sessionMock.completedSteps = [FORM_STEPS.EDUCATION_ROUTINE_DECISIONS];
+      ensureCurrentPlan(sessionMock).completedSteps = [FORM_STEPS.EDUCATION_ROUTINE_DECISIONS];
 
       await request(app)
         .post(paths.EDUCATION_ROUTINE_DECISIONS)
@@ -299,12 +300,12 @@ describe(paths.EDUCATION_ROUTINE_DECISIONS, () => {
         .expect(302)
         .expect('location', paths.EDUCATION_SCHOOL_MEETINGS);
 
-      expect(sessionMock.education?.routineDecisions).toEqual({
+      expect(getCurrentPlan(sessionMock)?.education?.routineDecisions).toEqual({
         noDecisionRequired: true,
         options: undefined,
         describeArrangement: undefined,
       });
-      expect(sessionMock.completedSteps).toEqual([FORM_STEPS.EDUCATION_ROUTINE_DECISIONS]);
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toEqual([FORM_STEPS.EDUCATION_ROUTINE_DECISIONS]);
     });
   });
 });

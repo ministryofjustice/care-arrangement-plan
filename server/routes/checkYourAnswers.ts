@@ -37,6 +37,7 @@ import {
   formattedChildrenNames,
   getBackUrl,
   parentNotMostlyLivedWith,
+  getCurrentPlan
 } from '../utils/sessionHelpers';
 
 const checkYourAnswersRoutes = (router: Router) => {
@@ -44,7 +45,8 @@ const checkYourAnswersRoutes = (router: Router) => {
     paths.CHECK_YOUR_ANSWERS,
     checkFormProgressFromConfig(FORM_STEPS.CHECK_YOUR_ANSWERS),
     (request, response) => {
-      const { initialAdultName, secondaryAdultName, numberOfChildren } = request.session;
+      const currentPlan = getCurrentPlan(request.session);
+      const { initialAdultName, secondaryAdultName, numberOfChildren } = currentPlan ?? {};
 
       addCompletedStep(request, FORM_STEPS.CHECK_YOUR_ANSWERS);
       response.render('pages/checkYourAnswers', {
@@ -55,7 +57,7 @@ const checkYourAnswersRoutes = (router: Router) => {
           childrenNames: formattedChildrenNames(request),
           children: childrenReference(request),
           adultNames: formatListOfStrings([initialAdultName, secondaryAdultName], request),
-          parentNotMostlyLivedWith: parentNotMostlyLivedWith(request.session),
+          parentNotMostlyLivedWith: parentNotMostlyLivedWith(currentPlan),
           mostlyLive: mostlyLive(request),
           whichSchedule: whichSchedule(request),
           willOvernightsHappen: willOvernightsHappen(request),

@@ -6,6 +6,7 @@ import formFields from '../constants/formFields';
 import paths from '../constants/paths';
 import testAppSetup from '../test-utils/testAppSetup';
 import { flashFormValues, flashMock, flashMockErrors, sessionMock } from '../test-utils/testMocks';
+import { getCurrentPlan, ensureCurrentPlan } from '../utils/sessionHelpers';
 
 jest.mock('../api/planService', () => ({
   __esModule: true,
@@ -81,8 +82,8 @@ describe(paths.ABOUT_THE_ADULTS, () => {
         { [formFields.INITIAL_ADULT_NAME]: initialName, [formFields.SECONDARY_ADULT_NAME]: secondaryName },
       ]);
 
-      sessionMock.initialAdultName = 'wrong initialName';
-      sessionMock.secondaryAdultName = 'wrong secondaryName';
+      ensureCurrentPlan(sessionMock).initialAdultName = 'wrong initialName';
+      ensureCurrentPlan(sessionMock).secondaryAdultName = 'wrong secondaryName';
 
       const dom = new JSDOM((await request(app).get(paths.ABOUT_THE_ADULTS)).text);
 
@@ -94,8 +95,8 @@ describe(paths.ABOUT_THE_ADULTS, () => {
       const initialName = 'initialName';
       const secondaryName = 'secondaryName';
 
-      sessionMock.initialAdultName = initialName;
-      sessionMock.secondaryAdultName = secondaryName;
+      ensureCurrentPlan(sessionMock).initialAdultName = initialName;
+      ensureCurrentPlan(sessionMock).secondaryAdultName = secondaryName;
 
       const dom = new JSDOM((await request(app).get(paths.ABOUT_THE_ADULTS)).text);
 
@@ -109,8 +110,8 @@ describe(paths.ABOUT_THE_ADULTS, () => {
       jest.clearAllMocks();
       delete sessionMock.oneLogin;
       delete sessionMock.plans;
-      delete sessionMock.numberOfChildren;
-      delete sessionMock.namesOfChildren;
+      delete getCurrentPlan(sessionMock)?.numberOfChildren;
+      delete getCurrentPlan(sessionMock)?.namesOfChildren;
       (planService.createPlan as jest.Mock).mockResolvedValue({});
     });
 
@@ -193,8 +194,8 @@ describe(paths.ABOUT_THE_ADULTS, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(sessionMock.initialAdultName).toEqual(initialName);
-      expect(sessionMock.secondaryAdultName).toEqual(secondaryName);
+      expect(getCurrentPlan(sessionMock)?.initialAdultName).toEqual(initialName);
+      expect(getCurrentPlan(sessionMock)?.secondaryAdultName).toEqual(secondaryName);
       expect(planService.createPlan).toHaveBeenCalledWith(expect.objectContaining({
         arrangementId: 'anonymous',
         initialAdultName: initialName,
@@ -212,8 +213,8 @@ describe(paths.ABOUT_THE_ADULTS, () => {
 
     it('stores the plan under the signed-in user', async () => {
       sessionMock.oneLogin = { sub: 'user-1', email: 'person@example.com', idToken: 'token' };
-      sessionMock.numberOfChildren = 1;
-      sessionMock.namesOfChildren = ['Alex'];
+      ensureCurrentPlan(sessionMock).numberOfChildren = 1;
+      ensureCurrentPlan(sessionMock).namesOfChildren = ['Alex'];
 
       await request(app)
         .post(paths.ABOUT_THE_ADULTS)
@@ -230,13 +231,7 @@ describe(paths.ABOUT_THE_ADULTS, () => {
       }));
     });
 
-    it('creates a separate plan each time the adults page is submitted', async () => {
-      let clock = 1_000;
-      const now = jest.spyOn(Date, 'now').mockImplementation(() => {
-        clock += 1;
-        return clock;
-      });
-
+    it('updates the same plan each time the adults page is submitted', async () => {
       await request(app)
         .post(paths.ABOUT_THE_ADULTS)
         .send({ [formFields.INITIAL_ADULT_NAME]: 'Harper', [formFields.SECONDARY_ADULT_NAME]: 'Jordan' })
@@ -249,9 +244,9 @@ describe(paths.ABOUT_THE_ADULTS, () => {
 
       const createdPlans = (planService.createPlan as jest.Mock).mock.calls.map((call) => call[0].planId);
       expect(createdPlans).toHaveLength(2);
-      expect(createdPlans[0]).not.toEqual(createdPlans[1]);
-      expect(sessionMock.plans).toHaveLength(2);
-      now.mockRestore();
+      expect(createdPlans[0]).toEqual(createdPlans[1]);
+      expect(sessionMock.plans).toHaveLength(1);
+      expect(getCurrentPlan(sessionMock)?.secondaryAdultName).toBe('Sam');
     });
   });
 });

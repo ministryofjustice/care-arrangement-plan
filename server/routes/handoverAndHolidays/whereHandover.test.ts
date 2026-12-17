@@ -6,13 +6,19 @@ import formFields from '../../constants/formFields';
 import paths from '../../constants/paths';
 import testAppSetup from '../../test-utils/testAppSetup';
 import { flashFormValues, flashMock, flashMockErrors, sessionMock } from '../../test-utils/testMocks';
+import { getCurrentPlan, ensureCurrentPlan } from '../../utils/sessionHelpers';
 
 const app = testAppSetup();
 
 const session: Partial<SessionData> = {
-  namesOfChildren: ['Alex'],
-  initialAdultName: 'Sarah',
-  secondaryAdultName: 'Steph',
+  currentPlanId: 'plan-1',
+  plans: [{
+    arrangementId: 'anonymous',
+    planId: 'plan-1',
+    namesOfChildren: ['Alex'],
+    initialAdultName: 'Sarah',
+    secondaryAdultName: 'Steph'
+  }]
 };
 
 beforeEach(() => {
@@ -83,7 +89,7 @@ describe(paths.HANDOVER_HOLIDAYS_WHERE_HANDOVER, () => {
         },
       ]);
 
-      sessionMock.handoverAndHolidays = {
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = {
         whereHandover: { where: ['neutral', 'school'], other: 'wrong other', noDecisionRequired: false },
       };
 
@@ -97,7 +103,7 @@ describe(paths.HANDOVER_HOLIDAYS_WHERE_HANDOVER, () => {
     it('should render existing values correctly', async () => {
       const other = 'the park';
 
-      sessionMock.handoverAndHolidays = {
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = {
         whereHandover: { where: ['neutral', 'school'], other, noDecisionRequired: false },
       };
 
@@ -149,7 +155,7 @@ describe(paths.HANDOVER_HOLIDAYS_WHERE_HANDOVER, () => {
       const other = 'the park near school';
       const initialHandoverAndHolidays = { getBetweenHouseholds: { noDecisionRequired: true } };
 
-      sessionMock.handoverAndHolidays = initialHandoverAndHolidays;
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = initialHandoverAndHolidays;
 
       await request(app)
         .post(paths.HANDOVER_HOLIDAYS_WHERE_HANDOVER)
@@ -160,7 +166,7 @@ describe(paths.HANDOVER_HOLIDAYS_WHERE_HANDOVER, () => {
         .expect(302)
         .expect('location', paths.HANDOVER_HOLIDAYS_WILL_CHANGE_DURING_SCHOOL_HOLIDAYS);
 
-      expect(sessionMock.handoverAndHolidays).toEqual({
+      expect(getCurrentPlan(sessionMock)?.handoverAndHolidays).toEqual({
         ...initialHandoverAndHolidays,
         whereHandover: { noDecisionRequired: false, where: ['other'], other },
       });
@@ -170,7 +176,7 @@ describe(paths.HANDOVER_HOLIDAYS_WHERE_HANDOVER, () => {
       const other = 'the park near school';
       const initialHandoverAndHolidays = { getBetweenHouseholds: { noDecisionRequired: true } };
 
-      sessionMock.handoverAndHolidays = initialHandoverAndHolidays;
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = initialHandoverAndHolidays;
 
       await request(app)
         .post(paths.HANDOVER_HOLIDAYS_WHERE_HANDOVER)
@@ -181,7 +187,7 @@ describe(paths.HANDOVER_HOLIDAYS_WHERE_HANDOVER, () => {
         .expect(302)
         .expect('location', paths.HANDOVER_HOLIDAYS_WILL_CHANGE_DURING_SCHOOL_HOLIDAYS);
 
-      expect(sessionMock.handoverAndHolidays).toEqual({
+      expect(getCurrentPlan(sessionMock)?.handoverAndHolidays).toEqual({
         ...initialHandoverAndHolidays,
         whereHandover: { noDecisionRequired: false, where: ['neutral', 'other'], other },
       });
@@ -193,14 +199,14 @@ describe(`POST ${paths.HANDOVER_HOLIDAYS_WHERE_HANDOVER_NOT_REQUIRED}`, () => {
   it('should redirect to will change during school holidays page when the answer is entered and set whereHandover', async () => {
     const initialHandoverAndHolidays = { getBetweenHouseholds: { noDecisionRequired: true } };
 
-    sessionMock.handoverAndHolidays = initialHandoverAndHolidays;
+    ensureCurrentPlan(sessionMock).handoverAndHolidays = initialHandoverAndHolidays;
 
     await request(app)
       .post(paths.HANDOVER_HOLIDAYS_WHERE_HANDOVER_NOT_REQUIRED)
       .expect(302)
       .expect('location', paths.HANDOVER_HOLIDAYS_WILL_CHANGE_DURING_SCHOOL_HOLIDAYS);
 
-    expect(sessionMock.handoverAndHolidays).toEqual({
+    expect(getCurrentPlan(sessionMock)?.handoverAndHolidays).toEqual({
       ...initialHandoverAndHolidays,
       whereHandover: { noDecisionRequired: true },
     });

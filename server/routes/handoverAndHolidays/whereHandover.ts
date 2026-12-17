@@ -7,13 +7,19 @@ import FORM_STEPS from '../../constants/formSteps';
 import paths from '../../constants/paths';
 import checkFormProgressFromConfig  from '../../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../../utils/addCompletedStep';
-import { childrenReference, getBackUrl } from '../../utils/sessionHelpers';
+import {
+  childrenReference,
+  getBackUrl,
+  getCurrentPlan,
+  ensureCurrentPlan
+} from '../../utils/sessionHelpers';
 
 const whereHandoverRoutes = (router: Router) => {
   router.get(paths.HANDOVER_HOLIDAYS_WHERE_HANDOVER, checkFormProgressFromConfig(FORM_STEPS.HANDOVER_HOLIDAYS_WHERE_HANDOVER), (request, response) => {
+    const currentPlan = getCurrentPlan(request.session);
     const formValues = {
-      [formFields.WHERE_HANDOVER]: request.session.handoverAndHolidays?.whereHandover?.where,
-      [formFields.WHERE_HANDOVER_OTHER]: request.session.handoverAndHolidays?.whereHandover?.other,
+      [formFields.WHERE_HANDOVER]: currentPlan?.handoverAndHolidays?.whereHandover?.where,
+      [formFields.WHERE_HANDOVER_OTHER]: currentPlan?.handoverAndHolidays?.whereHandover?.other,
       ...request.flash('formValues')?.[0],
     };
     const childrenNames = childrenReference(request);
@@ -21,7 +27,7 @@ const whereHandoverRoutes = (router: Router) => {
     response.render('pages/handoverAndHolidays/whereHandover', {
       errors: request.flash('errors'),
       formValues,
-      values: request.session,
+      values: { ...request.session, ...currentPlan },
       childrenNames,
       title: request.__('handoverAndHolidays.whereHandover.title'),
       backLinkHref: getBackUrl(request.session, paths.HANDOVER_HOLIDAYS_GET_BETWEEN_HOUSEHOLDS),
@@ -56,8 +62,9 @@ const whereHandoverRoutes = (router: Router) => {
 
       const { [formFields.WHERE_HANDOVER]: whereHandover, [formFields.WHERE_HANDOVER_OTHER]: other } = formData;
 
-      request.session.handoverAndHolidays = {
-        ...request.session.handoverAndHolidays,
+      const currentPlan = ensureCurrentPlan(request.session);
+      currentPlan.handoverAndHolidays = {
+        ...currentPlan.handoverAndHolidays,
         whereHandover: {
           noDecisionRequired: false,
           where: whereHandover,
@@ -72,8 +79,9 @@ const whereHandoverRoutes = (router: Router) => {
   );
 
   router.post(paths.HANDOVER_HOLIDAYS_WHERE_HANDOVER_NOT_REQUIRED, checkFormProgressFromConfig(FORM_STEPS.HANDOVER_HOLIDAYS_WHERE_HANDOVER), (request, response) => {
-    request.session.handoverAndHolidays = {
-      ...request.session.handoverAndHolidays,
+    const currentPlan = ensureCurrentPlan(request.session);
+    currentPlan.handoverAndHolidays = {
+      ...currentPlan.handoverAndHolidays,
       whereHandover: {
         noDecisionRequired: true,
       },

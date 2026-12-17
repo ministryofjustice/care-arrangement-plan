@@ -1,6 +1,9 @@
 import { TextRun } from '../@types/pdf';
 import { MAIN_TEXT_SIZE, NO_SPACE, PARAGRAPH_SPACE, SUB_HEADING_SIZE } from '../constants/pdfConstants';
-import { formattedChildrenNames } from '../utils/sessionHelpers';
+import {
+  formattedChildrenNames,
+  getCurrentPlan
+} from '../utils/sessionHelpers';
 
 import SignatureFields from './components/signatureFields';
 import TextComponent from './components/text';
@@ -120,7 +123,7 @@ const addWhatHappensNow = (pdf: Pdf) => {
     },
     {
       text: request.__('sharePlan.endOfForm.whatToDoNext.intro', {
-        senderName: request.session.initialAdultName,
+        senderName: getCurrentPlan(request.session)?.initialAdultName,
       }),
       size: MAIN_TEXT_SIZE,
       style: FontStyles.NORMAL,

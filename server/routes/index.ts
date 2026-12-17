@@ -39,21 +39,13 @@ import taskListRoutes from './taskList';
 
 
 function clearSessionData(request: Request): void {
-  delete request.session.numberOfChildren;
-  delete request.session.namesOfChildren;
-  delete request.session.initialAdultName;
-  delete request.session.secondaryAdultName;
-  delete request.session.livingAndVisiting;
-  delete request.session.handoverAndHolidays;
-  delete request.session.education;
-  delete request.session.childHealth;
-  delete request.session.specialDays;
-  delete request.session.otherThings;
-  delete request.session.decisionMaking;
+  const currentPlan = request.session.plans?.find((plan) => plan.planId === request.session.currentPlanId);
+  if (currentPlan && !currentPlan.createdDate) {
+    request.session.plans = request.session.plans?.filter((plan) => plan.planId !== currentPlan.planId);
+  }
+  delete request.session.currentPlanId;
   delete request.session.pageHistory;
-  delete request.session.completedSteps;
   delete request.session.continueWithoutSignIn;
-  request.session.planStartTime = Date.now();
 }
 
 const routes = (): Router => {

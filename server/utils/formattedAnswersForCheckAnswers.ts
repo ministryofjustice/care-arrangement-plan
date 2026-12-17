@@ -17,15 +17,21 @@ import {
   formatUnorderedList,
   formatWhichDaysSessionValue,
 } from './formValueUtils';
-import { childrenReference, parentMostlyLivedWith, parentNotMostlyLivedWith } from './sessionHelpers';
+import {
+  childrenReference,
+  parentMostlyLivedWith,
+  parentNotMostlyLivedWith,
+  getCurrentPlan
+} from './sessionHelpers';
 
 export const mostlyLive = (request: Request) => {
-  const { livingAndVisiting, initialAdultName, secondaryAdultName } = request.session;
+  const currentPlan = getCurrentPlan(request.session);
+  const { livingAndVisiting, initialAdultName, secondaryAdultName } = currentPlan ?? {};
   if (!livingAndVisiting.mostlyLive) return undefined;
   switch (livingAndVisiting.mostlyLive.where) {
     case 'withInitial':
     case 'withSecondary':
-      return request.__('livingAndVisiting.mostlyLive.with', { adult: parentMostlyLivedWith(request.session) });
+      return request.__('livingAndVisiting.mostlyLive.with', { adult: parentMostlyLivedWith(currentPlan) });
     case 'split':
       return request.__('livingAndVisiting.mostlyLive.split', {
         initialAdult: initialAdultName,
@@ -39,7 +45,7 @@ export const mostlyLive = (request: Request) => {
 };
 
 export const whichSchedule = (request: Request) => {
-  const { livingAndVisiting } = request.session;
+  const { livingAndVisiting } = getCurrentPlan(request.session) ?? {};
   if (!livingAndVisiting.whichSchedule) return undefined;
   return livingAndVisiting.whichSchedule.noDecisionRequired
     ? request.__('doNotNeedToDecide')
@@ -47,13 +53,14 @@ export const whichSchedule = (request: Request) => {
 };
 
 export const willOvernightsHappen = (request: Request) => {
-  const { livingAndVisiting } = request.session;
+  const { livingAndVisiting } = getCurrentPlan(request.session) ?? {};
   if (!livingAndVisiting.overnightVisits) return undefined;
   return livingAndVisiting.overnightVisits.willHappen ? request.__('yes') : request.__('no');
 };
 
 export const whichDaysOvernight = (request: Request) => {
-  const { livingAndVisiting } = request.session;
+  const currentPlan = getCurrentPlan(request.session);
+  const { livingAndVisiting } = currentPlan ?? {};
   if (!livingAndVisiting.overnightVisits?.whichDays) return undefined;
   if (livingAndVisiting.overnightVisits.whichDays.describeArrangement) {
     return livingAndVisiting.overnightVisits.whichDays.describeArrangement;
@@ -63,19 +70,20 @@ export const whichDaysOvernight = (request: Request) => {
   }
 
   return request.__('checkYourAnswers.livingAndVisiting.whichDaysOvernight', {
-    adult: parentNotMostlyLivedWith(request.session),
+    adult: parentNotMostlyLivedWith(currentPlan),
     days: formatWhichDaysSessionValue(livingAndVisiting.overnightVisits.whichDays, request),
   });
 };
 
 export const willDaytimeVisitsHappen = (request: Request) => {
-  const { livingAndVisiting } = request.session;
+  const { livingAndVisiting } = getCurrentPlan(request.session) ?? {};
   if (!livingAndVisiting.daytimeVisits) return undefined;
   return livingAndVisiting.daytimeVisits.willHappen ? request.__('yes') : request.__('no');
 };
 
 export const whichDaysDaytimeVisits = (request: Request) => {
-  const { livingAndVisiting } = request.session;
+  const currentPlan = getCurrentPlan(request.session);
+  const { livingAndVisiting } = currentPlan ?? {};
   if (!livingAndVisiting.daytimeVisits?.whichDays) return undefined;
   if (livingAndVisiting.daytimeVisits.whichDays.describeArrangement) {
     return livingAndVisiting.daytimeVisits?.whichDays.describeArrangement;
@@ -85,13 +93,13 @@ export const whichDaysDaytimeVisits = (request: Request) => {
   }
 
   return request.__('checkYourAnswers.livingAndVisiting.whichDaysDaytimeVisits', {
-    adult: parentNotMostlyLivedWith(request.session),
+    adult: parentNotMostlyLivedWith(currentPlan),
     days: formatWhichDaysSessionValue(livingAndVisiting.daytimeVisits.whichDays, request),
   });
 };
 
 export const getBetweenHouseholds = (request: Request) => {
-  const { handoverAndHolidays, initialAdultName, secondaryAdultName } = request.session;
+  const { handoverAndHolidays, initialAdultName, secondaryAdultName } = getCurrentPlan(request.session) ?? {};
   if (handoverAndHolidays.getBetweenHouseholds.noDecisionRequired) {
     return request.__('doNotNeedToDecide');
   }
@@ -120,7 +128,7 @@ export const getBetweenHouseholds = (request: Request) => {
 };
 
 export const whereHandover = (request: Request) => {
-  const { handoverAndHolidays, initialAdultName, secondaryAdultName } = request.session;
+  const { handoverAndHolidays, initialAdultName, secondaryAdultName } = getCurrentPlan(request.session) ?? {};
   if (handoverAndHolidays.whereHandover.noDecisionRequired) {
     return request.__('doNotNeedToDecide');
   }
@@ -146,7 +154,7 @@ export const whereHandover = (request: Request) => {
 };
 
 export const educationShareInformation = (request: Request) => {
-  const shareInformation = request.session.education?.shareInformation;
+  const shareInformation = getCurrentPlan(request.session)?.education?.shareInformation;
   if (!shareInformation) return undefined;
   if (shareInformation.noDecisionRequired) {
     return request.__('doNotNeedToDecide');
@@ -172,7 +180,7 @@ export const educationShareInformation = (request: Request) => {
 };
 
 export const educationRoutineDecisions = (request: Request) => {
-  const routineDecisions = request.session.education?.routineDecisions;
+  const routineDecisions = getCurrentPlan(request.session)?.education?.routineDecisions;
   if (!routineDecisions) return undefined;
   if (routineDecisions.noDecisionRequired) {
     return request.__('doNotNeedToDecide');
@@ -198,7 +206,7 @@ export const educationRoutineDecisions = (request: Request) => {
 };
 
 export const educationSchoolMeetings = (request: Request) => {
-  const schoolMeetings = request.session.education?.schoolMeetings;
+  const schoolMeetings = getCurrentPlan(request.session)?.education?.schoolMeetings;
   if (!schoolMeetings) return undefined;
   if (schoolMeetings.noDecisionRequired) {
     return request.__('doNotNeedToDecide');
@@ -226,7 +234,7 @@ export const educationSchoolMeetings = (request: Request) => {
 };
 
 export const childHealthRoutineDecisions = (request: Request) => {
-  const routineDecisions = request.session.childHealth?.routineDecisions;
+  const routineDecisions = getCurrentPlan(request.session)?.childHealth?.routineDecisions;
   if (!routineDecisions) return undefined;
   if (routineDecisions.noDecisionRequired) {
     return request.__('doNotNeedToDecide');
@@ -252,14 +260,14 @@ export const childHealthRoutineDecisions = (request: Request) => {
 };
 
 export const childHealthNeeds = (request: Request) => {
-  const needs = request.session.childHealth?.childHealthNeeds;
+  const needs = getCurrentPlan(request.session)?.childHealth?.childHealthNeeds;
   if (!needs) return undefined;
 
   return needs.noDecisionRequired ? request.__('doNotNeedToDecide') : needs.description;
 };
 
 export const willChangeDuringSchoolHolidays = (request: Request) => {
-  const { handoverAndHolidays } = request.session;
+  const { handoverAndHolidays } = getCurrentPlan(request.session) ?? {};
   if (handoverAndHolidays.willChangeDuringSchoolHolidays.noDecisionRequired) {
     return request.__('doNotNeedToDecide');
   }
@@ -267,7 +275,7 @@ export const willChangeDuringSchoolHolidays = (request: Request) => {
 };
 
 export const howChangeDuringSchoolHolidays = (request: Request) => {
-  const { handoverAndHolidays } = request.session;
+  const { handoverAndHolidays } = getCurrentPlan(request.session) ?? {};
   if (!handoverAndHolidays.howChangeDuringSchoolHolidays) return undefined;
 
   return handoverAndHolidays.howChangeDuringSchoolHolidays.noDecisionRequired
@@ -276,7 +284,7 @@ export const howChangeDuringSchoolHolidays = (request: Request) => {
 };
 
 export const itemsForChangeover = (request: Request) => {
-  const items = request.session.handoverAndHolidays?.itemsForChangeover;
+  const items = getCurrentPlan(request.session)?.handoverAndHolidays?.itemsForChangeover;
   if (!items) return undefined;
   if (items.noDecisionRequired) {
     return request.__('doNotNeedToDecide');
@@ -286,7 +294,7 @@ export const itemsForChangeover = (request: Request) => {
 };
 
 export const travelAbroad = (request: Request) => {
-  const { handoverAndHolidays } = request.session;
+  const { handoverAndHolidays } = getCurrentPlan(request.session) ?? {};
   if (!handoverAndHolidays?.travelAbroad) return undefined;
   if (handoverAndHolidays.travelAbroad.noDecisionRequired) {
     return request.__('doNotNeedToDecide');
@@ -311,7 +319,7 @@ export const travelAbroad = (request: Request) => {
 };
 
 export const travelDocuments = (request: Request) => {
-  const { handoverAndHolidays } = request.session;
+  const { handoverAndHolidays } = getCurrentPlan(request.session) ?? {};
   if (!handoverAndHolidays?.travelDocuments) return undefined;
   if (handoverAndHolidays.travelDocuments.noDecisionRequired) {
     return request.__('doNotNeedToDecide');
@@ -340,7 +348,7 @@ export const travelDocuments = (request: Request) => {
 };
 
 export const travelInformation = (request: Request) => {
-  const { handoverAndHolidays } = request.session;
+  const { handoverAndHolidays } = getCurrentPlan(request.session) ?? {};
   if (!handoverAndHolidays?.travelInformation) return undefined;
   if (handoverAndHolidays.travelInformation.noDecisionRequired) {
     return request.__('doNotNeedToDecide');
@@ -379,28 +387,28 @@ export const travelInformation = (request: Request) => {
 };
 
 export const whatWillHappen = (request: Request) => {
-  const { specialDays } = request.session;
+  const { specialDays } = getCurrentPlan(request.session) ?? {};
   return specialDays.whatWillHappen.noDecisionRequired
     ? request.__('doNotNeedToDecide')
     : specialDays.whatWillHappen.answer;
 };
 
 export const whatOtherThingsMatter = (request: Request) => {
-  const { otherThings } = request.session;
+  const { otherThings } = getCurrentPlan(request.session) ?? {};
   return otherThings.whatOtherThingsMatter.noDecisionRequired
     ? request.__('doNotNeedToDecide')
     : otherThings.whatOtherThingsMatter.answer;
 };
 
 export const rulesAndBehaviour = (request: Request) => {
-  const rules = request.session.decisionMaking?.rulesAndBehaviour;
+  const rules = getCurrentPlan(request.session)?.decisionMaking?.rulesAndBehaviour;
   if (!rules) return undefined;
 
   return rules.noDecisionRequired ? request.__('doNotNeedToDecide') : rules.answer;
 };
 
 export const planLastMinuteChanges = (request: Request) => {
-  const { decisionMaking } = request.session;
+  const { decisionMaking } = getCurrentPlan(request.session) ?? {};
   if (decisionMaking.planLastMinuteChanges.noDecisionRequired) {
     return request.__('doNotNeedToDecide');
   }
@@ -412,7 +420,7 @@ export const planLastMinuteChanges = (request: Request) => {
 };
 
 export const planLongTermNotice = (request: Request) => {
-  const { decisionMaking } = request.session;
+  const { decisionMaking } = getCurrentPlan(request.session) ?? {};
   if (decisionMaking.planLongTermNotice.noDecisionRequired) {
     return request.__('doNotNeedToDecide');
   }
@@ -425,7 +433,7 @@ export const planLongTermNotice = (request: Request) => {
 };
 
 export const planReview = (request: Request) => {
-  const { decisionMaking } = request.session;
+  const { decisionMaking } = getCurrentPlan(request.session) ?? {};
   let number: number;
   let translationName: string;
 

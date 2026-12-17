@@ -5,11 +5,12 @@ import formFields from '../../constants/formFields';
 import paths from '../../constants/paths';
 import testAppSetup from '../../test-utils/testAppSetup';
 import { flashFormValues, flashMock, flashMockErrors, sessionMock } from '../../test-utils/testMocks';
+import { getCurrentPlan, ensureCurrentPlan } from '../../utils/sessionHelpers';
 
 const app = testAppSetup();
 
 beforeEach(() => {
-  sessionMock.livingAndVisiting = {
+  ensureCurrentPlan(sessionMock).livingAndVisiting = {
     mostlyLive: {
       where: 'split',
     },
@@ -86,7 +87,7 @@ describe(paths.LIVING_VISITING_WHICH_DAYS_DAYTIME_VISITS, () => {
         },
       ]);
 
-      sessionMock.livingAndVisiting.daytimeVisits.whichDays = {
+      ensureCurrentPlan(sessionMock).livingAndVisiting.daytimeVisits.whichDays = {
         days: ['monday'],
       };
 
@@ -108,7 +109,7 @@ describe(paths.LIVING_VISITING_WHICH_DAYS_DAYTIME_VISITS, () => {
         },
       ]);
 
-      sessionMock.livingAndVisiting.daytimeVisits.whichDays = {
+      ensureCurrentPlan(sessionMock).livingAndVisiting.daytimeVisits.whichDays = {
         describeArrangement: 'arrangement',
       };
 
@@ -124,7 +125,7 @@ describe(paths.LIVING_VISITING_WHICH_DAYS_DAYTIME_VISITS, () => {
     it('should render existing values correctly for other arrangement', async () => {
       const arrangement = 'arrangement';
 
-      sessionMock.livingAndVisiting.daytimeVisits.whichDays = {
+      ensureCurrentPlan(sessionMock).livingAndVisiting.daytimeVisits.whichDays = {
         describeArrangement: arrangement,
       };
 
@@ -140,7 +141,7 @@ describe(paths.LIVING_VISITING_WHICH_DAYS_DAYTIME_VISITS, () => {
     });
 
     it('should render existing values correctly for day arrangement', async () => {
-      sessionMock.livingAndVisiting.daytimeVisits.whichDays = {
+      ensureCurrentPlan(sessionMock).livingAndVisiting.daytimeVisits.whichDays = {
         days: ['monday', 'thursday'],
       };
 
@@ -220,7 +221,7 @@ describe(paths.LIVING_VISITING_WHICH_DAYS_DAYTIME_VISITS, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(sessionMock.livingAndVisiting).toEqual({
+      expect(getCurrentPlan(sessionMock)?.livingAndVisiting).toEqual({
         mostlyLive: {
           where: 'split',
         },
@@ -243,7 +244,7 @@ describe(paths.LIVING_VISITING_WHICH_DAYS_DAYTIME_VISITS, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(sessionMock.livingAndVisiting).toEqual({
+      expect(getCurrentPlan(sessionMock)?.livingAndVisiting).toEqual({
         mostlyLive: {
           where: 'split',
         },
@@ -265,7 +266,7 @@ describe(`POST ${paths.LIVING_VISITING_WHICH_DAYS_DAYTIME_VISITS_NOT_REQUIRED}`,
       .expect(302)
       .expect('location', paths.TASK_LIST);
 
-    expect(sessionMock.livingAndVisiting).toEqual({
+    expect(getCurrentPlan(sessionMock)?.livingAndVisiting).toEqual({
       mostlyLive: {
         where: 'split',
       },

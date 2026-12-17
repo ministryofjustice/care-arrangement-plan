@@ -3,6 +3,7 @@ import request from 'supertest';
 import paths from '../constants/paths';
 import testAppSetup from '../test-utils/testAppSetup';
 import { sessionMock } from '../test-utils/testMocks';
+import { ensureCurrentPlan } from '../utils/sessionHelpers';
 
 const app = testAppSetup();
 
@@ -36,9 +37,9 @@ describe('setupHistory', () => {
   test('resets the history when the task list is loaded', async () => {
     sessionMock.pageHistory = [paths.START];
     // Set completedSteps so user can access task list without being redirected
-    sessionMock.completedSteps = ['aboutTheAdults'];
+    ensureCurrentPlan(sessionMock).completedSteps = ['aboutTheAdults'];
     // Set required session data for task list to render
-    sessionMock.namesOfChildren = ['Child'];
+    ensureCurrentPlan(sessionMock).namesOfChildren = ['Child'];
 
     await request(app).get(paths.TASK_LIST);
 
@@ -89,7 +90,7 @@ describe('setupHistory', () => {
 
   test('sets previousPage correctly when navigating forward from multiple pages', async () => {
     sessionMock.pageHistory = [paths.START, paths.NUMBER_OF_CHILDREN];
-    sessionMock.numberOfChildren = 1; // Set required session data to avoid redirect
+    ensureCurrentPlan(sessionMock).numberOfChildren = 1; // Set required session data to avoid redirect
 
     await request(app).get(paths.ABOUT_THE_CHILDREN);
 

@@ -6,12 +6,16 @@ import FORM_STEPS from '../constants/formSteps';
 import paths from '../constants/paths';
 import checkFormProgressFromConfig  from '../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../utils/addCompletedStep';
-import { getBackUrl } from '../utils/sessionHelpers';
+import {
+  getBackUrl,
+  getCurrentPlan,
+  ensureCurrentPlan
+} from '../utils/sessionHelpers';
 
 const numberOfChildrenRoutes = (router: Router) => {
   router.get(paths.NUMBER_OF_CHILDREN, checkFormProgressFromConfig(FORM_STEPS.NUMBER_OF_CHILDREN), (request, response) => {
     const formValues = {
-      [formFields.NUMBER_OF_CHILDREN]: request.session.numberOfChildren,
+      [formFields.NUMBER_OF_CHILDREN]: getCurrentPlan(request.session)?.numberOfChildren,
       ...request.flash('formValues')?.[0],
     };
 
@@ -53,9 +57,10 @@ const numberOfChildrenRoutes = (router: Router) => {
 
       const numberOfChildren = Number(formData[formFields.NUMBER_OF_CHILDREN]);
 
-      if (numberOfChildren !== request.session.numberOfChildren) {
-        request.session.numberOfChildren = Number(formData[formFields.NUMBER_OF_CHILDREN]);
-        request.session.namesOfChildren = undefined;
+      const currentPlan = ensureCurrentPlan(request.session);
+      if (numberOfChildren !== currentPlan.numberOfChildren) {
+        currentPlan.numberOfChildren = Number(formData[formFields.NUMBER_OF_CHILDREN]);
+        currentPlan.namesOfChildren = undefined;
       }
       addCompletedStep(request, FORM_STEPS.NUMBER_OF_CHILDREN);
       return response.redirect(paths.ABOUT_THE_CHILDREN);

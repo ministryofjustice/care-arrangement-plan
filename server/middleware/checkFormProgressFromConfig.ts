@@ -9,8 +9,7 @@ import {
   getRedirectPath,
   getFlashMessage,
 } from '../utils/formProgressHelpers';
-
-type SessionRequest = Request & { session?: Partial<CAPSession> };
+import { getCurrentPlan } from '../utils/sessionHelpers';
 
 /**
  * Middleware factory to check if the user has completed the prerequisites
@@ -34,8 +33,8 @@ function checkFormProgressFromConfig(currentStepKey: keyof typeof TASK_FLOW_MAP)
 
   const requiredSteps = stepConfig.dependsOn || [];
 
-  return (req: SessionRequest, res: Response, next: NextFunction) => {
-    const completedSteps: string[] = req.session?.completedSteps || [];
+  return (req: Request, res: Response, next: NextFunction) => {
+    const completedSteps: string[] = getCurrentPlan(req.session)?.completedSteps || [];
     const pageHistory: string[] = req.session?.pageHistory || [];
 
     const hasRequired = hasCompletedRequiredSteps(completedSteps, requiredSteps);

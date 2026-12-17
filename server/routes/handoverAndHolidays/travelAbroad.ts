@@ -7,7 +7,10 @@ import FORM_STEPS from '../../constants/formSteps';
 import paths from '../../constants/paths';
 import checkFormProgressFromConfig from '../../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../../utils/addCompletedStep';
-import { getBackUrl, getRedirectUrlAfterFormSubmit } from '../../utils/sessionHelpers';
+import { getBackUrl, getRedirectUrlAfterFormSubmit,
+  getCurrentPlan,
+  ensureCurrentPlan
+} from '../../utils/sessionHelpers';
 
 const travelAbroadOptions: travelAbroadField[] = ['twoWeeks', 'fourWeeks', 'eightWeeks', 'anotherArrangement'];
 
@@ -19,8 +22,9 @@ const saveTravelAbroad = (
     describeArrangement?: string;
   },
 ) => {
-  request.session.handoverAndHolidays = {
-    ...request.session.handoverAndHolidays,
+  const currentPlan = ensureCurrentPlan(request.session);
+  currentPlan.handoverAndHolidays = {
+    ...currentPlan.handoverAndHolidays,
     travelAbroad,
   };
 
@@ -32,7 +36,7 @@ const travelAbroadRoutes = (router: Router) => {
     paths.HANDOVER_HOLIDAYS_TRAVEL_ABROAD,
     checkFormProgressFromConfig(FORM_STEPS.HANDOVER_HOLIDAYS_TRAVEL_ABROAD),
     (request, response) => {
-      const saved = request.session.handoverAndHolidays?.travelAbroad;
+      const saved = getCurrentPlan(request.session)?.handoverAndHolidays?.travelAbroad;
       const formValues = {
         [formFields.HANDOVER_HOLIDAYS_TRAVEL_ABROAD_OPTION]: saved?.options?.[0],
         [formFields.HANDOVER_HOLIDAYS_TRAVEL_ABROAD_DESCRIBE_ARRANGEMENT]: saved?.describeArrangement,

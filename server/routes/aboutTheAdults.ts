@@ -1,20 +1,25 @@
 import { Router } from 'express';
 import { body, matchedData, validationResult } from 'express-validator';
 
-import { Plan } from '../@types/plan';
 import planService from '../api/planService';
 import formFields from '../constants/formFields';
 import FORM_STEPS from '../constants/formSteps';
 import paths from '../constants/paths';
 import checkFormProgressFromConfig from '../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../utils/addCompletedStep';
-import { getBackUrl, getRedirectUrlAfterFormSubmit } from '../utils/sessionHelpers';
+import {
+  getBackUrl,
+  getRedirectUrlAfterFormSubmit,
+  getCurrentPlan,
+  ensureCurrentPlan
+} from '../utils/sessionHelpers';
 
 const aboutTheAdultsRoutes = (router: Router) => {
   router.get(paths.ABOUT_THE_ADULTS, checkFormProgressFromConfig(FORM_STEPS.ABOUT_THE_ADULTS), async (request, response) => {
+    const currentPlan = getCurrentPlan(request.session);
     const formValues = {
-      [formFields.INITIAL_ADULT_NAME]: request.session.initialAdultName,
-      [formFields.SECONDARY_ADULT_NAME]: request.session.secondaryAdultName,
+      [formFields.INITIAL_ADULT_NAME]: currentPlan?.initialAdultName,
+      [formFields.SECONDARY_ADULT_NAME]: currentPlan?.secondaryAdultName,
       ...request.flash('formValues')?.[0],
     };
 
@@ -66,25 +71,17 @@ const aboutTheAdultsRoutes = (router: Router) => {
         return response.redirect(paths.ABOUT_THE_ADULTS);
       }
 
-      request.session.initialAdultName = formData[formFields.INITIAL_ADULT_NAME];
-      request.session.secondaryAdultName = formData[formFields.SECONDARY_ADULT_NAME];
-
+      const plan = ensureCurrentPlan(request.session);
       const timestamp = new Date().toISOString();
-      const plan: Plan = {
-        arrangementId: request.session.oneLogin?.sub || 'anonymous',
-        planId: `plan-${Date.now()}`,
-        status: 'draft',
-        createdDate: timestamp,
-        updatedDate: timestamp,
-        numberOfChildren: request.session.numberOfChildren,
-        namesOfChildren: request.session.namesOfChildren,
-        initialAdultName: formData[formFields.INITIAL_ADULT_NAME],
-        secondaryAdultName: formData[formFields.SECONDARY_ADULT_NAME],
-      };
+      plan.arrangementId = request.session.oneLogin?.sub || plan.arrangementId || 'anonymous';
+      plan.initialAdultName = formData[formFields.INITIAL_ADULT_NAME];
+      plan.secondaryAdultName = formData[formFields.SECONDARY_ADULT_NAME];
+      plan.status = plan.status || 'draft';
+      plan.createdDate = plan.createdDate || timestamp;
+      plan.updatedDate = timestamp;
 
       await planService.createPlan(plan);
-
-      request.session.plans = [...(request.session.plans || []), plan];
+      request.session.currentPlanId = plan.planId;
 
       // await planService.getPlansByArrangement(request.session.oneLogin?.sub || 'anonymous');
 

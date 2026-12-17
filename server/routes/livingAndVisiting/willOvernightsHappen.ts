@@ -8,16 +8,22 @@ import paths from '../../constants/paths';
 import checkFormProgressFromConfig  from '../../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../../utils/addCompletedStep';
 import { convertBooleanValueToRadioButtonValue } from '../../utils/formValueUtils';
-import { parentNotMostlyLivedWith, getBackUrl } from '../../utils/sessionHelpers';
+import {
+  parentNotMostlyLivedWith,
+  getBackUrl,
+  getCurrentPlan,
+  ensureCurrentPlan
+} from '../../utils/sessionHelpers';
 
 const willOvernightsHappenRoutes = (router: Router) => {
   router.get(paths.LIVING_VISITING_WILL_OVERNIGHTS_HAPPEN, checkFormProgressFromConfig(FORM_STEPS.LIVING_VISITING_WILL_OVERNIGHTS_HAPPEN), (request, response) => {
-    const { livingAndVisiting } = request.session;
+    const currentPlan = getCurrentPlan(request.session);
+    const { livingAndVisiting } = currentPlan ?? {};
 
     response.render('pages/livingAndVisiting/willOvernightsHappen', {
       errors: request.flash('errors'),
       title: request.__('livingAndVisiting.willOvernightsHappen.title', {
-        adult: parentNotMostlyLivedWith(request.session),
+        adult: parentNotMostlyLivedWith(currentPlan),
       }),
       backLinkHref: getBackUrl(request.session, paths.LIVING_VISITING_MOSTLY_LIVE),
       formValues: {
@@ -48,9 +54,10 @@ const willOvernightsHappenRoutes = (router: Router) => {
 
       const willOvernightsHappen = formData[formFields.WILL_OVERNIGHTS_HAPPEN] === 'Yes';
 
-      if (request.session.livingAndVisiting?.overnightVisits?.willHappen !== willOvernightsHappen) {
-        request.session.livingAndVisiting = {
-          ...request.session.livingAndVisiting,
+      const currentPlan = ensureCurrentPlan(request.session);
+      if (currentPlan.livingAndVisiting?.overnightVisits?.willHappen !== willOvernightsHappen) {
+        currentPlan.livingAndVisiting = {
+          ...currentPlan.livingAndVisiting,
           overnightVisits: {
             willHappen: willOvernightsHappen,
           },

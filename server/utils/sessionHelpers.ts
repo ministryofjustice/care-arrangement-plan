@@ -1,32 +1,109 @@
 import { Request } from 'express';
 import { SessionData } from 'express-session';
 
-import { CAPSession } from '../@types/session';
+import { Plan } from '../@types/plan';
 
 import { formatListOfStrings } from './formValueUtils';
 import { validateRedirectUrl } from './redirectValidator';
 
+const PLAN_FIELDS = [
+  'numberOfChildren',
+  'namesOfChildren',
+  'initialAdultName',
+  'secondaryAdultName',
+  'livingAndVisiting',
+  'handoverAndHolidays',
+  'education',
+  'childHealth',
+  'specialDays',
+  'otherThings',
+  'decisionMaking',
+  'completedSteps',
+  'planStartTime',
+] as const;
+
+const sessionFrom = (value: object): Partial<SessionData> => {
+  const record = value as Partial<SessionData> & Partial<Plan>;
+  if (record.plans || record.currentPlanId) {
+    return record;
+  }
+
+  const hasPlanData = PLAN_FIELDS.some((field) => record[field] !== undefined);
+  if (!hasPlanData) {
+    return record;
+  }
+
+  const plan: Plan = {
+    arrangementId: 'anonymous',
+    planId: 'plan-1',
+    ...record,
+  };
+  return { currentPlanId: plan.planId, plans: [plan] };
+};
+
+export const getCurrentPlan = (session?: object): Plan | undefined => {
+  if (!session) return undefined;
+  const normalized = sessionFrom(session);
+  return normalized.plans?.find((plan) => plan.planId === normalized.currentPlanId);
+};
+
+export const ensureCurrentPlan = (session: Partial<SessionData>): Plan => {
+  const existing = session.plans?.find((plan) => plan.planId === session.currentPlanId);
+  if (existing) {
+    return existing;
+  }
+
+  const record = session as Partial<SessionData> & Partial<Plan>;
+  const plan: Plan = {
+    arrangementId: session.oneLogin?.sub || 'anonymous',
+    planId: `plan-${Date.now()}`,
+    status: 'draft',
+  };
+
+  PLAN_FIELDS.forEach((field) => {
+    if (record[field] !== undefined) {
+      plan[field] = record[field] as never;
+      delete record[field];
+    }
+  });
+
+  session.currentPlanId = plan.planId;
+  session.plans = [...(session.plans ?? []), plan];
+  return plan;
+};
+
 export const formattedChildrenNames = (request: Request) =>
-  formatListOfStrings(request.session.namesOfChildren, request);
+  formatListOfStrings(getCurrentPlan(request.session)?.namesOfChildren ?? [], request);
 
 export const childrenReference = (request: Request) => {
-  const names = request.session.namesOfChildren;
+  const names = getCurrentPlan(request.session)?.namesOfChildren;
   if (names && names.length > 1) {
     return request.__('checkYourAnswers.change.children');
   }
   return formattedChildrenNames(request);
 };
 
-export const parentMostlyLivedWith = (session: Partial<CAPSession>) =>
-  session.livingAndVisiting.mostlyLive.where === 'withInitial' ? session.initialAdultName : session.secondaryAdultName;
+const asPlan = (plan?: object): Partial<Plan> | undefined => plan as Partial<Plan> | undefined;
 
-export const parentNotMostlyLivedWith = (session: Partial<CAPSession>) =>
-  session.livingAndVisiting.mostlyLive.where === 'withInitial' ? session.initialAdultName : session.secondaryAdultName;
+export const parentMostlyLivedWith = (plan?: object) => {
+  const currentPlan = asPlan(plan);
+  return currentPlan?.livingAndVisiting?.mostlyLive?.where === 'withInitial'
+    ? currentPlan.initialAdultName
+    : currentPlan?.secondaryAdultName;
+};
 
-export const mostlyLiveComplete = (session: Partial<CAPSession>) => {
-  if (!session.livingAndVisiting?.mostlyLive) return false;
+export const parentNotMostlyLivedWith = (plan?: object) => {
+  const currentPlan = asPlan(plan);
+  return currentPlan?.livingAndVisiting?.mostlyLive?.where === 'withInitial'
+    ? currentPlan.initialAdultName
+    : currentPlan?.secondaryAdultName;
+};
 
-  const { mostlyLive, overnightVisits, daytimeVisits, whichSchedule } = session.livingAndVisiting;
+export const mostlyLiveComplete = (plan?: object) => {
+  const currentPlan = asPlan(plan);
+  if (!currentPlan?.livingAndVisiting?.mostlyLive) return false;
+
+  const { mostlyLive, overnightVisits, daytimeVisits, whichSchedule } = currentPlan.livingAndVisiting;
 
   if (mostlyLive.where === 'other') {
     return true;
@@ -42,12 +119,13 @@ export const mostlyLiveComplete = (session: Partial<CAPSession>) => {
   return overnightComplete && daytimeVisitsComplete;
 };
 
-export const getBetweenHouseholdsComplete = (session: Partial<CAPSession>) =>
-  !!session.handoverAndHolidays?.getBetweenHouseholds;
+export const getBetweenHouseholdsComplete = (plan?: object) =>
+  !!asPlan(plan)?.handoverAndHolidays?.getBetweenHouseholds;
 
-export const whereHandoverComplete = (session: Partial<CAPSession>) => !!session.handoverAndHolidays?.whereHandover;
+export const whereHandoverComplete = (plan?: object) => !!asPlan(plan)?.handoverAndHolidays?.whereHandover;
 
-export const willChangeDuringSchoolHolidaysComplete = ({ handoverAndHolidays }: Partial<CAPSession>) => {
+export const willChangeDuringSchoolHolidaysComplete = (plan?: object) => {
+  const handoverAndHolidays = asPlan(plan)?.handoverAndHolidays;
   if (!handoverAndHolidays?.willChangeDuringSchoolHolidays) return false;
 
   return !(
@@ -55,51 +133,57 @@ export const willChangeDuringSchoolHolidaysComplete = ({ handoverAndHolidays }: 
   );
 };
 
-export const itemsForChangeoverComplete = (session: Partial<CAPSession>) =>
-  !!session.handoverAndHolidays?.itemsForChangeover;
+export const itemsForChangeoverComplete = (plan?: object) => !!asPlan(plan)?.handoverAndHolidays?.itemsForChangeover;
 
-export const travelAbroadComplete = (session: Partial<CAPSession>) =>
-  !!session.handoverAndHolidays?.travelAbroad?.noDecisionRequired ||
-  !!session.handoverAndHolidays?.travelAbroad?.options?.length;
+export const travelAbroadComplete = (plan?: object) => {
+  const travelAbroad = asPlan(plan)?.handoverAndHolidays?.travelAbroad;
+  return !!travelAbroad?.noDecisionRequired || !!travelAbroad?.options?.length;
+};
 
-export const travelDocumentsComplete = (session: Partial<CAPSession>) =>
-  !!session.handoverAndHolidays?.travelDocuments?.noDecisionRequired ||
-  !!session.handoverAndHolidays?.travelDocuments?.options?.length;
+export const travelDocumentsComplete = (plan?: object) => {
+  const travelDocuments = asPlan(plan)?.handoverAndHolidays?.travelDocuments;
+  return !!travelDocuments?.noDecisionRequired || !!travelDocuments?.options?.length;
+};
 
-export const travelInformationComplete = (session: Partial<CAPSession>) =>
-  !!session.handoverAndHolidays?.travelInformation?.noDecisionRequired ||
-  !!session.handoverAndHolidays?.travelInformation?.options?.length;
+export const travelInformationComplete = (plan?: object) => {
+  const travelInformation = asPlan(plan)?.handoverAndHolidays?.travelInformation;
+  return !!travelInformation?.noDecisionRequired || !!travelInformation?.options?.length;
+};
 
-export const whatWillHappenComplete = (session: Partial<CAPSession>) => !!session.specialDays?.whatWillHappen;
+export const whatWillHappenComplete = (plan?: object) => !!asPlan(plan)?.specialDays?.whatWillHappen;
 
-export const whatOtherThingsMatterComplete = (session: Partial<CAPSession>) =>
-  !!session.otherThings?.whatOtherThingsMatter;
+export const whatOtherThingsMatterComplete = (plan?: object) => !!asPlan(plan)?.otherThings?.whatOtherThingsMatter;
 
-export const planLastMinuteChangesComplete = (session: Partial<CAPSession>) =>
-  !!session.decisionMaking?.planLastMinuteChanges;
+export const planLastMinuteChangesComplete = (plan?: object) => !!asPlan(plan)?.decisionMaking?.planLastMinuteChanges;
 
-export const planLongTermNoticeComplete = (session: Partial<CAPSession>) =>
-  !!session.decisionMaking?.planLongTermNotice;
+export const planLongTermNoticeComplete = (plan?: object) => !!asPlan(plan)?.decisionMaking?.planLongTermNotice;
 
-export const educationShareInformationComplete = (session: Partial<CAPSession>) =>
-  !!session.education?.shareInformation?.noDecisionRequired || !!session.education?.shareInformation?.options?.length;
+export const educationShareInformationComplete = (plan?: object) => {
+  const shareInformation = asPlan(plan)?.education?.shareInformation;
+  return !!shareInformation?.noDecisionRequired || !!shareInformation?.options?.length;
+};
 
-export const educationRoutineDecisionsComplete = (session: Partial<CAPSession>) =>
-  !!session.education?.routineDecisions?.noDecisionRequired || !!session.education?.routineDecisions?.options?.length;
+export const educationRoutineDecisionsComplete = (plan?: object) => {
+  const routineDecisions = asPlan(plan)?.education?.routineDecisions;
+  return !!routineDecisions?.noDecisionRequired || !!routineDecisions?.options?.length;
+};
 
-export const educationSchoolMeetingsComplete = (session: Partial<CAPSession>) =>
-  !!session.education?.schoolMeetings?.noDecisionRequired || !!session.education?.schoolMeetings?.options?.length;
+export const educationSchoolMeetingsComplete = (plan?: object) => {
+  const schoolMeetings = asPlan(plan)?.education?.schoolMeetings;
+  return !!schoolMeetings?.noDecisionRequired || !!schoolMeetings?.options?.length;
+};
 
-export const childHealthComplete = (session: Partial<CAPSession>) =>
-  !!session.childHealth?.routineDecisions?.noDecisionRequired ||
-  !!session.childHealth?.routineDecisions?.options?.length;
+export const childHealthComplete = (plan?: object) => {
+  const routineDecisions = asPlan(plan)?.childHealth?.routineDecisions;
+  return !!routineDecisions?.noDecisionRequired || !!routineDecisions?.options?.length;
+};
 
-export const childHealthNeedsComplete = (session: Partial<CAPSession>) =>
-  !!session.childHealth?.childHealthNeeds?.noDecisionRequired ||
-  !!session.childHealth?.childHealthNeeds?.description ||
-  !!session.childHealth?.childHealthNeeds?.description?.trim().length;
+export const childHealthNeedsComplete = (plan?: object) => {
+  const needs = asPlan(plan)?.childHealth?.childHealthNeeds;
+  return !!needs?.noDecisionRequired || !!needs?.description || !!needs?.description?.trim().length;
+};
 
-export const planReviewComplete = (session: Partial<CAPSession>) => !!session.decisionMaking?.planReview;
+export const planReviewComplete = (plan?: object) => !!asPlan(plan)?.decisionMaking?.planReview;
 
 export const getBackUrl = (session: Partial<SessionData>, defaultUrl: string) => {
   if (!session.previousPage) {
@@ -109,13 +193,11 @@ export const getBackUrl = (session: Partial<SessionData>, defaultUrl: string) =>
 };
 
 export const getRedirectUrlAfterFormSubmit = (session: Partial<SessionData>, defaultUrl: string) => {
-  // If the user came directly from check answers page, redirect back there
   const previousPage = session.previousPage;
   if (previousPage === '/check-your-answers') {
     return validateRedirectUrl(previousPage, defaultUrl);
   }
-  // defaultUrl is already from paths enum, so it's safe
   return defaultUrl;
 };
 
-export const rulesAndBehaviourComplete = (session: Partial<CAPSession>) => !!session.decisionMaking?.rulesAndBehaviour;
+export const rulesAndBehaviourComplete = (plan?: object) => !!asPlan(plan)?.decisionMaking?.rulesAndBehaviour;

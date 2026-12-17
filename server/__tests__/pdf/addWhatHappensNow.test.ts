@@ -6,6 +6,7 @@ import request from 'supertest';
 import addWhatHappensNow from '../../pdf/addWhatHappensNow';
 import { sessionMock } from '../../test-utils/testMocks';
 import testAppSetup, { TEST_PATH } from '../../test-utils/testPdfAppSetup';
+import { ensureCurrentPlan } from '../../utils/sessionHelpers';
 
 jest.mock(
   '../../utils/getAssetPath',
@@ -33,8 +34,8 @@ const contentStreams = (pdf: Buffer): string => {
 
 describe('addWhatHappensNow', () => {
   test('draws the joint agreement declaration in italic on the same left edge', async () => {
-    sessionMock.namesOfChildren = ['Amelia', 'Noah'];
-    sessionMock.initialAdultName = 'Bob';
+    ensureCurrentPlan(sessionMock).namesOfChildren = ['Amelia', 'Noah'];
+    ensureCurrentPlan(sessionMock).initialAdultName = 'Bob';
     const response = await request(app).get(TEST_PATH);
     const content = contentStreams(response.body);
     const shear = Math.tan((12 * Math.PI) / 180);
