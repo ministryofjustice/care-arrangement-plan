@@ -14,8 +14,8 @@ import {
 
 const LAST_MINUTE_FIELD_ID = 'plan-last-minute-changes';
 const LONG_TERM_FIELD_ID = 'plan-long-term-notice';
-const MONTHS_FIELD_ID = 'plan-review-months';
-const YEARS_FIELD_ID = 'plan-review-years';
+const PLAN_REVIEW_OPTION_FIELD_ID = 'plan-review-option';
+const PLAN_REVIEW_DETAILS_FIELD_ID = 'plan-review-details';
 
 const ERROR_MESSAGES = {
   lastMinute: {
@@ -28,10 +28,8 @@ const ERROR_MESSAGES = {
     descriptionEmpty: 'Describe what is the other arrangement you are proposing',
   },
   planReview: {
-    bothEmpty: 'Enter months or years',
-    bothFilled: 'Enter months or years, not both',
-    notNumber: 'Your answer must be a number',
-    notInt: 'Your answer must be a whole number. For example, 3.',
+    empty: 'Select when you would like to review this plan',
+    detailsEmpty: 'Describe the arrangement',
   },
 };
 
@@ -287,7 +285,6 @@ test.describe('Decision Making Section', () => {
       await completeRulesAndBehaviourSection(page);
     });
 
-    // Navigate to plan review by completing previous steps
     async function navigateToPlanReview(page: import('@playwright/test').Page) {
       await page.getByRole('link', { name: /how should last-minute changes/i }).click();
       await page.getByLabel(/by text message/i).check();
@@ -308,79 +305,17 @@ test.describe('Decision Making Section', () => {
     });
 
     test.describe('Validation', () => {
-      test('should show error when both fields are empty', async ({ page }) => {
+      test('should show error when no option is selected', async ({ page }) => {
         await navigateToPlanReview(page);
         await page.getByRole('button', { name: /continue/i }).click();
 
         await expectErrorSummaryVisible(page);
-        await expect(page.locator(`#${MONTHS_FIELD_ID}-error`)).toContainText(ERROR_MESSAGES.planReview.bothEmpty);
-      });
-
-      test('should show error when both fields are filled', async ({ page }) => {
-        await navigateToPlanReview(page);
-        await page.getByLabel(/months/i).fill('6');
-        await page.getByLabel(/in 1 year/i).check();
-        await page.getByRole('button', { name: /continue/i }).click();
-
-        await expectErrorSummaryVisible(page);
-        await expect(page.locator(`#${MONTHS_FIELD_ID}-error`)).toContainText(ERROR_MESSAGES.planReview.bothFilled);
-      });
-
-      test('should show error for non-numeric months', async ({ page }) => {
-        await navigateToPlanReview(page);
-        await page.getByLabel(/months/i).fill('abc');
-        await page.getByRole('button', { name: /continue/i }).click();
-
-        await expectErrorSummaryVisible(page);
-        await expect(page.locator(`#${MONTHS_FIELD_ID}-error`)).toContainText(ERROR_MESSAGES.planReview.notNumber);
-      });
-
-      test('should show error for non-numeric years', async ({ page }) => {
-        await navigateToPlanReview(page);
-        await page.getByLabel(/years/i).fill('abc');
-        await page.getByRole('button', { name: /continue/i }).click();
-
-        await expectErrorSummaryVisible(page);
-        await expect(page.locator(`#${YEARS_FIELD_ID}-error`)).toContainText(ERROR_MESSAGES.planReview.notNumber);
-      });
-
-      test('should show error for decimal months', async ({ page }) => {
-        await navigateToPlanReview(page);
-        await page.getByLabel(/months/i).fill('2.5');
-        await page.getByRole('button', { name: /continue/i }).click();
-
-        await expectErrorSummaryVisible(page);
-        await expect(page.locator(`#${MONTHS_FIELD_ID}-error`)).toContainText(ERROR_MESSAGES.planReview.notInt);
-      });
-
-      test('should show error for decimal years', async ({ page }) => {
-        await navigateToPlanReview(page);
-        await page.getByLabel(/years/i).fill('1.5');
-        await page.getByRole('button', { name: /continue/i }).click();
-
-        await expectErrorSummaryVisible(page);
-        await expect(page.locator(`#${YEARS_FIELD_ID}-error`)).toContainText(ERROR_MESSAGES.planReview.notInt);
+        await expect(page.getByRole('link', { name: ERROR_MESSAGES.planReview.empty })).toBeVisible();
       });
     });
 
     test.describe('Valid Input', () => {
-      test('should accept months only', async ({ page }) => {
-        await navigateToPlanReview(page);
-        await page.getByLabel(/months/i).fill('6');
-        await page.getByRole('button', { name: /continue/i }).click();
-
-        await expect(page).toHaveURL(/\/make-a-plan/);
-      });
-
-      test('should accept years only', async ({ page }) => {
-        await navigateToPlanReview(page);
-        await page.getByLabel(/years/i).fill('2');
-        await page.getByRole('button', { name: /continue/i }).click();
-
-        await expect(page).toHaveURL(/\/make-a-plan/);
-      });
-
-      test('should accept 1 month', async ({ page }) => {
+      test('should accept in 6 months', async ({ page }) => {
         await navigateToPlanReview(page);
         await page.getByLabel(/in 6 months/i).check();
         await page.getByRole('button', { name: /continue/i }).click();
@@ -388,9 +323,26 @@ test.describe('Decision Making Section', () => {
         await expect(page).toHaveURL(/\/make-a-plan/);
       });
 
-      test('should accept 1 year', async ({ page }) => {
+      test('should accept in 1 year', async ({ page }) => {
         await navigateToPlanReview(page);
         await page.getByLabel(/in 1 year/i).check();
+        await page.getByRole('button', { name: /continue/i }).click();
+
+        await expect(page).toHaveURL(/\/make-a-plan/);
+      });
+
+      test('should accept in 2 years', async ({ page }) => {
+        await navigateToPlanReview(page);
+        await page.getByLabel(/in 2 years/i).check();
+        await page.getByRole('button', { name: /continue/i }).click();
+
+        await expect(page).toHaveURL(/\/make-a-plan/);
+      });
+
+      test('should accept another arrangement with details', async ({ page }) => {
+        await navigateToPlanReview(page);
+        await page.getByLabel(/another arrangement/i).check();
+        await page.locator(`#${PLAN_REVIEW_DETAILS_FIELD_ID}`).fill('Review at school holidays');
         await page.getByRole('button', { name: /continue/i }).click();
 
         await expect(page).toHaveURL(/\/make-a-plan/);
@@ -398,20 +350,18 @@ test.describe('Decision Making Section', () => {
     });
 
     test.describe('Data Persistence', () => {
-      test('should persist months value when navigating back', async ({ page }) => {
+      test('should persist selected option when navigating back', async ({ page }) => {
         await navigateToPlanReview(page);
-        await page.getByLabel(/months/i).fill('6');
+        await page.getByLabel(/in 6 months/i).check();
         await page.getByRole('button', { name: /continue/i }).click();
 
         await expect(page).toHaveURL(/\/make-a-plan/);
 
-        // Navigate back to plan review via task list link
-        // Decision making section links to first incomplete item or first item
         await page.getByRole('link', { name: /how should last-minute changes/i }).click();
         await page.getByRole('button', { name: /continue/i }).click();
         await page.getByRole('button', { name: /continue/i }).click();
 
-        await expect(page.getByLabel(/months/i)).toHaveValue('6');
+        await expect(page.getByLabel(/in 6 months/i)).toBeChecked();
       });
     });
   });
