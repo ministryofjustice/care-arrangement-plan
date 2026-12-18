@@ -8,7 +8,11 @@ import paths from '../../constants/paths';
 import checkFormProgressFromConfig from '../../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../../utils/addCompletedStep';
 import { convertBooleanValueToRadioButtonValue } from '../../utils/formValueUtils';
-import { getBackUrl } from '../../utils/sessionHelpers';
+import {
+  getBackUrl,
+  getCurrentPlan,
+  ensureCurrentPlan
+} from '../../utils/sessionHelpers';
 
 const willChangeDuringSchoolHolidaysRoutes = (router: Router) => {
   router.get(paths.HANDOVER_HOLIDAYS_WILL_CHANGE_DURING_SCHOOL_HOLIDAYS, checkFormProgressFromConfig(FORM_STEPS.HANDOVER_HOLIDAYS_WILL_CHANGE_DURING_SCHOOL_HOLIDAYS), (request, response) => {
@@ -18,7 +22,7 @@ const willChangeDuringSchoolHolidaysRoutes = (router: Router) => {
       backLinkHref: getBackUrl(request.session, paths.HANDOVER_HOLIDAYS_WHERE_HANDOVER),
       formValues: {
         [formFields.WILL_CHANGE_DURING_SCHOOL_HOLIDAYS]: convertBooleanValueToRadioButtonValue(
-          request.session.handoverAndHolidays?.willChangeDuringSchoolHolidays?.willChange,
+          getCurrentPlan(request.session)?.handoverAndHolidays?.willChangeDuringSchoolHolidays?.willChange,
         ),
       },
     });
@@ -44,8 +48,9 @@ const willChangeDuringSchoolHolidaysRoutes = (router: Router) => {
 
       const willArrangementsChange = formData[formFields.WILL_CHANGE_DURING_SCHOOL_HOLIDAYS] === 'Yes';
 
-      request.session.handoverAndHolidays = {
-        ...request.session.handoverAndHolidays,
+      const currentPlan = ensureCurrentPlan(request.session);
+      currentPlan.handoverAndHolidays = {
+        ...currentPlan.handoverAndHolidays,
         willChangeDuringSchoolHolidays: {
           noDecisionRequired: false,
           willChange: willArrangementsChange,
@@ -57,7 +62,7 @@ const willChangeDuringSchoolHolidaysRoutes = (router: Router) => {
         return response.redirect(paths.HANDOVER_HOLIDAYS_HOW_CHANGE_DURING_SCHOOL_HOLIDAYS);
       }
 
-      delete request.session.handoverAndHolidays?.howChangeDuringSchoolHolidays;
+      delete currentPlan.handoverAndHolidays?.howChangeDuringSchoolHolidays;
 
       addCompletedStep(request, FORM_STEPS.HANDOVER_HOLIDAYS_WILL_CHANGE_DURING_SCHOOL_HOLIDAYS);
 
@@ -66,13 +71,14 @@ const willChangeDuringSchoolHolidaysRoutes = (router: Router) => {
   );
 
   router.post(paths.HANDOVER_HOLIDAYS_WILL_CHANGE_DURING_SCHOOL_HOLIDAYS_NOT_REQUIRED, checkFormProgressFromConfig(FORM_STEPS.HANDOVER_HOLIDAYS_WILL_CHANGE_DURING_SCHOOL_HOLIDAYS), (request, response) => {
-    request.session.handoverAndHolidays = {
-      ...request.session.handoverAndHolidays,
+    const currentPlan = ensureCurrentPlan(request.session);
+    currentPlan.handoverAndHolidays = {
+      ...currentPlan.handoverAndHolidays,
       willChangeDuringSchoolHolidays: {
         noDecisionRequired: true,
       },
     };
-    delete request.session.handoverAndHolidays?.howChangeDuringSchoolHolidays;
+    delete currentPlan.handoverAndHolidays?.howChangeDuringSchoolHolidays;
 
     addCompletedStep(request, FORM_STEPS.HANDOVER_HOLIDAYS_WILL_CHANGE_DURING_SCHOOL_HOLIDAYS);
 

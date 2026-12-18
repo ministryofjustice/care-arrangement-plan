@@ -8,16 +8,20 @@ import { sessionMock } from '../test-utils/testMocks';
 const app = testAppSetup();
 
 const session: Partial<SessionData> = {
-  namesOfChildren: ['James', 'Rachel', 'Jack'],
-  initialAdultName: 'Bob',
-  secondaryAdultName: 'Sam',
-  livingAndVisiting: {
+  currentPlanId: 'plan-1',
+  plans: [{
+    arrangementId: 'anonymous',
+    planId: 'plan-1',
+    namesOfChildren: ['James', 'Rachel', 'Jack'],
+    initialAdultName: 'Bob',
+    secondaryAdultName: 'Sam',
+    livingAndVisiting: {
     mostlyLive: {
       where: 'other',
       describeArrangement: 'livingAndVisitingArrangement',
     },
   },
-  handoverAndHolidays: {
+    handoverAndHolidays: {
     getBetweenHouseholds: {
       noDecisionRequired: true,
     },
@@ -31,19 +35,19 @@ const session: Partial<SessionData> = {
       noDecisionRequired: true,
     },
   },
-  specialDays: {
+    specialDays: {
     whatWillHappen: {
       noDecisionRequired: false,
       answer: 'whatWillHappenAnswer',
     },
   },
-  otherThings: {
+    otherThings: {
     whatOtherThingsMatter: {
       noDecisionRequired: false,
       answer: 'whatOtherThingsMatterAnswer',
     },
   },
-  decisionMaking: {
+    decisionMaking: {
     planLastMinuteChanges: {
       noDecisionRequired: true,
     },
@@ -53,7 +57,8 @@ const session: Partial<SessionData> = {
     planReview: {
       months: 1,
     },
-  },
+  }
+  }]
 };
 
 describe(`GET ${paths.SHARE_PLAN}`, () => {

@@ -5,6 +5,7 @@ import formFields from '../constants/formFields';
 import paths from '../constants/paths';
 import testAppSetup from '../test-utils/testAppSetup';
 import { flashFormValues, flashMock, flashMockErrors, sessionMock } from '../test-utils/testMocks';
+import { getCurrentPlan, ensureCurrentPlan } from '../utils/sessionHelpers';
 
 const app = testAppSetup();
 
@@ -15,7 +16,7 @@ describe(paths.ABOUT_THE_CHILDREN, () => {
     });
 
     it('should render about the children page with correct title and field when number of children is 1', async () => {
-      sessionMock.numberOfChildren = 1;
+      ensureCurrentPlan(sessionMock).numberOfChildren = 1;
 
       const response = await request(app).get(paths.ABOUT_THE_CHILDREN).expect('Content-Type', /html/);
 
@@ -31,7 +32,7 @@ describe(paths.ABOUT_THE_CHILDREN, () => {
     });
 
     it('should render about the children page with correct title and field when number of children is more than 1', async () => {
-      sessionMock.numberOfChildren = 2;
+      ensureCurrentPlan(sessionMock).numberOfChildren = 2;
 
       const response = await request(app).get(paths.ABOUT_THE_CHILDREN).expect('Content-Type', /html/);
 
@@ -47,7 +48,7 @@ describe(paths.ABOUT_THE_CHILDREN, () => {
     });
 
     it('should render error flash responses correctly', async () => {
-      sessionMock.numberOfChildren = 1;
+      ensureCurrentPlan(sessionMock).numberOfChildren = 1;
 
       const primaryError = 'errorOne';
       Object.assign(flashMockErrors, [
@@ -72,8 +73,8 @@ describe(paths.ABOUT_THE_CHILDREN, () => {
     });
 
     it('should render field value flash responses correctly', async () => {
-      sessionMock.numberOfChildren = 1;
-      sessionMock.namesOfChildren = ['James'];
+      ensureCurrentPlan(sessionMock).numberOfChildren = 1;
+      ensureCurrentPlan(sessionMock).namesOfChildren = ['James'];
 
       const initialName = 'initialName';
       Object.assign(flashFormValues, [{ [`${formFields.CHILD_NAME}0`]: initialName }]);
@@ -87,8 +88,8 @@ describe(paths.ABOUT_THE_CHILDREN, () => {
       const firstName = 'James';
       const secondName = 'Rachel';
 
-      sessionMock.numberOfChildren = 2;
-      sessionMock.namesOfChildren = [firstName, secondName];
+      ensureCurrentPlan(sessionMock).numberOfChildren = 2;
+      ensureCurrentPlan(sessionMock).namesOfChildren = [firstName, secondName];
 
       const dom = new JSDOM((await request(app).get(paths.ABOUT_THE_CHILDREN)).text);
 
@@ -99,7 +100,7 @@ describe(paths.ABOUT_THE_CHILDREN, () => {
 
   describe('POST', () => {
     it('should reload page and set flash when the page is not correctly filled', async () => {
-      sessionMock.numberOfChildren = 2;
+      ensureCurrentPlan(sessionMock).numberOfChildren = 2;
       const initialName = 'initialName';
 
       await request(app)
@@ -122,7 +123,7 @@ describe(paths.ABOUT_THE_CHILDREN, () => {
     });
 
     it('should redirect to task list page if the page is correctly filled', async () => {
-      sessionMock.numberOfChildren = 2;
+      ensureCurrentPlan(sessionMock).numberOfChildren = 2;
       const initialName = 'initialName';
       const secondaryName = 'secondaryName';
 
@@ -132,7 +133,7 @@ describe(paths.ABOUT_THE_CHILDREN, () => {
         .expect(302)
         .expect('location', paths.ABOUT_THE_ADULTS);
 
-      expect(sessionMock.namesOfChildren).toEqual([initialName, secondaryName]);
+      expect(getCurrentPlan(sessionMock)?.namesOfChildren).toEqual([initialName, secondaryName]);
     });
   });
 });

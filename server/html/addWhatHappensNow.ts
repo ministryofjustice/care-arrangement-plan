@@ -1,6 +1,9 @@
 import { Request } from 'express';
 
-import { formattedChildrenNames } from '../utils/sessionHelpers';
+import {
+  formattedChildrenNames,
+  getCurrentPlan
+} from '../utils/sessionHelpers';
 
 const escapeHtmlText = (text: string): string => {
   return text
@@ -96,7 +99,7 @@ const addWhatHappensNow = (request: Request): string => {
   html += `  <p>${text(request.__(`${jointAgreement}.legalStatus.legallyBinding`))}</p>\n`;
 
   html += `  <h2>${text(request.__(`${whatToDoNext}.title`))}</h2>\n`;
-  html += `  <p>${text(request.__(`${whatToDoNext}.intro`, { senderName: request.session.initialAdultName }))}</p>\n`;
+  html += `  <p>${text(request.__(`${whatToDoNext}.intro`, { senderName: getCurrentPlan(request.session)?.initialAdultName }))}</p>\n`;
   html += `  <p>${paragraphWithBoldSentence(legallyBinding, 'first')}</p>\n`;
 
   html += `  <h3>${text(request.__(`${whatToDoNext}.cannotReachAnAgreement.title`))}</h3>\n`;

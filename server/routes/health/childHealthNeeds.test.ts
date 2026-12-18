@@ -6,13 +6,14 @@ import FORM_STEPS from '../../constants/formSteps';
 import paths from '../../constants/paths';
 import testAppSetup from '../../test-utils/testAppSetup';
 import { flashFormValues, flashMock, flashMockErrors, sessionMock } from '../../test-utils/testMocks';
+import { getCurrentPlan, ensureCurrentPlan } from '../../utils/sessionHelpers';
 
 const app = testAppSetup();
 
 describe(paths.CHILD_HEALTH_NEEDS, () => {
   describe('GET', () => {
     it('should render the health needs page', async () => {
-      sessionMock.namesOfChildren = ['Alex'];
+      ensureCurrentPlan(sessionMock).namesOfChildren = ['Alex'];
 
       const response = await request(app).get(paths.CHILD_HEALTH_NEEDS).expect('Content-Type', /html/);
       const dom = new JSDOM(response.text);
@@ -25,7 +26,7 @@ describe(paths.CHILD_HEALTH_NEEDS, () => {
 
     it('should render a previously saved description', async () => {
       const description = 'Inhaler every morning';
-      sessionMock.childHealth = {
+      ensureCurrentPlan(sessionMock).childHealth = {
         childHealthNeeds: {
           noDecisionRequired: false,
           description,
@@ -60,7 +61,7 @@ describe(paths.CHILD_HEALTH_NEEDS, () => {
     });
 
     it('should prefer a flashed description over the saved description', async () => {
-      sessionMock.childHealth = {
+      ensureCurrentPlan(sessionMock).childHealth = {
         childHealthNeeds: {
           noDecisionRequired: false,
           description: 'Saved description',
@@ -93,12 +94,12 @@ describe(paths.CHILD_HEALTH_NEEDS, () => {
           }),
         ]),
       );
-      expect(sessionMock.childHealth).toBeUndefined();
-      expect(sessionMock.completedSteps).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.childHealth).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toBeUndefined();
     });
 
     it('should reload the page when the description is only whitespace', async () => {
-      sessionMock.childHealth = {
+      ensureCurrentPlan(sessionMock).childHealth = {
         routineDecisions: { noDecisionRequired: true },
       };
 
@@ -108,14 +109,14 @@ describe(paths.CHILD_HEALTH_NEEDS, () => {
         .expect(302)
         .expect('location', paths.CHILD_HEALTH_NEEDS);
 
-      expect(sessionMock.childHealth).toEqual({
+      expect(getCurrentPlan(sessionMock)?.childHealth).toEqual({
         routineDecisions: { noDecisionRequired: true },
       });
-      expect(sessionMock.completedSteps).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toBeUndefined();
     });
 
     it('should save a trimmed description and keep the routine decision', async () => {
-      sessionMock.childHealth = {
+      ensureCurrentPlan(sessionMock).childHealth = {
         routineDecisions: {
           noDecisionRequired: false,
           options: ['bothParents'],
@@ -128,7 +129,7 @@ describe(paths.CHILD_HEALTH_NEEDS, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(sessionMock.childHealth).toEqual({
+      expect(getCurrentPlan(sessionMock)?.childHealth).toEqual({
         routineDecisions: {
           noDecisionRequired: false,
           options: ['bothParents'],
@@ -138,7 +139,7 @@ describe(paths.CHILD_HEALTH_NEEDS, () => {
           description: 'Inhaler every morning',
         },
       });
-      expect(sessionMock.completedSteps).toContain(FORM_STEPS.CHILD_HEALTH_NEEDS);
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toContain(FORM_STEPS.CHILD_HEALTH_NEEDS);
     });
 
     it('should return to check your answers when that was the previous page', async () => {
@@ -152,7 +153,7 @@ describe(paths.CHILD_HEALTH_NEEDS, () => {
     });
 
     it('should not record the completed step twice', async () => {
-      sessionMock.completedSteps = [FORM_STEPS.CHILD_HEALTH_NEEDS];
+      ensureCurrentPlan(sessionMock).completedSteps = [FORM_STEPS.CHILD_HEALTH_NEEDS];
 
       await request(app)
         .post(paths.CHILD_HEALTH_NEEDS)
@@ -160,7 +161,7 @@ describe(paths.CHILD_HEALTH_NEEDS, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(sessionMock.completedSteps).toEqual([FORM_STEPS.CHILD_HEALTH_NEEDS]);
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toEqual([FORM_STEPS.CHILD_HEALTH_NEEDS]);
     });
 
     it('should keep validating when skip is not true', async () => {
@@ -170,13 +171,13 @@ describe(paths.CHILD_HEALTH_NEEDS, () => {
         .expect(302)
         .expect('location', paths.CHILD_HEALTH_NEEDS);
 
-      expect(sessionMock.completedSteps).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toBeUndefined();
     });
   });
 
   describe('skip', () => {
     it('should mark the question as skipped and return to the task list', async () => {
-      sessionMock.childHealth = {
+      ensureCurrentPlan(sessionMock).childHealth = {
         routineDecisions: { noDecisionRequired: false, options: ['parent'] },
       };
 
@@ -186,19 +187,19 @@ describe(paths.CHILD_HEALTH_NEEDS, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(sessionMock.childHealth).toEqual({
+      expect(getCurrentPlan(sessionMock)?.childHealth).toEqual({
         routineDecisions: { noDecisionRequired: false, options: ['parent'] },
         childHealthNeeds: { noDecisionRequired: true },
       });
-      expect(sessionMock.completedSteps).toContain(FORM_STEPS.CHILD_HEALTH_NEEDS);
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toContain(FORM_STEPS.CHILD_HEALTH_NEEDS);
     });
 
     it('should replace a saved description when the question is skipped', async () => {
-      sessionMock.childHealth = {
+      ensureCurrentPlan(sessionMock).childHealth = {
         routineDecisions: { noDecisionRequired: true },
         childHealthNeeds: { noDecisionRequired: false, description: 'Old description' },
       };
-      sessionMock.completedSteps = [FORM_STEPS.CHILD_HEALTH_NEEDS];
+      ensureCurrentPlan(sessionMock).completedSteps = [FORM_STEPS.CHILD_HEALTH_NEEDS];
 
       await request(app)
         .post(paths.CHILD_HEALTH_NEEDS)
@@ -209,11 +210,11 @@ describe(paths.CHILD_HEALTH_NEEDS, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(sessionMock.childHealth).toEqual({
+      expect(getCurrentPlan(sessionMock)?.childHealth).toEqual({
         routineDecisions: { noDecisionRequired: true },
         childHealthNeeds: { noDecisionRequired: true },
       });
-      expect(sessionMock.completedSteps).toEqual([FORM_STEPS.CHILD_HEALTH_NEEDS]);
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toEqual([FORM_STEPS.CHILD_HEALTH_NEEDS]);
     });
 
     it('should return to check your answers when a skipped question was opened from there', async () => {

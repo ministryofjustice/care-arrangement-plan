@@ -1,17 +1,22 @@
 import { Router } from 'express';
 import { body, matchedData, validationResult } from 'express-validator';
 
+import planService from '../api/planService';
 import formFields from '../constants/formFields';
 import FORM_STEPS from '../constants/formSteps';
 import paths from '../constants/paths';
 import checkFormProgressFromConfig  from '../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../utils/addCompletedStep';
-import { getBackUrl } from '../utils/sessionHelpers';
+import {
+  getBackUrl,
+  getCurrentPlan,
+  ensureCurrentPlan
+} from '../utils/sessionHelpers';
 
 const numberOfChildrenRoutes = (router: Router) => {
   router.get(paths.NUMBER_OF_CHILDREN, checkFormProgressFromConfig(FORM_STEPS.NUMBER_OF_CHILDREN), (request, response) => {
     const formValues = {
-      [formFields.NUMBER_OF_CHILDREN]: request.session.numberOfChildren,
+      [formFields.NUMBER_OF_CHILDREN]: getCurrentPlan(request.session)?.numberOfChildren,
       ...request.flash('formValues')?.[0],
     };
 
@@ -39,7 +44,7 @@ const numberOfChildrenRoutes = (router: Router) => {
       .bail()
       .isInt({ max: 6 })
       .withMessage((_value, { req }) => req.__('numberOfChildren.tooManyError')),
-    (request, response) => {
+    async (request, response) => {
       const formData = matchedData<{
         [formFields.NUMBER_OF_CHILDREN]: string;
       }>(request, { onlyValidData: false });
@@ -52,12 +57,23 @@ const numberOfChildrenRoutes = (router: Router) => {
       }
 
       const numberOfChildren = Number(formData[formFields.NUMBER_OF_CHILDREN]);
+      const currentPlan = ensureCurrentPlan(request.session);
+      const timestamp = new Date().toISOString();
 
-      if (numberOfChildren !== request.session.numberOfChildren) {
-        request.session.numberOfChildren = Number(formData[formFields.NUMBER_OF_CHILDREN]);
-        request.session.namesOfChildren = undefined;
+      if (numberOfChildren !== currentPlan.numberOfChildren) {
+        currentPlan.numberOfChildren = numberOfChildren;
+        delete currentPlan.namesOfChildren;
       }
+
+      currentPlan.arrangementId = request.session.oneLogin?.sub || currentPlan.arrangementId || 'anonymous';
+      currentPlan.status = currentPlan.status || 'draft';
+      currentPlan.createdDate = currentPlan.createdDate || timestamp;
+      currentPlan.updatedDate = timestamp;
+
       addCompletedStep(request, FORM_STEPS.NUMBER_OF_CHILDREN);
+      await planService.createPlan(currentPlan);
+      request.session.currentPlanId = currentPlan.planId;
+
       return response.redirect(paths.ABOUT_THE_CHILDREN);
     },
   );

@@ -6,19 +6,25 @@ import formFields from '../../constants/formFields';
 import paths from '../../constants/paths';
 import testAppSetup from '../../test-utils/testAppSetup';
 import { flashMock, flashMockErrors, sessionMock } from '../../test-utils/testMocks';
+import { getCurrentPlan, ensureCurrentPlan } from '../../utils/sessionHelpers';
 
 const app = testAppSetup();
 
 const session: Partial<SessionData> = {
-  namesOfChildren: ['James', 'Rachel', 'Jack'],
-  numberOfChildren: 3,
-  initialAdultName: 'Sarah',
-  secondaryAdultName: 'Steph',
-  livingAndVisiting: {
+  currentPlanId: 'plan-1',
+  plans: [{
+    arrangementId: 'anonymous',
+    planId: 'plan-1',
+    namesOfChildren: ['James', 'Rachel', 'Jack'],
+    numberOfChildren: 3,
+    initialAdultName: 'Sarah',
+    secondaryAdultName: 'Steph',
+    livingAndVisiting: {
     mostlyLive: {
       where: 'withInitial',
     },
-  },
+  }
+  }]
 };
 
 describe(paths.LIVING_VISITING_WILL_OVERNIGHTS_HAPPEN, () => {
@@ -28,8 +34,8 @@ describe(paths.LIVING_VISITING_WILL_OVERNIGHTS_HAPPEN, () => {
     });
 
     it('should render the will overnights happen page for the primary adult', async () => {
-      sessionMock.numberOfChildren = 1;
-      sessionMock.namesOfChildren = ['James'];
+      ensureCurrentPlan(sessionMock).numberOfChildren = 1;
+      ensureCurrentPlan(sessionMock).namesOfChildren = ['James'];
 
       const response = await request(app)
         .get(paths.LIVING_VISITING_WILL_OVERNIGHTS_HAPPEN)
@@ -38,7 +44,7 @@ describe(paths.LIVING_VISITING_WILL_OVERNIGHTS_HAPPEN, () => {
       const dom = new JSDOM(response.text);
 
       expect(dom.window.document.querySelector('h1')).toHaveTextContent(
-        `Will the children stay overnight with ${session.initialAdultName}?`,
+        `Will the children stay overnight with ${getCurrentPlan(session)?.initialAdultName}?`,
       );
       expect(dom.window.document.querySelector('h2.govuk-error-summary__title')).toBeNull();
       expect(dom.window.document.querySelector(':checked')).toBeNull();
@@ -46,13 +52,13 @@ describe(paths.LIVING_VISITING_WILL_OVERNIGHTS_HAPPEN, () => {
     });
 
     it('should render the will overnights happen page for the initial adult', () => {
-      sessionMock.livingAndVisiting.mostlyLive.where = 'withSecondary';
+      ensureCurrentPlan(sessionMock).livingAndVisiting.mostlyLive.where = 'withSecondary';
 
       return request(app)
         .get(paths.LIVING_VISITING_WILL_OVERNIGHTS_HAPPEN)
         .expect('Content-Type', /html/)
         .expect((response) => {
-          expect(response.text).toContain(`Will the children stay overnight with ${session.secondaryAdultName}?`);
+          expect(response.text).toContain(`Will the children stay overnight with ${getCurrentPlan(session)?.secondaryAdultName}?`);
         });
     });
 
@@ -78,7 +84,7 @@ describe(paths.LIVING_VISITING_WILL_OVERNIGHTS_HAPPEN, () => {
     });
 
     it('should render field value of yes correctly', async () => {
-      sessionMock.livingAndVisiting.overnightVisits = { willHappen: true };
+      ensureCurrentPlan(sessionMock).livingAndVisiting.overnightVisits = { willHappen: true };
 
       const dom = new JSDOM((await request(app).get(paths.LIVING_VISITING_WILL_OVERNIGHTS_HAPPEN)).text);
 
@@ -86,7 +92,7 @@ describe(paths.LIVING_VISITING_WILL_OVERNIGHTS_HAPPEN, () => {
     });
 
     it('should render field value of no correctly', async () => {
-      sessionMock.livingAndVisiting.overnightVisits = { willHappen: false };
+      ensureCurrentPlan(sessionMock).livingAndVisiting.overnightVisits = { willHappen: false };
 
       const dom = new JSDOM((await request(app).get(paths.LIVING_VISITING_WILL_OVERNIGHTS_HAPPEN)).text);
 
@@ -119,7 +125,7 @@ describe(paths.LIVING_VISITING_WILL_OVERNIGHTS_HAPPEN, () => {
         .expect(302)
         .expect('location', paths.LIVING_VISITING_WILL_DAYTIME_VISITS_HAPPEN);
 
-      expect(sessionMock.livingAndVisiting.overnightVisits).toEqual({ willHappen: false });
+      expect(getCurrentPlan(sessionMock)?.livingAndVisiting.overnightVisits).toEqual({ willHappen: false });
     });
 
     it('should redirect to which days overnight if the answer is yes', async () => {
@@ -129,13 +135,13 @@ describe(paths.LIVING_VISITING_WILL_OVERNIGHTS_HAPPEN, () => {
         .expect(302)
         .expect('location', paths.LIVING_VISITING_WHICH_DAYS_OVERNIGHT);
 
-      expect(sessionMock.livingAndVisiting.overnightVisits).toEqual({ willHappen: true });
+      expect(getCurrentPlan(sessionMock)?.livingAndVisiting.overnightVisits).toEqual({ willHappen: true });
     });
 
     it('should not override existing session if the answer is the same the existing answer', async () => {
       const overnightVisits = { willHappen: true, whichDays: { noDecisionRequired: true } };
 
-      sessionMock.livingAndVisiting = { overnightVisits };
+      ensureCurrentPlan(sessionMock).livingAndVisiting = { overnightVisits };
 
       await request(app)
         .post(paths.LIVING_VISITING_WILL_OVERNIGHTS_HAPPEN)
@@ -143,7 +149,7 @@ describe(paths.LIVING_VISITING_WILL_OVERNIGHTS_HAPPEN, () => {
         .expect(302)
         .expect('location', paths.LIVING_VISITING_WHICH_DAYS_OVERNIGHT);
 
-      expect(sessionMock.livingAndVisiting.overnightVisits).toEqual(overnightVisits);
+      expect(getCurrentPlan(sessionMock)?.livingAndVisiting.overnightVisits).toEqual(overnightVisits);
     });
   });
 });

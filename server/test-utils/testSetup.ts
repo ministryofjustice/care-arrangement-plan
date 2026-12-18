@@ -3,7 +3,6 @@ import path from 'path';
 
 import i18n from 'i18n';
 
-import { CAPSession } from '../@types/session';
 import config from '../config';
 
 import { flashFormValues, flashMockErrors, loggerMocks, mockCheckFormProgressFromConfig, mockNow, sessionMock } from './testMocks';
@@ -24,7 +23,9 @@ beforeAll(() => {
 beforeEach(() => {
   flashMockErrors.length = 0;
   flashFormValues.length = 0;
-  Object.keys(sessionMock).forEach((key: keyof CAPSession) => delete sessionMock[key]);
+  Object.keys(sessionMock).forEach((key) => {
+    delete sessionMock[key as keyof typeof sessionMock];
+  });
   sessionMock.destroy = jest.fn((callback: (error?: Error) => void) => {
     callback();
     return sessionMock;

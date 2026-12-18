@@ -3,6 +3,8 @@ import { Request } from 'express';
 import { dayValues, itemsForChangeoverField, whichDaysField, yesOrNo } from '../@types/fields';
 import { WhichDays } from '../@types/livingAndVisiting';
 
+import { getCurrentPlan } from './sessionHelpers';
+
 const escapeHtmlText = (text: string): string =>
   text
     .replace(/&/g, '&amp;')
@@ -111,7 +113,7 @@ export const formatWhichDaysSessionValue = (whichDays: WhichDays | undefined, re
 };
 
 export const formatPlanChangesOptionsIntoList = (request: Request): string => {
-  const translatedStrings = request.session.decisionMaking.planLastMinuteChanges.options
+  const translatedStrings = getCurrentPlan(request.session)?.decisionMaking.planLastMinuteChanges.options
     .map((option) => request.__(`decisionMaking.planLastMinuteChanges.${option}`))
     .map((s) => s.toLowerCase());
   return formatListOfStrings(translatedStrings, request);

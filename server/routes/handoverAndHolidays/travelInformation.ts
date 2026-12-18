@@ -7,7 +7,12 @@ import FORM_STEPS from '../../constants/formSteps';
 import paths from '../../constants/paths';
 import checkFormProgressFromConfig from '../../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../../utils/addCompletedStep';
-import { getBackUrl, getRedirectUrlAfterFormSubmit } from '../../utils/sessionHelpers';
+import {
+  getBackUrl,
+  getRedirectUrlAfterFormSubmit,
+  getCurrentPlan,
+  ensureCurrentPlan
+} from '../../utils/sessionHelpers';
 
 const travelInformationOptions: travelInformationField[] = [
   'dates',
@@ -26,8 +31,9 @@ const saveTravelInformation = (
     describeArrangement?: string;
   },
 ) => {
-  request.session.handoverAndHolidays = {
-    ...request.session.handoverAndHolidays,
+  const currentPlan = ensureCurrentPlan(request.session);
+  currentPlan.handoverAndHolidays = {
+    ...currentPlan.handoverAndHolidays,
     travelInformation,
   };
 
@@ -39,7 +45,7 @@ const travelInformationRoutes = (router: Router) => {
     paths.HANDOVER_HOLIDAYS_TRAVEL_INFORMATION,
     checkFormProgressFromConfig(FORM_STEPS.HANDOVER_HOLIDAYS_TRAVEL_INFORMATION),
     (request, response) => {
-      const saved = request.session.handoverAndHolidays?.travelInformation;
+      const saved = getCurrentPlan(request.session)?.handoverAndHolidays?.travelInformation;
       const formValues = {
         [formFields.HANDOVER_HOLIDAYS_TRAVEL_INFORMATION]: saved?.options,
         [formFields.HANDOVER_HOLIDAYS_TRAVEL_INFORMATION_DESCRIBE_ARRANGEMENT]: saved?.describeArrangement,

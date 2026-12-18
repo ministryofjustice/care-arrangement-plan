@@ -5,6 +5,7 @@ import formFields from '../../constants/formFields';
 import paths from '../../constants/paths';
 import testAppSetup from '../../test-utils/testAppSetup';
 import { flashFormValues, flashMock, flashMockErrors, sessionMock } from '../../test-utils/testMocks';
+import { getCurrentPlan, ensureCurrentPlan } from '../../utils/sessionHelpers';
 
 const app = testAppSetup();
 
@@ -68,7 +69,7 @@ describe(paths.DECISION_MAKING_PLAN_REVIEW, () => {
         },
       ]);
 
-      sessionMock.decisionMaking = {
+      ensureCurrentPlan(sessionMock).decisionMaking = {
         planReview: {
           option: 'In 1 year',
         },
@@ -94,7 +95,7 @@ describe(paths.DECISION_MAKING_PLAN_REVIEW, () => {
         },
       ]);
 
-      sessionMock.decisionMaking = {
+      ensureCurrentPlan(sessionMock).decisionMaking = {
         planReview: {
           option: 'In 6 months',
         },
@@ -110,7 +111,7 @@ describe(paths.DECISION_MAKING_PLAN_REVIEW, () => {
 
     it('should render previous option correctly', async () => {
       const testValue = 'In 2 years';
-      sessionMock.decisionMaking = {
+      ensureCurrentPlan(sessionMock).decisionMaking = {
         planReview: {
           option: testValue,
         },
@@ -125,7 +126,7 @@ describe(paths.DECISION_MAKING_PLAN_REVIEW, () => {
 
     it('should render previous details correctly when another arrangement was saved', async () => {
       const testDetails = 'Review every Easter';
-      sessionMock.decisionMaking = {
+      ensureCurrentPlan(sessionMock).decisionMaking = {
         planReview: {
           option: 'another',
           details: testDetails,
@@ -182,7 +183,7 @@ describe(paths.DECISION_MAKING_PLAN_REVIEW, () => {
 
     it(`should redirect to ${paths.TASK_LIST} when a radio option is selected and set values in the session`, async () => {
       const initialDecisionMaking = { planLongTermNotice: { noDecisionRequired: true } };
-      sessionMock.decisionMaking = initialDecisionMaking;
+      ensureCurrentPlan(sessionMock).decisionMaking = initialDecisionMaking;
       const option = 'In 6 months';
 
       await request(app)
@@ -193,7 +194,7 @@ describe(paths.DECISION_MAKING_PLAN_REVIEW, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(sessionMock.decisionMaking).toEqual({
+      expect(getCurrentPlan(sessionMock)?.decisionMaking).toEqual({
         ...initialDecisionMaking,
         planReview: {
           option,
@@ -203,7 +204,7 @@ describe(paths.DECISION_MAKING_PLAN_REVIEW, () => {
 
     it(`should redirect to ${paths.TASK_LIST} when another arrangement and details are entered`, async () => {
       const initialDecisionMaking = { planLongTermNotice: { noDecisionRequired: true } };
-      sessionMock.decisionMaking = initialDecisionMaking;
+      ensureCurrentPlan(sessionMock).decisionMaking = initialDecisionMaking;
       const details = 'Review at the start of every school year';
 
       await request(app)
@@ -215,7 +216,7 @@ describe(paths.DECISION_MAKING_PLAN_REVIEW, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(sessionMock.decisionMaking).toEqual({
+      expect(getCurrentPlan(sessionMock)?.decisionMaking).toEqual({
         ...initialDecisionMaking,
         planReview: {
           option: 'another',

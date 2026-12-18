@@ -6,14 +6,19 @@ import FORM_STEPS from '../../constants/formSteps';
 import paths from '../../constants/paths';
 import checkFormProgressFromConfig from '../../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../../utils/addCompletedStep';
-import { getBackUrl, getRedirectUrlAfterFormSubmit } from '../../utils/sessionHelpers';
+import {
+  getBackUrl,
+  getRedirectUrlAfterFormSubmit,
+  getCurrentPlan,
+  ensureCurrentPlan,
+} from '../../utils/sessionHelpers';
 
 const planReviewRoutes = (router: Router) => {
   router.get(
     paths.DECISION_MAKING_PLAN_REVIEW,
     checkFormProgressFromConfig(FORM_STEPS.DECISION_MAKING_PLAN_REVIEW),
     (request, response) => {
-      const planReview = request.session.decisionMaking?.planReview;
+      const planReview = getCurrentPlan(request.session)?.decisionMaking?.planReview;
 
       const formValues = {
         [formFields.PLAN_REVIEW_OPTION]: planReview?.option,
@@ -60,8 +65,9 @@ const planReviewRoutes = (router: Router) => {
         [formFields.PLAN_REVIEW_DETAILS]: details,
       } = formData;
 
-      request.session.decisionMaking = {
-        ...request.session.decisionMaking,
+      const currentPlan = ensureCurrentPlan(request.session);
+      currentPlan.decisionMaking = {
+        ...currentPlan.decisionMaking,
         planReview: {
           option,
           details: option === 'another' ? details : undefined,

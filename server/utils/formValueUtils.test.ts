@@ -134,13 +134,18 @@ describe('formValueUtils', () => {
       const request = {
         __: i18n.__,
         session: {
-          decisionMaking: {
-            planLastMinuteChanges: {
-              options: options as planLastMinuteChangesField[],
+          currentPlanId: 'plan-1',
+          plans: [{
+            arrangementId: 'anonymous',
+            planId: 'plan-1',
+            decisionMaking: {
+              planLastMinuteChanges: {
+                options: options as planLastMinuteChangesField[],
+              },
             },
-          },
+          }],
         },
-      } as Request;
+      } as unknown as Request;
 
       expect(formatPlanChangesOptionsIntoList(request)).toEqual(expectedList);
     });

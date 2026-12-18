@@ -6,6 +6,7 @@ import FORM_STEPS from '../../constants/formSteps';
 import paths from '../../constants/paths';
 import testAppSetup from '../../test-utils/testAppSetup';
 import { flashFormValues, flashMock, flashMockErrors, sessionMock } from '../../test-utils/testMocks';
+import { getCurrentPlan, ensureCurrentPlan } from '../../utils/sessionHelpers';
 
 const app = testAppSetup();
 
@@ -30,7 +31,7 @@ describe(paths.HANDOVER_HOLIDAYS_TRAVEL_ABROAD, () => {
     });
 
     it('should render a previously saved answer', async () => {
-      sessionMock.handoverAndHolidays = {
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = {
         travelAbroad: {
           noDecisionRequired: false,
           options: ['fourWeeks'],
@@ -69,7 +70,7 @@ describe(paths.HANDOVER_HOLIDAYS_TRAVEL_ABROAD, () => {
     });
 
     it('should prefer flashed answers over the saved answer', async () => {
-      sessionMock.handoverAndHolidays = {
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = {
         travelAbroad: {
           noDecisionRequired: false,
           options: ['twoWeeks'],
@@ -102,8 +103,8 @@ describe(paths.HANDOVER_HOLIDAYS_TRAVEL_ABROAD, () => {
           path: option,
         }),
       ]);
-      expect(sessionMock.handoverAndHolidays?.travelAbroad).toBeUndefined();
-      expect(sessionMock.completedSteps).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.handoverAndHolidays?.travelAbroad).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toBeUndefined();
     });
 
     it('should reload the page when another arrangement has no description', async () => {
@@ -122,7 +123,7 @@ describe(paths.HANDOVER_HOLIDAYS_TRAVEL_ABROAD, () => {
           }),
         ]),
       );
-      expect(sessionMock.completedSteps).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toBeUndefined();
     });
 
     it('should reload the page when the description is only whitespace', async () => {
@@ -135,13 +136,13 @@ describe(paths.HANDOVER_HOLIDAYS_TRAVEL_ABROAD, () => {
         .expect(302)
         .expect('location', paths.HANDOVER_HOLIDAYS_TRAVEL_ABROAD);
 
-      expect(sessionMock.handoverAndHolidays?.travelAbroad).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.handoverAndHolidays?.travelAbroad).toBeUndefined();
     });
 
     it.each(['twoWeeks', 'fourWeeks', 'eightWeeks'] as const)(
       'should save %s and continue to travel documents',
       async (selected) => {
-        sessionMock.handoverAndHolidays = { itemsForChangeover: { noDecisionRequired: true } };
+        ensureCurrentPlan(sessionMock).handoverAndHolidays = { itemsForChangeover: { noDecisionRequired: true } };
 
         await request(app)
           .post(paths.HANDOVER_HOLIDAYS_TRAVEL_ABROAD)
@@ -149,12 +150,12 @@ describe(paths.HANDOVER_HOLIDAYS_TRAVEL_ABROAD, () => {
           .expect(302)
           .expect('location', paths.HANDOVER_HOLIDAYS_TRAVEL_DOCUMENTS);
 
-        expect(sessionMock.handoverAndHolidays?.travelAbroad).toEqual({
+        expect(getCurrentPlan(sessionMock)?.handoverAndHolidays?.travelAbroad).toEqual({
           noDecisionRequired: false,
           options: [selected],
           describeArrangement: undefined,
         });
-        expect(sessionMock.completedSteps).toEqual([FORM_STEPS.HANDOVER_HOLIDAYS_TRAVEL_ABROAD]);
+        expect(getCurrentPlan(sessionMock)?.completedSteps).toEqual([FORM_STEPS.HANDOVER_HOLIDAYS_TRAVEL_ABROAD]);
       },
     );
 
@@ -168,7 +169,7 @@ describe(paths.HANDOVER_HOLIDAYS_TRAVEL_ABROAD, () => {
         .expect(302)
         .expect('location', paths.HANDOVER_HOLIDAYS_TRAVEL_DOCUMENTS);
 
-      expect(sessionMock.handoverAndHolidays?.travelAbroad).toEqual({
+      expect(getCurrentPlan(sessionMock)?.handoverAndHolidays?.travelAbroad).toEqual({
         noDecisionRequired: false,
         options: ['anotherArrangement'],
         describeArrangement: 'At least 12 weeks',
@@ -176,7 +177,7 @@ describe(paths.HANDOVER_HOLIDAYS_TRAVEL_ABROAD, () => {
     });
 
     it('should clear a previous description when a standard option is selected', async () => {
-      sessionMock.handoverAndHolidays = {
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = {
         travelAbroad: {
           noDecisionRequired: false,
           options: ['anotherArrangement'],
@@ -190,7 +191,7 @@ describe(paths.HANDOVER_HOLIDAYS_TRAVEL_ABROAD, () => {
         .expect(302)
         .expect('location', paths.HANDOVER_HOLIDAYS_TRAVEL_DOCUMENTS);
 
-      expect(sessionMock.handoverAndHolidays?.travelAbroad).toEqual({
+      expect(getCurrentPlan(sessionMock)?.handoverAndHolidays?.travelAbroad).toEqual({
         noDecisionRequired: false,
         options: ['twoWeeks'],
         describeArrangement: undefined,
@@ -207,7 +208,7 @@ describe(paths.HANDOVER_HOLIDAYS_TRAVEL_ABROAD, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(sessionMock.handoverAndHolidays?.travelAbroad).toEqual({
+      expect(getCurrentPlan(sessionMock)?.handoverAndHolidays?.travelAbroad).toEqual({
         noDecisionRequired: false,
         options: ['eightWeeks'],
         describeArrangement: undefined,
@@ -225,20 +226,20 @@ describe(paths.HANDOVER_HOLIDAYS_TRAVEL_ABROAD, () => {
     });
 
     it('should not record the completed step twice', async () => {
-      sessionMock.completedSteps = [FORM_STEPS.HANDOVER_HOLIDAYS_TRAVEL_ABROAD];
+      ensureCurrentPlan(sessionMock).completedSteps = [FORM_STEPS.HANDOVER_HOLIDAYS_TRAVEL_ABROAD];
 
       await request(app)
         .post(paths.HANDOVER_HOLIDAYS_TRAVEL_ABROAD)
         .send({ [option]: 'twoWeeks' })
         .expect(302);
 
-      expect(sessionMock.completedSteps).toEqual([FORM_STEPS.HANDOVER_HOLIDAYS_TRAVEL_ABROAD]);
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toEqual([FORM_STEPS.HANDOVER_HOLIDAYS_TRAVEL_ABROAD]);
     });
   });
 
   describe('skip', () => {
     it('should mark the question as skipped and continue to travel documents', async () => {
-      sessionMock.handoverAndHolidays = {
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = {
         travelAbroad: {
           noDecisionRequired: false,
           options: ['twoWeeks'],
@@ -252,10 +253,10 @@ describe(paths.HANDOVER_HOLIDAYS_TRAVEL_ABROAD, () => {
         .expect(302)
         .expect('location', paths.HANDOVER_HOLIDAYS_TRAVEL_DOCUMENTS);
 
-      expect(sessionMock.handoverAndHolidays?.travelAbroad).toEqual({
+      expect(getCurrentPlan(sessionMock)?.handoverAndHolidays?.travelAbroad).toEqual({
         noDecisionRequired: true,
       });
-      expect(sessionMock.completedSteps).toEqual([FORM_STEPS.HANDOVER_HOLIDAYS_TRAVEL_ABROAD]);
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toEqual([FORM_STEPS.HANDOVER_HOLIDAYS_TRAVEL_ABROAD]);
     });
   });
 });

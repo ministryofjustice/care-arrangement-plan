@@ -2,7 +2,6 @@ import path from 'path';
 
 import request from 'supertest';
 
-import { CAPSession } from '../../@types/session';
 import paths from '../../constants/paths';
 import { validateResponseAgainstSnapshot } from '../../test-utils/pdfUtils';
 import testAppSetup from '../../test-utils/testAppSetup';
@@ -70,7 +69,9 @@ const validatePdfResponse = (response: request.Response, minSize: number) => {
 describe('createPdf', () => {
   beforeEach(() => {
     // Clear sessionMock before each test
-    Object.keys(sessionMock).forEach((key: keyof CAPSession) => delete sessionMock[key]);
+    Object.keys(sessionMock).forEach((key) => {
+      delete sessionMock[key as keyof typeof sessionMock];
+    });
   });
 
   test('returns the expected pdf', async () => {

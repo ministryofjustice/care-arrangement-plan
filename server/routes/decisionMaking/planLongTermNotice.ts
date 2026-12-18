@@ -6,11 +6,15 @@ import FORM_STEPS from '../../constants/formSteps';
 import paths from '../../constants/paths';
 import checkFormProgressFromConfig  from '../../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../../utils/addCompletedStep';
-import { getBackUrl } from '../../utils/sessionHelpers';
+import {
+  getBackUrl,
+  getCurrentPlan,
+  ensureCurrentPlan
+} from '../../utils/sessionHelpers';
 
 const planLongTermNoticeRoutes = (router: Router) => {
   router.get(paths.DECISION_MAKING_PLAN_LONG_TERM_NOTICE, checkFormProgressFromConfig(FORM_STEPS.DECISION_MAKING_PLAN_LONG_TERM_NOTICE), (request, response) => {
-    const planLongTermNotice = request.session.decisionMaking?.planLongTermNotice;
+    const planLongTermNotice = getCurrentPlan(request.session)?.decisionMaking?.planLongTermNotice;
 
     const formValues = {
       [formFields.PLAN_LONG_TERM_NOTICE]:
@@ -56,8 +60,9 @@ const planLongTermNoticeRoutes = (router: Router) => {
         [formFields.PLAN_LONG_TERM_NOTICE_DESCRIBE_ARRANGEMENT]: describeArrangement,
       } = formData;
 
-      request.session.decisionMaking = {
-        ...request.session.decisionMaking,
+      const currentPlan = ensureCurrentPlan(request.session);
+      currentPlan.decisionMaking = {
+        ...currentPlan.decisionMaking,
         planLongTermNotice: {
           noDecisionRequired: false,
           weeks: Number.parseInt(weeks) || undefined,
@@ -71,8 +76,9 @@ const planLongTermNoticeRoutes = (router: Router) => {
   );
 
   router.post(paths.DECISION_MAKING_PLAN_LONG_TERM_NOTICE_CHANGES_NOT_REQUIRED, checkFormProgressFromConfig(FORM_STEPS.DECISION_MAKING_PLAN_LONG_TERM_NOTICE), (request, response) => {
-    request.session.decisionMaking = {
-      ...request.session.decisionMaking,
+    const currentPlan = ensureCurrentPlan(request.session);
+    currentPlan.decisionMaking = {
+      ...currentPlan.decisionMaking,
       planLongTermNotice: {
         noDecisionRequired: true,
       },

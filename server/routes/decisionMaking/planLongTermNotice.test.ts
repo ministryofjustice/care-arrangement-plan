@@ -5,6 +5,7 @@ import formFields from '../../constants/formFields';
 import paths from '../../constants/paths';
 import testAppSetup from '../../test-utils/testAppSetup';
 import { flashFormValues, flashMock, flashMockErrors, sessionMock } from '../../test-utils/testMocks';
+import { getCurrentPlan, ensureCurrentPlan } from '../../utils/sessionHelpers';
 
 const app = testAppSetup();
 
@@ -76,7 +77,7 @@ describe(paths.DECISION_MAKING_PLAN_LONG_TERM_NOTICE, () => {
         },
       ]);
 
-      sessionMock.decisionMaking = {
+      ensureCurrentPlan(sessionMock).decisionMaking = {
         planLongTermNotice: {
           weeks: 2,
           noDecisionRequired: false,
@@ -98,7 +99,7 @@ describe(paths.DECISION_MAKING_PLAN_LONG_TERM_NOTICE, () => {
         },
       ]);
 
-      sessionMock.decisionMaking = {
+      ensureCurrentPlan(sessionMock).decisionMaking = {
         planLongTermNotice: {
           otherAnswer: 'description',
           noDecisionRequired: false,
@@ -113,7 +114,7 @@ describe(paths.DECISION_MAKING_PLAN_LONG_TERM_NOTICE, () => {
     it('should render previous values correctly for other arrangement', async () => {
       const description = 'My description';
 
-      sessionMock.decisionMaking = {
+      ensureCurrentPlan(sessionMock).decisionMaking = {
         planLongTermNotice: {
           otherAnswer: description,
           noDecisionRequired: false,
@@ -129,7 +130,7 @@ describe(paths.DECISION_MAKING_PLAN_LONG_TERM_NOTICE, () => {
     });
 
     it('should render previous values correctly for weeks', async () => {
-      sessionMock.decisionMaking = {
+      ensureCurrentPlan(sessionMock).decisionMaking = {
         planLongTermNotice: {
           weeks: 2,
           noDecisionRequired: false,
@@ -179,12 +180,12 @@ describe(paths.DECISION_MAKING_PLAN_LONG_TERM_NOTICE, () => {
         },
       ]);
 
-      expect(sessionMock.decisionMaking?.planLongTermNotice).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.decisionMaking?.planLongTermNotice).toBeUndefined();
     });
 
     it(`should redirect to ${paths.DECISION_MAKING_PLAN_REVIEW} when the answer is entered and set values in the session for another arrangement`, async () => {
       const initialDecisionMaking = { planLastMinuteChanges: { noDecisionRequired: true } };
-      sessionMock.decisionMaking = initialDecisionMaking;
+      ensureCurrentPlan(sessionMock).decisionMaking = initialDecisionMaking;
       const description = 'description';
 
       await request(app)
@@ -196,7 +197,7 @@ describe(paths.DECISION_MAKING_PLAN_LONG_TERM_NOTICE, () => {
         .expect(302)
         .expect('location', paths.DECISION_MAKING_PLAN_REVIEW);
 
-      expect(sessionMock.decisionMaking).toEqual({
+      expect(getCurrentPlan(sessionMock)?.decisionMaking).toEqual({
         ...initialDecisionMaking,
         planLongTermNotice: {
           otherAnswer: description,
@@ -208,7 +209,7 @@ describe(paths.DECISION_MAKING_PLAN_LONG_TERM_NOTICE, () => {
 
   it('should render plan review and set session values for weeks', async () => {
     const initialDecisionMaking = { planLastMinuteChanges: { noDecisionRequired: true } };
-    sessionMock.decisionMaking = initialDecisionMaking;
+    ensureCurrentPlan(sessionMock).decisionMaking = initialDecisionMaking;
 
     await request(app)
       .post(paths.DECISION_MAKING_PLAN_LONG_TERM_NOTICE)
@@ -218,7 +219,7 @@ describe(paths.DECISION_MAKING_PLAN_LONG_TERM_NOTICE, () => {
       .expect(302)
       .expect('location', paths.DECISION_MAKING_PLAN_REVIEW);
 
-    expect(sessionMock.decisionMaking).toEqual({
+    expect(getCurrentPlan(sessionMock)?.decisionMaking).toEqual({
       ...initialDecisionMaking,
       planLongTermNotice: { noDecisionRequired: false, weeks: 2 },
     });
@@ -228,14 +229,14 @@ describe(paths.DECISION_MAKING_PLAN_LONG_TERM_NOTICE, () => {
 describe(`POST ${paths.DECISION_MAKING_PLAN_LONG_TERM_NOTICE_CHANGES_NOT_REQUIRED}`, () => {
   it('should redirect to items for changeover when the answer is entered and set session values', async () => {
     const initialDecisionMaking = { planLastMinuteChanges: { noDecisionRequired: true } };
-    sessionMock.decisionMaking = initialDecisionMaking;
+    ensureCurrentPlan(sessionMock).decisionMaking = initialDecisionMaking;
 
     await request(app)
       .post(paths.DECISION_MAKING_PLAN_LONG_TERM_NOTICE_CHANGES_NOT_REQUIRED)
       .expect(302)
       .expect('location', paths.DECISION_MAKING_PLAN_REVIEW);
 
-    expect(sessionMock.decisionMaking).toEqual({
+    expect(getCurrentPlan(sessionMock)?.decisionMaking).toEqual({
       ...initialDecisionMaking,
       planLongTermNotice: { noDecisionRequired: true },
     });

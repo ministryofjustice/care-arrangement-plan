@@ -6,14 +6,19 @@ import FORM_STEPS from '../../constants/formSteps';
 import paths from '../../constants/paths';
 import checkFormProgressFromConfig  from '../../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../../utils/addCompletedStep';
-import { getBackUrl, getRedirectUrlAfterFormSubmit } from '../../utils/sessionHelpers';
+import {
+  getBackUrl,
+  getRedirectUrlAfterFormSubmit,
+  getCurrentPlan,
+  ensureCurrentPlan
+} from '../../utils/sessionHelpers';
 
 const whatWillHappenRoutes = (router: Router) => {
   router.get(paths.SPECIAL_DAYS_WHAT_WILL_HAPPEN, checkFormProgressFromConfig(FORM_STEPS.SPECIAL_DAYS_WHAT_WILL_HAPPEN), (request, response) => {
     response.render('pages/specialDays/whatWillHappen', {
       errors: request.flash('errors'),
       title: request.__('specialDays.whatWillHappen.title'),
-      initialWhatWillHappen: request.session.specialDays?.whatWillHappen?.answer,
+      initialWhatWillHappen: getCurrentPlan(request.session)?.specialDays?.whatWillHappen?.answer,
       backLinkHref: getBackUrl(request.session, paths.TASK_LIST),
     });
   });
@@ -37,8 +42,9 @@ const whatWillHappenRoutes = (router: Router) => {
         [formFields.SPECIAL_DAYS]: string;
       }>(request, { onlyValidData: false });
 
-      request.session.specialDays = {
-        ...request.session.specialDays,
+      const currentPlan = ensureCurrentPlan(request.session);
+      currentPlan.specialDays = {
+        ...currentPlan.specialDays,
         whatWillHappen: {
           noDecisionRequired: false,
           answer: whatWillHappen,
@@ -52,8 +58,9 @@ const whatWillHappenRoutes = (router: Router) => {
   );
 
   router.post(paths.SPECIAL_DAYS_WHAT_WILL_HAPPEN_NOT_REQUIRED, checkFormProgressFromConfig(FORM_STEPS.SPECIAL_DAYS_WHAT_WILL_HAPPEN), (request, response) => {
-    request.session.specialDays = {
-      ...request.session.specialDays,
+    const currentPlan = ensureCurrentPlan(request.session);
+    currentPlan.specialDays = {
+      ...currentPlan.specialDays,
       whatWillHappen: {
         noDecisionRequired: true,
       },

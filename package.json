@@ -72,7 +72,9 @@
     "picomatch": "npm:@ryotsu/picomatch@4.0.7-a",
     "cross-spawn": "7.1.2",
     "qs": "6.16.2",
-    "@humanfs/node": "0.16.8"
+    "@humanfs/node": "0.16.8",
+    "semver@6": "6.3.2",
+    "semver@7": "7.8.6"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1172.0",

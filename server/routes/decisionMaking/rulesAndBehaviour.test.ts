@@ -6,13 +6,14 @@ import FORM_STEPS from '../../constants/formSteps';
 import paths from '../../constants/paths';
 import testAppSetup from '../../test-utils/testAppSetup';
 import { flashMock, flashMockErrors, sessionMock } from '../../test-utils/testMocks';
+import { getCurrentPlan, ensureCurrentPlan } from '../../utils/sessionHelpers';
 
 const app = testAppSetup();
 
 describe(paths.DECISION_MAKING_RULES_AND_BEHAVIOUR, () => {
   describe('GET', () => {
     it('should render the rules and behaviour page', async () => {
-      sessionMock.namesOfChildren = ['Alex'];
+      ensureCurrentPlan(sessionMock).namesOfChildren = ['Alex'];
 
       const response = await request(app).get(paths.DECISION_MAKING_RULES_AND_BEHAVIOUR).expect('Content-Type', /html/);
       const dom = new JSDOM(response.text);
@@ -53,8 +54,8 @@ describe(paths.DECISION_MAKING_RULES_AND_BEHAVIOUR, () => {
 
     it('should render an existing answer', async () => {
       const answer = 'Bedtime is 8pm on school nights';
-      sessionMock.namesOfChildren = ['Alex'];
-      sessionMock.decisionMaking = {
+      ensureCurrentPlan(sessionMock).namesOfChildren = ['Alex'];
+      ensureCurrentPlan(sessionMock).decisionMaking = {
         rulesAndBehaviour: {
           noDecisionRequired: false,
           answer,
@@ -91,8 +92,8 @@ describe(paths.DECISION_MAKING_RULES_AND_BEHAVIOUR, () => {
         .expect(302)
         .expect('location', paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES);
 
-      expect(sessionMock.decisionMaking?.rulesAndBehaviour).toEqual({ noDecisionRequired: false, answer });
-      expect(sessionMock.completedSteps).toContain(FORM_STEPS.DECISION_MAKING_RULES_AND_BEHAVIOUR);
+      expect(getCurrentPlan(sessionMock)?.decisionMaking?.rulesAndBehaviour).toEqual({ noDecisionRequired: false, answer });
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toContain(FORM_STEPS.DECISION_MAKING_RULES_AND_BEHAVIOUR);
     });
 
     it('should record that no decision is required when the question is skipped', async () => {
@@ -102,11 +103,11 @@ describe(paths.DECISION_MAKING_RULES_AND_BEHAVIOUR, () => {
         .expect(302)
         .expect('location', paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES);
 
-      expect(sessionMock.decisionMaking?.rulesAndBehaviour).toEqual({
+      expect(getCurrentPlan(sessionMock)?.decisionMaking?.rulesAndBehaviour).toEqual({
         noDecisionRequired: true,
         answer: undefined,
       });
-      expect(sessionMock.completedSteps).toContain(FORM_STEPS.DECISION_MAKING_RULES_AND_BEHAVIOUR);
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toContain(FORM_STEPS.DECISION_MAKING_RULES_AND_BEHAVIOUR);
     });
   });
 });

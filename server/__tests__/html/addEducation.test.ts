@@ -3,6 +3,7 @@ import { Request } from 'express';
 import addEducation from '../../html/addEducation';
 import { expectHtmlToContain, validateHtmlStructure } from '../../test-utils/htmlUtils';
 import { sessionMock } from '../../test-utils/testMocks';
+import { getCurrentPlan } from '../../utils/sessionHelpers';
 
 describe('addEducation', () => {
   let mockRequest: Partial<Request>;
@@ -104,7 +105,7 @@ describe('addEducation', () => {
       initialAdultName: 'Bob',
       secondaryAdultName: 'Sam',
     });
-    delete sessionMock.education;
+    delete getCurrentPlan(sessionMock)?.education;
 
     expect(addEducation(mockRequest as Request)).toBe('');
   });

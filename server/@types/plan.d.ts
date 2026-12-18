@@ -26,6 +26,8 @@ export interface Plan {
   arrangementId: string;
   planId: string;
   status?: string;
+  completedSteps?: string[];
+  planStartTime?: number;
   createdDate?: string;
   updatedDate?: string;
   ttl?: number;

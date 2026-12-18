@@ -24,8 +24,16 @@ const translate = (key: string, options?: Record<string, string>): string => {
 
 const request = {
   __: translate,
-  session: { namesOfChildren: ['Amelia', 'Noah'], initialAdultName: 'Bob' },
-} as Request;
+  session: {
+    currentPlanId: 'plan-1',
+    plans: [{
+      arrangementId: 'anonymous',
+      planId: 'plan-1',
+      namesOfChildren: ['Amelia', 'Noah'],
+      initialAdultName: 'Bob',
+    }],
+  },
+} as unknown as Request;
 
 describe('addWhatHappensNow', () => {
   const html = addWhatHappensNow(request);

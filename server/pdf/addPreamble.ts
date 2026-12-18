@@ -6,7 +6,10 @@ import {
   PARAGRAPH_SPACE,
   SUB_HEADING_SIZE,
 } from '../constants/pdfConstants';
-import { formattedChildrenNames } from '../utils/sessionHelpers';
+import {
+  formattedChildrenNames,
+  getCurrentPlan
+} from '../utils/sessionHelpers';
 
 import BulletListComponent from './components/bulletList';
 import ShadedTextComponent from './components/shadedText';
@@ -135,6 +138,7 @@ const addPreamble = (pdf: Pdf) => {
     },
   ]).addComponentToDocument();
 
+  const currentPlan = getCurrentPlan(request.session);
   new BulletListComponent(pdf, {
     numbered: true,
     initialText: [
@@ -150,7 +154,7 @@ const addPreamble = (pdf: Pdf) => {
       request.__('sharePlan.beforeYouStart.howToRespond.options.markYourChoice'),
       request.__('sharePlan.beforeYouStart.howToRespond.options.addYourComments'),
       request.__('sharePlan.beforeYouStart.howToRespond.options.completedDocument', {
-        senderName: request.session.initialAdultName,
+        senderName: currentPlan?.initialAdultName,
       }),
     ],
   }).addComponentToDocument();
@@ -160,7 +164,7 @@ const addPreamble = (pdf: Pdf) => {
   new TextComponent(pdf, [
     {
       text: request.__('sharePlan.suggested.title', {
-        senderName: request.session.initialAdultName,
+        senderName: currentPlan?.initialAdultName,
       }),
       size: ADDITIONAL_SUB_HEADING_SIZE,
       style: FontStyles.BOLD,
@@ -168,7 +172,7 @@ const addPreamble = (pdf: Pdf) => {
     },
     {
       text: request.__('sharePlan.suggested.intro', {
-        senderName: request.session.initialAdultName,
+        senderName: currentPlan?.initialAdultName,
         childrenNames: formattedChildrenNames(request),
       }),
       size: MAIN_TEXT_SIZE,
@@ -187,7 +191,7 @@ const addPreamble = (pdf: Pdf) => {
     initialText: [
       {
         text: request.__('sharePlan.suggested.howPlanCanHelp.intro', {
-          senderName: request.session.initialAdultName,
+          senderName: currentPlan?.initialAdultName,
         }),
         size: MAIN_TEXT_SIZE,
         style: FontStyles.NORMAL,

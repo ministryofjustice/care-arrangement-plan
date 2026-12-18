@@ -7,23 +7,29 @@ import FORM_STEPS from '../../constants/formSteps';
 import paths from '../../constants/paths';
 import checkFormProgressFromConfig from '../../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../../utils/addCompletedStep';
-import { childrenReference, getBackUrl } from '../../utils/sessionHelpers';
+import {
+  childrenReference,
+  getBackUrl,
+  getCurrentPlan,
+  ensureCurrentPlan
+} from '../../utils/sessionHelpers';
 
 const getBetweenHouseholdsRoutes = (router: Router) => {
   router.get(
     paths.HANDOVER_HOLIDAYS_GET_BETWEEN_HOUSEHOLDS,
     checkFormProgressFromConfig(FORM_STEPS.HANDOVER_HOLIDAYS_GET_BETWEEN_HOUSEHOLDS),
     (request, response) => {
+      const currentPlan = getCurrentPlan(request.session);
       const formValues = {
         [formFields.GET_BETWEEN_HOUSEHOLDS_DESCRIBE_ARRANGEMENT]:
-          request.session.handoverAndHolidays?.getBetweenHouseholds?.describeArrangement,
+          currentPlan?.handoverAndHolidays?.getBetweenHouseholds?.describeArrangement,
         [formFields.GET_BETWEEN_HOUSEHOLDS_WHO_WILL_COLLECT]:
-          request.session.handoverAndHolidays?.getBetweenHouseholds?.whoWillCollect,
-        [formFields.GET_BETWEEN_HOUSEHOLDS]: request.session.handoverAndHolidays?.getBetweenHouseholds?.how,
+          currentPlan?.handoverAndHolidays?.getBetweenHouseholds?.whoWillCollect,
+        [formFields.GET_BETWEEN_HOUSEHOLDS]: currentPlan?.handoverAndHolidays?.getBetweenHouseholds?.how,
         ...request.flash('formValues')?.[0],
       };
 
-      const { initialAdultName, secondaryAdultName } = request.session;
+      const { initialAdultName, secondaryAdultName } = currentPlan ?? {};
       const childrenNames = childrenReference(request);
 
       response.render('pages/handoverAndHolidays/getBetweenHouseholds', {
@@ -74,8 +80,9 @@ const getBetweenHouseholdsRoutes = (router: Router) => {
         [formFields.GET_BETWEEN_HOUSEHOLDS_WHO_WILL_COLLECT]: whoWillCollect,
       } = formData;
 
-      request.session.handoverAndHolidays = {
-        ...request.session.handoverAndHolidays,
+      const currentPlan = ensureCurrentPlan(request.session);
+      currentPlan.handoverAndHolidays = {
+        ...currentPlan.handoverAndHolidays,
         getBetweenHouseholds: {
           noDecisionRequired: false,
           how: howGetBetweenHouseholds,
@@ -94,8 +101,9 @@ const getBetweenHouseholdsRoutes = (router: Router) => {
     paths.HANDOVER_HOLIDAYS_GET_BETWEEN_HOUSEHOLDS_NOT_REQUIRED,
     checkFormProgressFromConfig(FORM_STEPS.HANDOVER_HOLIDAYS_GET_BETWEEN_HOUSEHOLDS),
     (request, response) => {
-      request.session.handoverAndHolidays = {
-        ...request.session.handoverAndHolidays,
+      const currentPlan = ensureCurrentPlan(request.session);
+      currentPlan.handoverAndHolidays = {
+        ...currentPlan.handoverAndHolidays,
         getBetweenHouseholds: {
           noDecisionRequired: true,
         },

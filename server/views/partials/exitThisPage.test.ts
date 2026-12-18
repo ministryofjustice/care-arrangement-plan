@@ -17,11 +17,15 @@ jest.mock('../../api/planService', () => ({
 const app = testAppSetup();
 
 const session: Partial<SessionData> = {
-  namesOfChildren: ['James', 'Rachel', 'Jack'],
-  numberOfChildren: 3,
-  initialAdultName: 'Bob',
-  secondaryAdultName: 'Sam',
-  livingAndVisiting: {
+  currentPlanId: 'plan-1',
+  plans: [{
+    arrangementId: 'anonymous',
+    planId: 'plan-1',
+    namesOfChildren: ['James', 'Rachel', 'Jack'],
+    numberOfChildren: 3,
+    initialAdultName: 'Bob',
+    secondaryAdultName: 'Sam',
+    livingAndVisiting: {
     mostlyLive: {
       where: 'other',
       describeArrangement: 'arrangement',
@@ -35,7 +39,7 @@ const session: Partial<SessionData> = {
       whichDays: { days: ['tuesday'] },
     },
   },
-  handoverAndHolidays: {
+    handoverAndHolidays: {
     getBetweenHouseholds: {
       noDecisionRequired: true,
     },
@@ -49,17 +53,17 @@ const session: Partial<SessionData> = {
       noDecisionRequired: true,
     },
   },
-  specialDays: {
+    specialDays: {
     whatWillHappen: {
       noDecisionRequired: true,
     },
   },
-  otherThings: {
+    otherThings: {
     whatOtherThingsMatter: {
       noDecisionRequired: true,
     },
   },
-  decisionMaking: {
+    decisionMaking: {
     planLastMinuteChanges: {
       noDecisionRequired: true,
     },
@@ -69,7 +73,8 @@ const session: Partial<SessionData> = {
     planReview: {
       months: 1,
     },
-  },
+  }
+  }]
 };
 
 const pagesIncludingExitThisPage = [
