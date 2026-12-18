@@ -6,7 +6,12 @@ import FORM_STEPS from '../../constants/formSteps';
 import paths from '../../constants/paths';
 import checkFormProgressFromConfig from '../../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../../utils/addCompletedStep';
-import { getBackUrl, getRedirectUrlAfterFormSubmit } from '../../utils/sessionHelpers';
+import {
+  getBackUrl,
+  getRedirectUrlAfterFormSubmit,
+  getCurrentPlan,
+  ensureCurrentPlan,
+} from '../../utils/sessionHelpers';
 
 type SessionWithActiveChild = Express.Request['session'] & {
   activeChild?: string;
@@ -18,7 +23,7 @@ const whatWillHappenRoutes = (router: Router) => {
     paths.SPECIAL_DAYS_WHAT_WILL_HAPPEN,
     checkFormProgressFromConfig(FORM_STEPS.SPECIAL_DAYS_WHAT_WILL_HAPPEN),
     (request, response) => {
-      const whatWillHappen = request.session.specialDays?.whatWillHappen;
+      const whatWillHappen = getCurrentPlan(request.session)?.specialDays?.whatWillHappen;
 
       const session = request.session as SessionWithActiveChild;
       const activeChild = session.activeChild;
@@ -65,8 +70,9 @@ const whatWillHappenRoutes = (router: Router) => {
         return response.redirect(paths.SPECIAL_DAYS_WHAT_WILL_HAPPEN);
       }
 
-      request.session.specialDays = {
-        ...request.session.specialDays,
+      const currentPlan = ensureCurrentPlan(request.session);
+      currentPlan.specialDays = {
+        ...currentPlan.specialDays,
         whatWillHappen: {
           noDecisionRequired: false,
           answer: formData[formFields.SPECIAL_DAYS],
@@ -83,8 +89,9 @@ const whatWillHappenRoutes = (router: Router) => {
     paths.SPECIAL_DAYS_WHAT_WILL_HAPPEN_NOT_REQUIRED,
     checkFormProgressFromConfig(FORM_STEPS.SPECIAL_DAYS_WHAT_WILL_HAPPEN),
     (request, response) => {
-      request.session.specialDays = {
-        ...request.session.specialDays,
+      const currentPlan = ensureCurrentPlan(request.session);
+      currentPlan.specialDays = {
+        ...currentPlan.specialDays,
         whatWillHappen: {
           noDecisionRequired: true,
         },

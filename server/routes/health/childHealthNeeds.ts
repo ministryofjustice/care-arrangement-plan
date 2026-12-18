@@ -6,14 +6,20 @@ import FORM_STEPS from '../../constants/formSteps';
 import paths from '../../constants/paths';
 import checkFormProgressFromConfig from '../../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../../utils/addCompletedStep';
-import { childrenReference, getBackUrl, getRedirectUrlAfterFormSubmit } from '../../utils/sessionHelpers';
+import {
+  childrenReference,
+  getBackUrl,
+  getRedirectUrlAfterFormSubmit,
+  getCurrentPlan,
+  ensureCurrentPlan
+} from '../../utils/sessionHelpers';
 
 const childHealthNeedsRoutes = (router: Router) => {
   router.get(paths.CHILD_HEALTH_NEEDS, checkFormProgressFromConfig(FORM_STEPS.CHILD_HEALTH_NEEDS), (request, response) => {
     const errors = request.flash('errors');
     const childName = childrenReference(request);
     const formValues = {
-      [formFields.CHILD_HEALTH_NEEDS_DESCRIPTION]: request.session.childHealth?.childHealthNeeds?.description,
+      [formFields.CHILD_HEALTH_NEEDS_DESCRIPTION]: getCurrentPlan(request.session)?.childHealth?.childHealthNeeds?.description,
       ...request.flash('formValues')?.[0],
     };
 
@@ -33,8 +39,9 @@ const childHealthNeedsRoutes = (router: Router) => {
         return next();
       }
 
-      request.session.childHealth = {
-        ...request.session.childHealth,
+      const currentPlan = ensureCurrentPlan(request.session);
+      currentPlan.childHealth = {
+        ...currentPlan.childHealth,
         childHealthNeeds: {
           noDecisionRequired: true,
         },
@@ -61,8 +68,9 @@ const childHealthNeedsRoutes = (router: Router) => {
         return response.redirect(paths.CHILD_HEALTH_NEEDS);
       }
 
-      request.session.childHealth = {
-        ...request.session.childHealth,
+      const currentPlan = ensureCurrentPlan(request.session);
+      currentPlan.childHealth = {
+        ...currentPlan.childHealth,
         childHealthNeeds: {
           noDecisionRequired: false,
           description: formData[formFields.CHILD_HEALTH_NEEDS_DESCRIPTION],

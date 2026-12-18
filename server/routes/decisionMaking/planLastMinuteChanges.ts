@@ -7,11 +7,15 @@ import FORM_STEPS from '../../constants/formSteps';
 import paths from '../../constants/paths';
 import checkFormProgressFromConfig  from '../../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../../utils/addCompletedStep';
-import { getBackUrl } from '../../utils/sessionHelpers';
+import {
+  getBackUrl,
+  getCurrentPlan,
+  ensureCurrentPlan
+} from '../../utils/sessionHelpers';
 
 const planLastMinuteChangesRoutes = (router: Router) => {
   router.get(paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES, checkFormProgressFromConfig(FORM_STEPS.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES), (request, response) => {
-    const planLastMinuteChanges = request.session.decisionMaking?.planLastMinuteChanges;
+    const planLastMinuteChanges = getCurrentPlan(request.session)?.decisionMaking?.planLastMinuteChanges;
 
     const formValues = {
       [formFields.PLAN_LAST_MINUTE_CHANGES]: planLastMinuteChanges?.options,
@@ -64,8 +68,9 @@ const planLastMinuteChangesRoutes = (router: Router) => {
         [formFields.PLAN_LAST_MINUTE_CHANGES_DESCRIBE_ARRANGEMENT]: describeArrangement,
       } = formData;
 
-      request.session.decisionMaking = {
-        ...request.session.decisionMaking,
+      const currentPlan = ensureCurrentPlan(request.session);
+      currentPlan.decisionMaking = {
+        ...currentPlan.decisionMaking,
         planLastMinuteChanges: {
           noDecisionRequired: false,
           options,
@@ -78,8 +83,9 @@ const planLastMinuteChangesRoutes = (router: Router) => {
   );
 
   router.post(paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES_NOT_REQUIRED, checkFormProgressFromConfig(FORM_STEPS.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES), (request, response) => {
-    request.session.decisionMaking = {
-      ...request.session.decisionMaking,
+    const currentPlan = ensureCurrentPlan(request.session);
+    currentPlan.decisionMaking = {
+      ...currentPlan.decisionMaking,
       planLastMinuteChanges: {
         noDecisionRequired: true,
       },

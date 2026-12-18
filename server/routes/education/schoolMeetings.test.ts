@@ -9,6 +9,7 @@ import paths from '../../constants/paths';
 import setUpWebRequestParsing from '../../middleware/setupRequestParsing';
 import testAppSetup from '../../test-utils/testAppSetup';
 import { flashFormValues, flashMock, flashMockErrors, sessionMock } from '../../test-utils/testMocks';
+import { getCurrentPlan, ensureCurrentPlan } from '../../utils/sessionHelpers';
 
 import schoolMeetingsRoutes from './schoolMeetings';
 
@@ -36,7 +37,7 @@ const pagesApp = testAppSetup();
 describe(`${paths.EDUCATION_SCHOOL_MEETINGS} page`, () => {
   describe('GET', () => {
     it('should render the school meetings page', async () => {
-      sessionMock.namesOfChildren = ['Alex'];
+      ensureCurrentPlan(sessionMock).namesOfChildren = ['Alex'];
 
       const response = await request(pagesApp).get(paths.EDUCATION_SCHOOL_MEETINGS).expect('Content-Type', /html/);
       const dom = new JSDOM(response.text);
@@ -49,8 +50,8 @@ describe(`${paths.EDUCATION_SCHOOL_MEETINGS} page`, () => {
     });
 
     it('should render a previously saved answer', async () => {
-      sessionMock.namesOfChildren = ['Alex'];
-      sessionMock.education = {
+      ensureCurrentPlan(sessionMock).namesOfChildren = ['Alex'];
+      ensureCurrentPlan(sessionMock).education = {
         schoolMeetings: {
           noDecisionRequired: false,
           options: ['carer'],
@@ -64,7 +65,7 @@ describe(`${paths.EDUCATION_SCHOOL_MEETINGS} page`, () => {
 
     it('should render a saved arrangement description', async () => {
       const describeArrangement = 'A grandparent will attend';
-      sessionMock.education = {
+      ensureCurrentPlan(sessionMock).education = {
         schoolMeetings: {
           noDecisionRequired: false,
           options: ['anotherArrangement'],
@@ -98,7 +99,7 @@ describe(`${paths.EDUCATION_SCHOOL_MEETINGS} page`, () => {
     });
 
     it('should prefer flashed answers over the saved answer', async () => {
-      sessionMock.education = {
+      ensureCurrentPlan(sessionMock).education = {
         schoolMeetings: {
           noDecisionRequired: false,
           options: ['parent'],
@@ -123,7 +124,7 @@ describe(`${paths.EDUCATION_SCHOOL_MEETINGS} page`, () => {
 
 describe(paths.EDUCATION_SCHOOL_MEETINGS, () => {
   beforeEach(() => {
-    sessionMock.education = {};
+    ensureCurrentPlan(sessionMock).education = {};
   });
 
   describe('POST', () => {
@@ -143,8 +144,8 @@ describe(paths.EDUCATION_SCHOOL_MEETINGS, () => {
         ]),
       );
       expect(flashMock).toHaveBeenCalledWith('formValues', expect.any(Object));
-      expect(sessionMock.completedSteps).toBeUndefined();
-      expect(sessionMock.education?.schoolMeetings).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.education?.schoolMeetings).toBeUndefined();
     });
 
     it('should reload the page when another arrangement has no description', async () => {
@@ -163,7 +164,7 @@ describe(paths.EDUCATION_SCHOOL_MEETINGS, () => {
           }),
         ]),
       );
-      expect(sessionMock.completedSteps).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toBeUndefined();
     });
 
     it('should reload the page when the description is only whitespace', async () => {
@@ -176,14 +177,14 @@ describe(paths.EDUCATION_SCHOOL_MEETINGS, () => {
         .expect(302)
         .expect('location', paths.EDUCATION_SCHOOL_MEETINGS);
 
-      expect(sessionMock.education?.schoolMeetings).toBeUndefined();
-      expect(sessionMock.completedSteps).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.education?.schoolMeetings).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toBeUndefined();
     });
 
     it.each(['parent', 'otherParent', 'bothParents', 'carer'] as const)(
       'should save %s and return to the task list',
       async (option) => {
-        sessionMock.education = { shareInformation: { noDecisionRequired: true } };
+        ensureCurrentPlan(sessionMock).education = { shareInformation: { noDecisionRequired: true } };
 
         await request(app)
           .post(paths.EDUCATION_SCHOOL_MEETINGS)
@@ -191,7 +192,7 @@ describe(paths.EDUCATION_SCHOOL_MEETINGS, () => {
           .expect(302)
           .expect('location', paths.TASK_LIST);
 
-        expect(sessionMock.education).toEqual({
+        expect(getCurrentPlan(sessionMock)?.education).toEqual({
           shareInformation: { noDecisionRequired: true },
           schoolMeetings: {
             noDecisionRequired: false,
@@ -199,7 +200,7 @@ describe(paths.EDUCATION_SCHOOL_MEETINGS, () => {
             describeArrangement: undefined,
           },
         });
-        expect(sessionMock.completedSteps).toEqual([FORM_STEPS.EDUCATION_SCHOOL_MEETINGS]);
+        expect(getCurrentPlan(sessionMock)?.completedSteps).toEqual([FORM_STEPS.EDUCATION_SCHOOL_MEETINGS]);
       },
     );
 
@@ -213,7 +214,7 @@ describe(paths.EDUCATION_SCHOOL_MEETINGS, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(sessionMock.education?.schoolMeetings).toEqual({
+      expect(getCurrentPlan(sessionMock)?.education?.schoolMeetings).toEqual({
         noDecisionRequired: false,
         options: ['anotherArrangement'],
         describeArrangement: 'A grandparent attends parents evening',
@@ -221,7 +222,7 @@ describe(paths.EDUCATION_SCHOOL_MEETINGS, () => {
     });
 
     it('should clear a previous description when a standard option is selected', async () => {
-      sessionMock.education = {
+      ensureCurrentPlan(sessionMock).education = {
         schoolMeetings: {
           noDecisionRequired: true,
           options: ['anotherArrangement'],
@@ -235,7 +236,7 @@ describe(paths.EDUCATION_SCHOOL_MEETINGS, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(sessionMock.education?.schoolMeetings).toEqual({
+      expect(getCurrentPlan(sessionMock)?.education?.schoolMeetings).toEqual({
         noDecisionRequired: false,
         options: ['carer'],
         describeArrangement: undefined,
@@ -253,7 +254,7 @@ describe(paths.EDUCATION_SCHOOL_MEETINGS, () => {
     });
 
     it('should not record the completed step twice', async () => {
-      sessionMock.completedSteps = [FORM_STEPS.EDUCATION_SCHOOL_MEETINGS];
+      ensureCurrentPlan(sessionMock).completedSteps = [FORM_STEPS.EDUCATION_SCHOOL_MEETINGS];
 
       await request(app)
         .post(paths.EDUCATION_SCHOOL_MEETINGS)
@@ -261,7 +262,7 @@ describe(paths.EDUCATION_SCHOOL_MEETINGS, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(sessionMock.completedSteps).toEqual([FORM_STEPS.EDUCATION_SCHOOL_MEETINGS]);
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toEqual([FORM_STEPS.EDUCATION_SCHOOL_MEETINGS]);
     });
 
     it('should keep validating when skip is not true', async () => {
@@ -271,7 +272,7 @@ describe(paths.EDUCATION_SCHOOL_MEETINGS, () => {
         .expect(302)
         .expect('location', paths.EDUCATION_SCHOOL_MEETINGS);
 
-      expect(sessionMock.completedSteps).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toBeUndefined();
     });
   });
 
@@ -283,23 +284,23 @@ describe(paths.EDUCATION_SCHOOL_MEETINGS, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(sessionMock.education?.schoolMeetings).toEqual({
+      expect(getCurrentPlan(sessionMock)?.education?.schoolMeetings).toEqual({
         noDecisionRequired: true,
         options: undefined,
         describeArrangement: undefined,
       });
-      expect(sessionMock.completedSteps).toEqual([FORM_STEPS.EDUCATION_SCHOOL_MEETINGS]);
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toEqual([FORM_STEPS.EDUCATION_SCHOOL_MEETINGS]);
     });
 
     it('should replace a saved answer when the question is skipped', async () => {
-      sessionMock.education = {
+      ensureCurrentPlan(sessionMock).education = {
         schoolMeetings: {
           noDecisionRequired: false,
           options: ['parent'],
           describeArrangement: 'Old arrangement',
         },
       };
-      sessionMock.completedSteps = [FORM_STEPS.EDUCATION_SCHOOL_MEETINGS];
+      ensureCurrentPlan(sessionMock).completedSteps = [FORM_STEPS.EDUCATION_SCHOOL_MEETINGS];
 
       await request(app)
         .post(paths.EDUCATION_SCHOOL_MEETINGS)
@@ -310,12 +311,12 @@ describe(paths.EDUCATION_SCHOOL_MEETINGS, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(sessionMock.education?.schoolMeetings).toEqual({
+      expect(getCurrentPlan(sessionMock)?.education?.schoolMeetings).toEqual({
         noDecisionRequired: true,
         options: undefined,
         describeArrangement: undefined,
       });
-      expect(sessionMock.completedSteps).toEqual([FORM_STEPS.EDUCATION_SCHOOL_MEETINGS]);
+      expect(getCurrentPlan(sessionMock)?.completedSteps).toEqual([FORM_STEPS.EDUCATION_SCHOOL_MEETINGS]);
     });
   });
 });

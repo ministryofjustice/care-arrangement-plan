@@ -5,6 +5,7 @@ import formFields from '../../constants/formFields';
 import paths from '../../constants/paths';
 import testAppSetup from '../../test-utils/testAppSetup';
 import { flashFormValues, flashMock, flashMockErrors, sessionMock } from '../../test-utils/testMocks';
+import { getCurrentPlan, ensureCurrentPlan } from '../../utils/sessionHelpers';
 
 const app = testAppSetup();
 
@@ -71,7 +72,7 @@ describe(paths.DECISION_MAKING_PLAN_REVIEW, () => {
         },
       ]);
 
-      sessionMock.decisionMaking = {
+      ensureCurrentPlan(sessionMock).decisionMaking = {
         planReview: {
           months: 6,
         },
@@ -92,7 +93,7 @@ describe(paths.DECISION_MAKING_PLAN_REVIEW, () => {
         },
       ]);
 
-      sessionMock.decisionMaking = {
+      ensureCurrentPlan(sessionMock).decisionMaking = {
         planReview: {
           years: 6,
         },
@@ -105,7 +106,7 @@ describe(paths.DECISION_MAKING_PLAN_REVIEW, () => {
     });
     it('should render previous month correctly', async () => {
       const testValue = 4;
-      sessionMock.decisionMaking = {
+      ensureCurrentPlan(sessionMock).decisionMaking = {
         planReview: {
           months: testValue,
         },
@@ -119,7 +120,7 @@ describe(paths.DECISION_MAKING_PLAN_REVIEW, () => {
 
     it('should render previous year correctly', async () => {
       const testValue = 4;
-      sessionMock.decisionMaking = {
+      ensureCurrentPlan(sessionMock).decisionMaking = {
         planReview: {
           years: testValue,
         },
@@ -227,7 +228,7 @@ describe(paths.DECISION_MAKING_PLAN_REVIEW, () => {
 
     it('should treat 0 as empty and pass when only the other field has a value (months=5, years=0)', async () => {
       const initialDecisionMaking = { planLongTermNotice: { noDecisionRequired: true } };
-      sessionMock.decisionMaking = initialDecisionMaking;
+      ensureCurrentPlan(sessionMock).decisionMaking = initialDecisionMaking;
 
       await request(app)
         .post(paths.DECISION_MAKING_PLAN_REVIEW)
@@ -238,7 +239,7 @@ describe(paths.DECISION_MAKING_PLAN_REVIEW, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(sessionMock.decisionMaking).toEqual({
+      expect(getCurrentPlan(sessionMock)?.decisionMaking).toEqual({
         ...initialDecisionMaking,
         planReview: {
           months: 5,
@@ -249,7 +250,7 @@ describe(paths.DECISION_MAKING_PLAN_REVIEW, () => {
 
     it('should treat 0 as empty and pass when only the other field has a value (months=0, years=5)', async () => {
       const initialDecisionMaking = { planLongTermNotice: { noDecisionRequired: true } };
-      sessionMock.decisionMaking = initialDecisionMaking;
+      ensureCurrentPlan(sessionMock).decisionMaking = initialDecisionMaking;
 
       await request(app)
         .post(paths.DECISION_MAKING_PLAN_REVIEW)
@@ -260,7 +261,7 @@ describe(paths.DECISION_MAKING_PLAN_REVIEW, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(sessionMock.decisionMaking).toEqual({
+      expect(getCurrentPlan(sessionMock)?.decisionMaking).toEqual({
         ...initialDecisionMaking,
         planReview: {
           months: undefined,
@@ -299,7 +300,7 @@ describe(paths.DECISION_MAKING_PLAN_REVIEW, () => {
 
     it(`should redirect to ${paths.TASK_LIST} when the month is entered and set values in the session`, async () => {
       const initialDecisionMaking = { planLongTermNotice: { noDecisionRequired: true } };
-      sessionMock.decisionMaking = initialDecisionMaking;
+      ensureCurrentPlan(sessionMock).decisionMaking = initialDecisionMaking;
       const months = 4;
 
       await request(app)
@@ -310,7 +311,7 @@ describe(paths.DECISION_MAKING_PLAN_REVIEW, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(sessionMock.decisionMaking).toEqual({
+      expect(getCurrentPlan(sessionMock)?.decisionMaking).toEqual({
         ...initialDecisionMaking,
         planReview: {
           months,
@@ -320,7 +321,7 @@ describe(paths.DECISION_MAKING_PLAN_REVIEW, () => {
 
     it(`should redirect to ${paths.TASK_LIST} when the year is entered and set values in the session`, async () => {
       const initialDecisionMaking = { planLongTermNotice: { noDecisionRequired: true } };
-      sessionMock.decisionMaking = initialDecisionMaking;
+      ensureCurrentPlan(sessionMock).decisionMaking = initialDecisionMaking;
       const years = 4;
 
       await request(app)
@@ -331,7 +332,7 @@ describe(paths.DECISION_MAKING_PLAN_REVIEW, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(sessionMock.decisionMaking).toEqual({
+      expect(getCurrentPlan(sessionMock)?.decisionMaking).toEqual({
         ...initialDecisionMaking,
         planReview: {
           years,

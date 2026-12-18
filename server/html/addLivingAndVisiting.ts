@@ -8,7 +8,10 @@ import {
   willDaytimeVisitsHappen,
   whichDaysDaytimeVisits,
 } from '../utils/formattedAnswersForPdf';
-import { parentNotMostlyLivedWith } from '../utils/sessionHelpers';
+import {
+  parentNotMostlyLivedWith,
+  getCurrentPlan
+} from '../utils/sessionHelpers';
 
 import addAnswer from './addAnswer';
 
@@ -37,7 +40,7 @@ const addWhichSchedule = (request: Request): string => {
 };
 
 const addWillOvernightsHappen = (request: Request): string => {
-  const adult = parentNotMostlyLivedWith(request.session);
+  const adult = parentNotMostlyLivedWith(getCurrentPlan(request.session));
 
   return addAnswer(
     undefined,
@@ -51,6 +54,8 @@ const addWillOvernightsHappen = (request: Request): string => {
 };
 
 const addWhichDaysOvernight = (request: Request): string => {
+  const adult = parentNotMostlyLivedWith(getCurrentPlan(request.session));
+
   return addAnswer(
     undefined,
     undefined,
@@ -58,17 +63,19 @@ const addWhichDaysOvernight = (request: Request): string => {
     undefined,
     whichDaysOvernight(request),
     request.__('sharePlan.yourProposedPlan.doNotAgree.livingAndVisiting.whichDaysOvernight', {
-      adult: parentNotMostlyLivedWith(request.session),
+      adult,
     }),
     request,
   );
 };
 
 const addWillDaytimeVisitsHappen = (request: Request): string => {
+  const adult = parentNotMostlyLivedWith(getCurrentPlan(request.session));
+
   return addAnswer(
     undefined,
     undefined,
-    request.__('livingAndVisiting.willDaytimeVisitsHappen.title', { adult: parentNotMostlyLivedWith(request.session) }),
+    request.__('livingAndVisiting.willDaytimeVisitsHappen.title', { adult }),
     undefined,
     willDaytimeVisitsHappen(request),
     request.__('sharePlan.yourProposedPlan.doNotAgree.livingAndVisiting.willDaytimeVisitsHappen'),
@@ -89,7 +96,7 @@ const addWhichDaysDaytimeVisits = (request: Request): string => {
 };
 
 const addLivingAndVisiting = (request: Request): string => {
-  const where = request.session.livingAndVisiting?.mostlyLive?.where;
+  const where = getCurrentPlan(request.session)?.livingAndVisiting?.mostlyLive?.where;
   const answers = [addMostlyLive(request)];
 
   if (where === 'split') {

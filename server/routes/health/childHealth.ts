@@ -7,16 +7,22 @@ import FORM_STEPS from '../../constants/formSteps';
 import paths from '../../constants/paths';
 import checkFormProgressFromConfig from '../../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../../utils/addCompletedStep';
-import { childrenReference, getBackUrl } from '../../utils/sessionHelpers';
+import {
+  childrenReference,
+  getBackUrl,
+  getCurrentPlan,
+  ensureCurrentPlan
+} from '../../utils/sessionHelpers';
 
 const childHealthRoutes = (router: Router) => {
   router.get(paths.CHILD_HEALTH, checkFormProgressFromConfig(FORM_STEPS.CHILD_HEALTH), (request, response) => {
     const errors = request.flash('errors');
     const childName = childrenReference(request);
+    const currentPlan = getCurrentPlan(request.session);
     const formValues = {
-      [formFields.CHILD_HEALTH_OPTION]: request.session.childHealth?.routineDecisions?.options?.[0],
+      [formFields.CHILD_HEALTH_OPTION]: currentPlan?.childHealth?.routineDecisions?.options?.[0],
       [formFields.CHILD_HEALTH_DESCRIBE_ARRANGEMENT]:
-        request.session.childHealth?.routineDecisions?.describeArrangement,
+        currentPlan?.childHealth?.routineDecisions?.describeArrangement,
       ...request.flash('formValues')?.[0],
     };
 
@@ -36,10 +42,11 @@ const childHealthRoutes = (router: Router) => {
         return next();
       }
 
-      request.session.childHealth = {
-        ...request.session.childHealth,
+      const currentPlan = ensureCurrentPlan(request.session);
+      currentPlan.childHealth = {
+        ...currentPlan.childHealth,
         routineDecisions: {
-          ...request.session.childHealth?.routineDecisions,
+          ...currentPlan.childHealth?.routineDecisions,
           noDecisionRequired: true,
           options: undefined,
           describeArrangement: undefined,
@@ -77,10 +84,11 @@ const childHealthRoutes = (router: Router) => {
         [formFields.CHILD_HEALTH_DESCRIBE_ARRANGEMENT]: describeArrangement,
       } = formData;
 
-      request.session.childHealth = {
-        ...request.session.childHealth,
+      const currentPlan = ensureCurrentPlan(request.session);
+      currentPlan.childHealth = {
+        ...currentPlan.childHealth,
         routineDecisions: {
-          ...request.session.childHealth?.routineDecisions,
+          ...currentPlan.childHealth?.routineDecisions,
           noDecisionRequired: false,
           options: [option],
           describeArrangement: option === 'anotherArrangement' ? describeArrangement : undefined,

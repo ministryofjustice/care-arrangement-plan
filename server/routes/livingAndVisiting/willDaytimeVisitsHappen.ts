@@ -8,16 +8,23 @@ import paths from '../../constants/paths';
 import checkFormProgressFromConfig  from '../../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../../utils/addCompletedStep';
 import { convertBooleanValueToRadioButtonValue } from '../../utils/formValueUtils';
-import { parentNotMostlyLivedWith, getBackUrl, getRedirectUrlAfterFormSubmit } from '../../utils/sessionHelpers';
+import {
+  parentNotMostlyLivedWith,
+  getBackUrl,
+  getRedirectUrlAfterFormSubmit,
+  getCurrentPlan,
+  ensureCurrentPlan
+} from '../../utils/sessionHelpers';
 
 const willDaytimeVisitsHappenRoutes = (router: Router) => {
   router.get(paths.LIVING_VISITING_WILL_DAYTIME_VISITS_HAPPEN, checkFormProgressFromConfig(FORM_STEPS.LIVING_VISITING_WILL_DAYTIME_VISITS_HAPPEN), (request, response) => {
-    const { livingAndVisiting } = request.session;
+    const currentPlan = getCurrentPlan(request.session);
+    const { livingAndVisiting } = currentPlan ?? {};
 
     response.render('pages/livingAndVisiting/willDaytimeVisitsHappen', {
       errors: request.flash('errors'),
       title: request.__('livingAndVisiting.willDaytimeVisitsHappen.title', {
-        adult: parentNotMostlyLivedWith(request.session),
+        adult: parentNotMostlyLivedWith(currentPlan),
       }),
       backLinkHref: getBackUrl(request.session, paths.LIVING_VISITING_WILL_OVERNIGHTS_HAPPEN),
       formValues: {
@@ -48,9 +55,10 @@ const willDaytimeVisitsHappenRoutes = (router: Router) => {
 
       const willDaytimeVisitsHappen = formData[formFields.WILL_DAYTIME_VISITS_HAPPEN] === 'Yes';
 
-      if (request.session.livingAndVisiting?.daytimeVisits?.willHappen !== willDaytimeVisitsHappen) {
-        request.session.livingAndVisiting = {
-          ...request.session.livingAndVisiting,
+      const currentPlan = ensureCurrentPlan(request.session);
+      if (currentPlan.livingAndVisiting?.daytimeVisits?.willHappen !== willDaytimeVisitsHappen) {
+        currentPlan.livingAndVisiting = {
+          ...currentPlan.livingAndVisiting,
           daytimeVisits: {
             willHappen: willDaytimeVisitsHappen,
           },

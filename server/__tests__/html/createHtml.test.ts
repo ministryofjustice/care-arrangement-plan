@@ -3,7 +3,6 @@ import path from 'path';
 
 import request from 'supertest';
 
-import { CAPSession } from '../../@types/session';
 import paths from '../../constants/paths';
 import testAppSetup from '../../test-utils/testAppSetup';
 import { sessionMock } from '../../test-utils/testMocks';
@@ -47,7 +46,9 @@ const app = testAppSetup();
 
 describe('createHtml', () => {
   beforeEach(() => {
-    Object.keys(sessionMock).forEach((key: keyof CAPSession) => delete sessionMock[key]);
+    Object.keys(sessionMock).forEach((key) => {
+      delete sessionMock[key as keyof typeof sessionMock];
+    });
   });
 
   test('generates and saves an HTML preview', async () => {

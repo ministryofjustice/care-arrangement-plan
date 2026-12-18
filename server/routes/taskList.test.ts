@@ -5,6 +5,7 @@ import request from 'supertest';
 import paths from '../constants/paths';
 import testAppSetup from '../test-utils/testAppSetup';
 import { sessionMock } from '../test-utils/testMocks';
+import { getCurrentPlan, ensureCurrentPlan } from '../utils/sessionHelpers';
 
 const app = testAppSetup();
 
@@ -17,14 +18,18 @@ const expectContinueButtonHidden = (document: Document) => {
 };
 
 const session: Partial<SessionData> = {
-  namesOfChildren: ['James', 'Rachel', 'Jack'],
-  livingAndVisiting: {
+  currentPlanId: 'plan-1',
+  plans: [{
+    arrangementId: 'anonymous',
+    planId: 'plan-1',
+    namesOfChildren: ['James', 'Rachel', 'Jack'],
+    livingAndVisiting: {
     mostlyLive: {
       where: 'other',
       describeArrangement: 'arrangement',
     },
   },
-  handoverAndHolidays: {
+    handoverAndHolidays: {
     getBetweenHouseholds: {
       noDecisionRequired: true,
     },
@@ -47,17 +52,17 @@ const session: Partial<SessionData> = {
       noDecisionRequired: true,
     },
   },
-  specialDays: {
+    specialDays: {
     whatWillHappen: {
       noDecisionRequired: true,
     },
   },
-  otherThings: {
+    otherThings: {
     whatOtherThingsMatter: {
       noDecisionRequired: true,
     },
   },
-  decisionMaking: {
+    decisionMaking: {
     rulesAndBehaviour: {
       noDecisionRequired: false,
       answer: 'Agree on consistent routines and boundaries.',
@@ -72,7 +77,7 @@ const session: Partial<SessionData> = {
       months: 1,
     },
   },
-  childHealth: {
+    childHealth: {
     routineDecisions: {
       noDecisionRequired: false,
       options: ['bothParents'],
@@ -82,7 +87,7 @@ const session: Partial<SessionData> = {
       description: 'Regular check-ups',
     },
   },
-  education: {
+    education: {
     shareInformation: {
       noDecisionRequired: false,
       options: ['bothParents'],
@@ -95,7 +100,8 @@ const session: Partial<SessionData> = {
       noDecisionRequired: false,
       options: ['bothParents'],
     },
-  },
+  }
+  }]
 };
 
 describe(`GET ${paths.TASK_LIST}`, () => {
@@ -121,9 +127,9 @@ describe(`GET ${paths.TASK_LIST}`, () => {
   });
 
   it('should show travel questions as incomplete until they are answered', async () => {
-    delete sessionMock.handoverAndHolidays?.travelAbroad;
-    delete sessionMock.handoverAndHolidays?.travelDocuments;
-    delete sessionMock.handoverAndHolidays?.travelInformation;
+    delete getCurrentPlan(sessionMock)?.handoverAndHolidays?.travelAbroad;
+    delete getCurrentPlan(sessionMock)?.handoverAndHolidays?.travelDocuments;
+    delete getCurrentPlan(sessionMock)?.handoverAndHolidays?.travelInformation;
 
     const dom = new JSDOM((await request(app).get(paths.TASK_LIST)).text);
 
@@ -153,7 +159,7 @@ describe(`GET ${paths.TASK_LIST}`, () => {
   });
 
   it('should not render the continue button if the where will the children mostly live section is not filled out', async () => {
-    sessionMock.livingAndVisiting = null;
+    ensureCurrentPlan(sessionMock).livingAndVisiting = null;
 
     const response = await request(app).get(paths.TASK_LIST).expect('Content-Type', /html/);
 
@@ -163,7 +169,7 @@ describe(`GET ${paths.TASK_LIST}`, () => {
   });
 
   it('should not render the continue button if the get between households section is not filled out', async () => {
-    sessionMock.handoverAndHolidays.getBetweenHouseholds = null;
+    ensureCurrentPlan(sessionMock).handoverAndHolidays.getBetweenHouseholds = null;
 
     const response = await request(app).get(paths.TASK_LIST).expect('Content-Type', /html/);
 
@@ -173,7 +179,7 @@ describe(`GET ${paths.TASK_LIST}`, () => {
   });
 
   it('should not render the continue button if the where handover section is not filled out', async () => {
-    sessionMock.handoverAndHolidays.whereHandover = null;
+    ensureCurrentPlan(sessionMock).handoverAndHolidays.whereHandover = null;
 
     const response = await request(app).get(paths.TASK_LIST).expect('Content-Type', /html/);
 
@@ -183,7 +189,7 @@ describe(`GET ${paths.TASK_LIST}`, () => {
   });
 
   it('should not render the continue button if the will change during school holidays section is not filled out', async () => {
-    sessionMock.handoverAndHolidays.willChangeDuringSchoolHolidays = null;
+    ensureCurrentPlan(sessionMock).handoverAndHolidays.willChangeDuringSchoolHolidays = null;
 
     const response = await request(app).get(paths.TASK_LIST).expect('Content-Type', /html/);
 
@@ -193,7 +199,7 @@ describe(`GET ${paths.TASK_LIST}`, () => {
   });
 
   it('should not render the continue button if the items for changeover section is not filled out', async () => {
-    sessionMock.handoverAndHolidays.itemsForChangeover = null;
+    ensureCurrentPlan(sessionMock).handoverAndHolidays.itemsForChangeover = null;
 
     const response = await request(app).get(paths.TASK_LIST).expect('Content-Type', /html/);
 
@@ -203,7 +209,7 @@ describe(`GET ${paths.TASK_LIST}`, () => {
   });
 
   it('should not render the continue button if the what will happen section is not filled out', async () => {
-    sessionMock.specialDays = null;
+    ensureCurrentPlan(sessionMock).specialDays = null;
 
     const response = await request(app).get(paths.TASK_LIST).expect('Content-Type', /html/);
 
@@ -213,7 +219,7 @@ describe(`GET ${paths.TASK_LIST}`, () => {
   });
 
   it('should not render the continue button if the what other things matter section is not filled out', async () => {
-    sessionMock.otherThings = null;
+    ensureCurrentPlan(sessionMock).otherThings = null;
 
     const response = await request(app).get(paths.TASK_LIST).expect('Content-Type', /html/);
 
@@ -223,7 +229,7 @@ describe(`GET ${paths.TASK_LIST}`, () => {
   });
 
   it('should keep last-minute changes locked until rules and behaviour is answered', async () => {
-    sessionMock.decisionMaking = {};
+    ensureCurrentPlan(sessionMock).decisionMaking = {};
 
     const response = await request(app).get(paths.TASK_LIST).expect('Content-Type', /html/);
 
@@ -233,7 +239,7 @@ describe(`GET ${paths.TASK_LIST}`, () => {
   });
 
   it('should link last-minute changes after rules and behaviour is answered', async () => {
-    sessionMock.decisionMaking = {
+    ensureCurrentPlan(sessionMock).decisionMaking = {
       rulesAndBehaviour: { noDecisionRequired: true },
     };
 
@@ -245,7 +251,7 @@ describe(`GET ${paths.TASK_LIST}`, () => {
   });
 
   it('should not render the continue button if the decision making section is not filled out', async () => {
-    sessionMock.decisionMaking = null;
+    ensureCurrentPlan(sessionMock).decisionMaking = null;
 
     const response = await request(app).get(paths.TASK_LIST).expect('Content-Type', /html/);
 
@@ -255,7 +261,7 @@ describe(`GET ${paths.TASK_LIST}`, () => {
   });
 
   it('should not render the continue button if the plan last minute changes section is not filled out', async () => {
-    sessionMock.decisionMaking.planLastMinuteChanges = null;
+    ensureCurrentPlan(sessionMock).decisionMaking.planLastMinuteChanges = null;
 
     const response = await request(app).get(paths.TASK_LIST).expect('Content-Type', /html/);
 
@@ -265,7 +271,7 @@ describe(`GET ${paths.TASK_LIST}`, () => {
   });
 
   it('should not render the continue button if the plan long term notice section is not filled out', async () => {
-    sessionMock.decisionMaking.planLongTermNotice = null;
+    ensureCurrentPlan(sessionMock).decisionMaking.planLongTermNotice = null;
 
     const response = await request(app).get(paths.TASK_LIST).expect('Content-Type', /html/);
 
@@ -275,7 +281,7 @@ describe(`GET ${paths.TASK_LIST}`, () => {
   });
 
   it('should not render the continue button if routine health decisions are not filled out', async () => {
-    sessionMock.childHealth = null;
+    ensureCurrentPlan(sessionMock).childHealth = null;
 
     const response = await request(app).get(paths.TASK_LIST).expect('Content-Type', /html/);
 
@@ -285,7 +291,7 @@ describe(`GET ${paths.TASK_LIST}`, () => {
   });
 
   it('should keep later education tasks locked until school information sharing is answered', async () => {
-    sessionMock.education = {};
+    ensureCurrentPlan(sessionMock).education = {};
 
     const response = await request(app).get(paths.TASK_LIST).expect('Content-Type', /html/);
 
@@ -296,7 +302,7 @@ describe(`GET ${paths.TASK_LIST}`, () => {
   });
 
   it('should link later education tasks after school information sharing is answered', async () => {
-    sessionMock.education.shareInformation = { noDecisionRequired: true };
+    ensureCurrentPlan(sessionMock).education.shareInformation = { noDecisionRequired: true };
 
     const response = await request(app).get(paths.TASK_LIST).expect('Content-Type', /html/);
 
@@ -305,7 +311,7 @@ describe(`GET ${paths.TASK_LIST}`, () => {
   });
 
   it('should not render the continue button if school information sharing is not filled out', async () => {
-    sessionMock.education.shareInformation = null;
+    ensureCurrentPlan(sessionMock).education.shareInformation = null;
 
     const response = await request(app).get(paths.TASK_LIST).expect('Content-Type', /html/);
 
@@ -315,7 +321,7 @@ describe(`GET ${paths.TASK_LIST}`, () => {
   });
 
   it('should not render the continue button if routine education decisions are not filled out', async () => {
-    sessionMock.education.routineDecisions = null;
+    ensureCurrentPlan(sessionMock).education.routineDecisions = null;
 
     const response = await request(app).get(paths.TASK_LIST).expect('Content-Type', /html/);
 
@@ -325,7 +331,7 @@ describe(`GET ${paths.TASK_LIST}`, () => {
   });
 
   it('should not render the continue button if school meetings are not filled out', async () => {
-    sessionMock.education.schoolMeetings = null;
+    ensureCurrentPlan(sessionMock).education.schoolMeetings = null;
 
     const response = await request(app).get(paths.TASK_LIST).expect('Content-Type', /html/);
 
@@ -335,7 +341,7 @@ describe(`GET ${paths.TASK_LIST}`, () => {
   });
 
   it('should keep health needs locked until routine decisions are answered', async () => {
-    sessionMock.childHealth = {};
+    ensureCurrentPlan(sessionMock).childHealth = {};
 
     const response = await request(app).get(paths.TASK_LIST).expect('Content-Type', /html/);
 
@@ -345,7 +351,7 @@ describe(`GET ${paths.TASK_LIST}`, () => {
   });
 
   it('should link health needs after routine decisions are answered', async () => {
-    sessionMock.childHealth = {
+    ensureCurrentPlan(sessionMock).childHealth = {
       routineDecisions: { noDecisionRequired: true },
     };
 
@@ -355,7 +361,7 @@ describe(`GET ${paths.TASK_LIST}`, () => {
   });
 
   it('should not render the continue button if health needs are not filled out', async () => {
-    sessionMock.childHealth.childHealthNeeds = null;
+    ensureCurrentPlan(sessionMock).childHealth.childHealthNeeds = null;
 
     const response = await request(app).get(paths.TASK_LIST).expect('Content-Type', /html/);
 
@@ -365,7 +371,7 @@ describe(`GET ${paths.TASK_LIST}`, () => {
   });
 
   it('should not render the continue button if the plan review section is not filled out', async () => {
-    sessionMock.decisionMaking.planReview = null;
+    ensureCurrentPlan(sessionMock).decisionMaking.planReview = null;
 
     const response = await request(app).get(paths.TASK_LIST).expect('Content-Type', /html/);
 

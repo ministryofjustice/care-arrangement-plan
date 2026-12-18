@@ -3,6 +3,7 @@ import { Request } from 'express';
 import addHandoverAndHolidays from '../../html/addHandoverAndHolidays';
 import { expectHtmlToContain, validateHtmlStructure } from '../../test-utils/htmlUtils';
 import { sessionMock } from '../../test-utils/testMocks';
+import { ensureCurrentPlan } from '../../utils/sessionHelpers';
 
 describe('addHandoverAndHolidays', () => {
   let mockRequest: Partial<Request>;
@@ -274,7 +275,7 @@ describe('addHandoverAndHolidays', () => {
       'handoverAndHolidays.getBetweenHouseholds.bothParentsCollect',
     );
 
-    sessionMock.handoverAndHolidays.getBetweenHouseholds = {
+    ensureCurrentPlan(sessionMock).handoverAndHolidays.getBetweenHouseholds = {
       noDecisionRequired: false,
       how: 'someoneElse',
       whoWillCollect: 'A grandparent',

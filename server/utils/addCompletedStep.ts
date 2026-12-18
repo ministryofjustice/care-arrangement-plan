@@ -1,18 +1,21 @@
 import { Request } from 'express';
 
+import { ensureCurrentPlan } from './sessionHelpers';
+
 /**
- * Adds a step key to the session's completedSteps array only if it doesn't already exist.
+ * Adds a step key to the current plan's completedSteps array only if it doesn't already exist.
  * @param req The Express Request object.
  * @param stepKey The key of the step that was just completed (e.g., 'step2').
  */
 function addCompletedStep(req: Request, stepKey: string): void {
-    if (!req.session.completedSteps) {
-        req.session.completedSteps = [];
-    }
-    
-    if (!req.session.completedSteps.includes(stepKey)) {
-        req.session.completedSteps.push(stepKey);
-    }
+  const plan = ensureCurrentPlan(req.session);
+  if (!plan.completedSteps) {
+    plan.completedSteps = [];
+  }
+
+  if (!plan.completedSteps.includes(stepKey)) {
+    plan.completedSteps.push(stepKey);
+  }
 }
 
 export default addCompletedStep;

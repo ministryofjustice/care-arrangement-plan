@@ -6,11 +6,15 @@ import FORM_STEPS from '../constants/formSteps';
 import paths from '../constants/paths';
 import checkFormProgressFromConfig  from '../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../utils/addCompletedStep';
-import { getBackUrl } from '../utils/sessionHelpers';
+import {
+  getBackUrl,
+  getCurrentPlan,
+  ensureCurrentPlan
+} from '../utils/sessionHelpers';
 
 const aboutTheChildrenRoutes = (router: Router) => {
   router.get(paths.ABOUT_THE_CHILDREN, checkFormProgressFromConfig(FORM_STEPS.ABOUT_THE_CHILDREN),(request, response) => {
-    const { numberOfChildren, namesOfChildren } = request.session;
+    const { numberOfChildren, namesOfChildren } = getCurrentPlan(request.session) ?? {};
 
     if (numberOfChildren == null) {
       return response.redirect(paths.NUMBER_OF_CHILDREN);
@@ -36,7 +40,8 @@ const aboutTheChildrenRoutes = (router: Router) => {
   });
 
   router.post(paths.ABOUT_THE_CHILDREN, checkFormProgressFromConfig(FORM_STEPS.ABOUT_THE_CHILDREN), (request, response) => {
-    const { numberOfChildren } = request.session;
+    const currentPlan = ensureCurrentPlan(request.session);
+    const { numberOfChildren } = currentPlan ?? {};
 
     const errors: ValidationError[] = [];
     const values: Record<string, string> = {};
@@ -62,7 +67,7 @@ const aboutTheChildrenRoutes = (router: Router) => {
       return response.redirect(paths.ABOUT_THE_CHILDREN);
     }
 
-    request.session.namesOfChildren = Object.values(values);
+    currentPlan.namesOfChildren = Object.values(values);
 
     addCompletedStep(request, FORM_STEPS.ABOUT_THE_CHILDREN);
     return response.redirect(paths.ABOUT_THE_ADULTS);

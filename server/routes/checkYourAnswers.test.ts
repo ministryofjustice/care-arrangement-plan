@@ -6,20 +6,25 @@ import config from '../config';
 import paths from '../constants/paths';
 import testAppSetup from '../test-utils/testAppSetup';
 import { sessionMock } from '../test-utils/testMocks';
+import { getCurrentPlan } from '../utils/sessionHelpers';
 
 const app = testAppSetup();
 
 const session: Partial<SessionData> = {
-  namesOfChildren: ['James', 'Rachel', 'Jack'],
-  initialAdultName: 'Bob',
-  secondaryAdultName: 'Sam',
-  livingAndVisiting: {
+  currentPlanId: 'plan-1',
+  plans: [{
+    arrangementId: 'anonymous',
+    planId: 'plan-1',
+    namesOfChildren: ['James', 'Rachel', 'Jack'],
+    initialAdultName: 'Bob',
+    secondaryAdultName: 'Sam',
+    livingAndVisiting: {
     mostlyLive: {
       where: 'other',
       describeArrangement: 'describeArrangement',
     },
   },
-  handoverAndHolidays: {
+    handoverAndHolidays: {
     getBetweenHouseholds: {
       noDecisionRequired: true,
     },
@@ -33,17 +38,17 @@ const session: Partial<SessionData> = {
       noDecisionRequired: true,
     },
   },
-  specialDays: {
+    specialDays: {
     whatWillHappen: {
       noDecisionRequired: true,
     },
   },
-  otherThings: {
+    otherThings: {
     whatOtherThingsMatter: {
       noDecisionRequired: true,
     },
   },
-  decisionMaking: {
+    decisionMaking: {
     rulesAndBehaviour: {
       noDecisionRequired: false,
       answer: 'Agree on consistent routines and boundaries.',
@@ -57,7 +62,8 @@ const session: Partial<SessionData> = {
     planReview: {
       months: 1,
     },
-  },
+  }
+  }]
 };
 
 describe(`GET ${paths.CHECK_YOUR_ANSWERS}`, () => {
@@ -94,26 +100,26 @@ describe(`GET ${paths.CHECK_YOUR_ANSWERS}`, () => {
   });
 
   it('should render changeover items and travel information as unordered lists', () => {
-    Object.assign(sessionMock, structuredClone(session), {
-      handoverAndHolidays: {
-        ...session.handoverAndHolidays,
-        whereHandover: {
-          noDecisionRequired: false,
-          where: ['neutral', 'other'],
-          other: 'the park <near> school & library',
-        },
-        itemsForChangeover: {
-          noDecisionRequired: false,
-          options: ['clothesAndShoes', 'schoolItems', 'otherItems'],
-          describeArrangement: 'Medication <daily> & cream',
-        },
-        travelInformation: {
-          noDecisionRequired: false,
-          options: ['dates', 'contact', 'other'],
-          describeArrangement: 'Flight numbers',
-        },
+    Object.assign(sessionMock, structuredClone(session));
+    const plan = getCurrentPlan(sessionMock);
+    plan.handoverAndHolidays = {
+      ...plan.handoverAndHolidays,
+      whereHandover: {
+        noDecisionRequired: false,
+        where: ['neutral', 'other'],
+        other: 'the park <near> school & library',
       },
-    });
+      itemsForChangeover: {
+        noDecisionRequired: false,
+        options: ['clothesAndShoes', 'schoolItems', 'otherItems'],
+        describeArrangement: 'Medication <daily> & cream',
+      },
+      travelInformation: {
+        noDecisionRequired: false,
+        options: ['dates', 'contact', 'other'],
+        describeArrangement: 'Flight numbers',
+      },
+    };
 
     return request(app)
       .get(paths.CHECK_YOUR_ANSWERS)
@@ -135,21 +141,21 @@ describe(`GET ${paths.CHECK_YOUR_ANSWERS}`, () => {
   });
 
   it('should render education and health answers with links back to those questions', () => {
-    Object.assign(sessionMock, structuredClone(session), {
-      education: {
-        shareInformation: { noDecisionRequired: false, options: ['bothParents'] },
-        routineDecisions: { noDecisionRequired: false, options: ['parent'] },
-        schoolMeetings: {
-          noDecisionRequired: false,
-          options: ['anotherArrangement'],
-          describeArrangement: 'A grandparent attends parents evening',
-        },
+    Object.assign(sessionMock, structuredClone(session));
+    const plan = getCurrentPlan(sessionMock);
+    plan.education = {
+      shareInformation: { noDecisionRequired: false, options: ['bothParents'] },
+      routineDecisions: { noDecisionRequired: false, options: ['parent'] },
+      schoolMeetings: {
+        noDecisionRequired: false,
+        options: ['anotherArrangement'],
+        describeArrangement: 'A grandparent attends parents evening',
       },
-      childHealth: {
-        routineDecisions: { noDecisionRequired: false, options: ['otherParent'] },
-        childHealthNeeds: { noDecisionRequired: false, description: 'Inhaler every morning' },
-      },
-    });
+    };
+    plan.childHealth = {
+      routineDecisions: { noDecisionRequired: false, options: ['otherParent'] },
+      childHealthNeeds: { noDecisionRequired: false, description: 'Inhaler every morning' },
+    };
 
     return request(app)
       .get(paths.CHECK_YOUR_ANSWERS)

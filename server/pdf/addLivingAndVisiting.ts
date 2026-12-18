@@ -8,7 +8,7 @@ import {
   willDaytimeVisitsHappen,
   willOvernightsHappen,
 } from '../utils/formattedAnswersForPdf';
-import { parentNotMostlyLivedWith } from '../utils/sessionHelpers';
+import { getCurrentPlan, parentNotMostlyLivedWith } from '../utils/sessionHelpers';
 
 import addAnswer from './addAnswer';
 import addHeading from './addHeading';
@@ -35,7 +35,7 @@ const addWhichSchedule = (pdf: Pdf, request: Request) => {
 };
 
 const addWillOvernightsHappen = (pdf: Pdf, request: Request) => {
-  const adult = parentNotMostlyLivedWith(request.session);
+  const adult = parentNotMostlyLivedWith(getCurrentPlan(request.session));
 
   addAnswer(
     pdf,
@@ -47,21 +47,25 @@ const addWillOvernightsHappen = (pdf: Pdf, request: Request) => {
 };
 
 const addWhichDaysOvernight = (pdf: Pdf, request: Request) => {
+  const adult = parentNotMostlyLivedWith(getCurrentPlan(request.session));
+
   addAnswer(
     pdf,
     request.__('livingAndVisiting.whichDaysOvernight.title'),
     undefined,
     whichDaysOvernight(request),
     request.__('sharePlan.yourProposedPlan.doNotAgree.livingAndVisiting.whichDaysOvernight', {
-      adult: parentNotMostlyLivedWith(request.session),
+      adult,
     }),
   );
 };
 
 const addWillDaytimeVisitsHappen = (pdf: Pdf, request: Request) => {
+  const adult = parentNotMostlyLivedWith(getCurrentPlan(request.session));
+
   addAnswer(
     pdf,
-    request.__('livingAndVisiting.willDaytimeVisitsHappen.title', { adult: parentNotMostlyLivedWith(request.session) }),
+    request.__('livingAndVisiting.willDaytimeVisitsHappen.title', { adult }),
     undefined,
     willDaytimeVisitsHappen(request),
     request.__('sharePlan.yourProposedPlan.doNotAgree.livingAndVisiting.willDaytimeVisitsHappen'),

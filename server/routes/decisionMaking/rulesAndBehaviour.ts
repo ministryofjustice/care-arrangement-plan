@@ -6,14 +6,19 @@ import FORM_STEPS from '../../constants/formSteps';
 import paths from '../../constants/paths';
 import checkFormProgressFromConfig from '../../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../../utils/addCompletedStep';
-import { childrenReference, getBackUrl } from '../../utils/sessionHelpers';
+import {
+  childrenReference,
+  getBackUrl,
+  getCurrentPlan,
+  ensureCurrentPlan
+} from '../../utils/sessionHelpers';
 
 const rulesAndBehaviourRoutes = (router: Router) => {
   router.get(paths.DECISION_MAKING_RULES_AND_BEHAVIOUR, checkFormProgressFromConfig(FORM_STEPS.DECISION_MAKING_RULES_AND_BEHAVIOUR), (request, response) => {
     const errors = request.flash('errors');
     const childName = childrenReference(request);
     const formValues = {
-      [formFields.RULES_AND_BEHAVIOUR]: request.session.decisionMaking?.rulesAndBehaviour?.answer,
+      [formFields.RULES_AND_BEHAVIOUR]: getCurrentPlan(request.session)?.decisionMaking?.rulesAndBehaviour?.answer,
       ...request.flash('formValues')?.[0],
     };
 
@@ -33,8 +38,9 @@ const rulesAndBehaviourRoutes = (router: Router) => {
         return next();
       }
 
-      request.session.decisionMaking = {
-        ...request.session.decisionMaking,
+      const currentPlan = ensureCurrentPlan(request.session);
+      currentPlan.decisionMaking = {
+        ...currentPlan.decisionMaking,
         rulesAndBehaviour: {
           noDecisionRequired: true,
           answer: undefined,
@@ -64,8 +70,9 @@ const rulesAndBehaviourRoutes = (router: Router) => {
 
       const { [formFields.RULES_AND_BEHAVIOUR]: answer } = formData;
 
-      request.session.decisionMaking = {
-        ...request.session.decisionMaking,
+      const currentPlan = ensureCurrentPlan(request.session);
+      currentPlan.decisionMaking = {
+        ...currentPlan.decisionMaking,
         rulesAndBehaviour: {
           noDecisionRequired: false,
           answer,

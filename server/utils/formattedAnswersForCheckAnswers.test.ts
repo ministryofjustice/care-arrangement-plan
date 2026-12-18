@@ -32,6 +32,7 @@ import {
   planLongTermNotice,
   planReview,
 } from './formattedAnswersForCheckAnswers';
+import { ensureCurrentPlan, getCurrentPlan } from './sessionHelpers';
 
 const testPath = '/test';
 
@@ -90,12 +91,16 @@ const testAppSetup = (): Express => {
 const app = testAppSetup();
 
 const session: Partial<SessionData> = {
-  namesOfChildren: ['James', 'Rachel', 'Jack'],
-  numberOfChildren: 3,
-  initialAdultName: 'Sarah',
-  secondaryAdultName: 'Steph',
-  livingAndVisiting: {},
-  handoverAndHolidays: {
+  currentPlanId: 'plan-1',
+  plans: [{
+    arrangementId: 'anonymous',
+    planId: 'plan-1',
+    namesOfChildren: ['James', 'Rachel', 'Jack'],
+    numberOfChildren: 3,
+    initialAdultName: 'Sarah',
+    secondaryAdultName: 'Steph',
+    livingAndVisiting: {},
+    handoverAndHolidays: {
     getBetweenHouseholds: {
       noDecisionRequired: true,
     },
@@ -109,17 +114,17 @@ const session: Partial<SessionData> = {
       noDecisionRequired: true,
     },
   },
-  specialDays: {
+    specialDays: {
     whatWillHappen: {
       noDecisionRequired: true,
     },
   },
-  otherThings: {
+    otherThings: {
     whatOtherThingsMatter: {
       noDecisionRequired: true,
     },
   },
-  decisionMaking: {
+    decisionMaking: {
     planLastMinuteChanges: {
       noDecisionRequired: true,
     },
@@ -129,7 +134,8 @@ const session: Partial<SessionData> = {
     planReview: {
       months: 2,
     },
-  },
+  }
+  }]
 };
 
 describe('formattedAnswers', () => {
@@ -148,7 +154,7 @@ describe('formattedAnswers', () => {
 
     it('should return correctly for other', () => {
       const arrangement = 'arrangement';
-      sessionMock.livingAndVisiting = {
+      ensureCurrentPlan(sessionMock).livingAndVisiting = {
         mostlyLive: {
           where: 'other',
           describeArrangement: arrangement,
@@ -164,7 +170,7 @@ describe('formattedAnswers', () => {
 
     it('should return correctly for split with answer', () => {
       const arrangement = 'arrangement';
-      sessionMock.livingAndVisiting = {
+      ensureCurrentPlan(sessionMock).livingAndVisiting = {
         mostlyLive: {
           where: 'split',
         },
@@ -178,16 +184,16 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.livingAndVisiting).toEqual({
-            mostlyLive: `They will split time between ${session.initialAdultName} and ${session.secondaryAdultName}`,
+            mostlyLive: `They will split time between ${getCurrentPlan(session)?.initialAdultName} and ${getCurrentPlan(session)?.secondaryAdultName}`,
             whichSchedule: arrangement,
           });
         });
     });
 
     it('should return correctly for split with no decision required', () => {
-      sessionMock.namesOfChildren = ['James'];
-      sessionMock.numberOfChildren = 1;
-      sessionMock.livingAndVisiting = {
+      ensureCurrentPlan(sessionMock).namesOfChildren = ['James'];
+      ensureCurrentPlan(sessionMock).numberOfChildren = 1;
+      ensureCurrentPlan(sessionMock).livingAndVisiting = {
         mostlyLive: {
           where: 'split',
         },
@@ -200,14 +206,14 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.livingAndVisiting).toEqual({
-            mostlyLive: `They will split time between ${session.initialAdultName} and ${session.secondaryAdultName}`,
+            mostlyLive: `They will split time between ${getCurrentPlan(session)?.initialAdultName} and ${getCurrentPlan(session)?.secondaryAdultName}`,
             whichSchedule: 'We do not need to decide this',
           });
         });
     });
 
     it('should return correctly for with adult with no overnights', () => {
-      sessionMock.livingAndVisiting = {
+      ensureCurrentPlan(sessionMock).livingAndVisiting = {
         mostlyLive: {
           where: 'withInitial',
         },
@@ -226,7 +232,7 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.livingAndVisiting).toEqual({
-            mostlyLive: `With ${session.initialAdultName}`,
+            mostlyLive: `With ${getCurrentPlan(session)?.initialAdultName}`,
             willOvernightsHappen: 'No',
             willDaytimeVisitsHappen: 'Yes',
             whichDaysDaytimeVisits: 'We do not need to decide this',
@@ -235,7 +241,7 @@ describe('formattedAnswers', () => {
     });
 
     it('should return correctly for with adult with no daytime visits', () => {
-      sessionMock.livingAndVisiting = {
+      ensureCurrentPlan(sessionMock).livingAndVisiting = {
         mostlyLive: {
           where: 'withInitial',
         },
@@ -254,9 +260,9 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.livingAndVisiting).toEqual({
-            mostlyLive: `With ${session.initialAdultName}`,
+            mostlyLive: `With ${getCurrentPlan(session)?.initialAdultName}`,
             willOvernightsHappen: 'Yes',
-            whichDaysOvernight: `The children will stay overnight with ${session.initialAdultName} on Monday, Wednesday and Friday`,
+            whichDaysOvernight: `The children will stay overnight with ${getCurrentPlan(session)?.initialAdultName} on Monday, Wednesday and Friday`,
             willDaytimeVisitsHappen: 'No',
           });
         });
@@ -264,7 +270,7 @@ describe('formattedAnswers', () => {
 
     it('should return correctly for with adult selected days', () => {
       const arrangement = 'arrangement';
-      sessionMock.livingAndVisiting = {
+      ensureCurrentPlan(sessionMock).livingAndVisiting = {
         mostlyLive: {
           where: 'withSecondary',
         },
@@ -286,11 +292,11 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.livingAndVisiting).toEqual({
-            mostlyLive: `With ${session.secondaryAdultName}`,
+            mostlyLive: `With ${getCurrentPlan(session)?.secondaryAdultName}`,
             willOvernightsHappen: 'Yes',
             whichDaysOvernight: arrangement,
             willDaytimeVisitsHappen: 'Yes',
-            whichDaysDaytimeVisits: `The children will have daytime visits with ${session.secondaryAdultName} on a Saturday`,
+            whichDaysDaytimeVisits: `The children will have daytime visits with ${getCurrentPlan(session)?.secondaryAdultName} on a Saturday`,
           });
         });
     });
@@ -323,8 +329,8 @@ describe('formattedAnswers', () => {
           itemsForChangeover: { noDecisionRequired: false, answer: 'itemsForChangeover arrangement' },
         },
         {
-          getBetweenHouseholds: `${session.initialAdultName} collects the children`,
-          whereHandover: `<ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0"><li>Neutral location</li><li>At ${session.initialAdultName}&#039;s home</li><li>At school (term time only)</li></ul>`,
+          getBetweenHouseholds: `${getCurrentPlan(session)?.initialAdultName} collects the children`,
+          whereHandover: `<ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0"><li>Neutral location</li><li>At ${getCurrentPlan(session)?.initialAdultName}&#039;s home</li><li>At school (term time only)</li></ul>`,
           willChangeDuringSchoolHolidays: 'No',
           itemsForChangeover: 'itemsForChangeover arrangement',
         },
@@ -366,7 +372,7 @@ describe('formattedAnswers', () => {
           itemsForChangeover: { noDecisionRequired: false, answer: 'itemsForChangeover arrangement' },
         },
         {
-          getBetweenHouseholds: `${session.initialAdultName} collects the children`,
+          getBetweenHouseholds: `${getCurrentPlan(session)?.initialAdultName} collects the children`,
           whereHandover:
             '<ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0"><li>Neutral location</li><li>the park near school</li></ul>',
           willChangeDuringSchoolHolidays: 'No',
@@ -382,15 +388,15 @@ describe('formattedAnswers', () => {
           itemsForChangeover: { noDecisionRequired: false, answer: 'itemsForChangeover arrangement' },
         },
         {
-          getBetweenHouseholds: `${session.secondaryAdultName} collects the children`,
-          whereHandover: `<ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0"><li>At ${session.secondaryAdultName}&#039;s home</li></ul>`,
+          getBetweenHouseholds: `${getCurrentPlan(session)?.secondaryAdultName} collects the children`,
+          whereHandover: `<ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0"><li>At ${getCurrentPlan(session)?.secondaryAdultName}&#039;s home</li></ul>`,
           willChangeDuringSchoolHolidays: 'Yes',
           howChangeDuringSchoolHolidays: 'We do not need to decide this',
           itemsForChangeover: 'itemsForChangeover arrangement',
         },
       ],
     ])('should return the correct value for handover and holidays', (handoverAndHolidays, expectedValues) => {
-      sessionMock.handoverAndHolidays = handoverAndHolidays;
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = handoverAndHolidays;
 
       return request(app)
         .get(testPath)
@@ -400,8 +406,8 @@ describe('formattedAnswers', () => {
     });
 
     it('should list selected changeover items and the other items description', async () => {
-      sessionMock.handoverAndHolidays = {
-        ...session.handoverAndHolidays,
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = {
+        ...getCurrentPlan(session)?.handoverAndHolidays,
         itemsForChangeover: {
           noDecisionRequired: false,
           options: ['clothesAndShoes', 'schoolItems', 'otherItems'],
@@ -419,8 +425,8 @@ describe('formattedAnswers', () => {
     });
 
     it('should format travel abroad, travel documents and travel information', async () => {
-      sessionMock.handoverAndHolidays = {
-        ...session.handoverAndHolidays,
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = {
+        ...getCurrentPlan(session)?.handoverAndHolidays,
         travelAbroad: { noDecisionRequired: false, options: ['fourWeeks'] },
         travelDocuments: { noDecisionRequired: false, options: ['parentTravelling'] },
         travelInformation: {
@@ -442,8 +448,8 @@ describe('formattedAnswers', () => {
     });
 
     it('should format skipped travel answers as no decision', async () => {
-      sessionMock.handoverAndHolidays = {
-        ...session.handoverAndHolidays,
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = {
+        ...getCurrentPlan(session)?.handoverAndHolidays,
         travelAbroad: { noDecisionRequired: true },
         travelDocuments: { noDecisionRequired: true },
         travelInformation: { noDecisionRequired: true },
@@ -459,8 +465,8 @@ describe('formattedAnswers', () => {
     });
 
     it('should use the free-text arrangement for another travel arrangement', async () => {
-      sessionMock.handoverAndHolidays = {
-        ...session.handoverAndHolidays,
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = {
+        ...getCurrentPlan(session)?.handoverAndHolidays,
         travelAbroad: {
           noDecisionRequired: false,
           options: ['anotherArrangement'],
@@ -482,8 +488,8 @@ describe('formattedAnswers', () => {
     });
 
     it('should return both parents and someone else answers', async () => {
-      sessionMock.handoverAndHolidays = {
-        ...session.handoverAndHolidays,
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = {
+        ...getCurrentPlan(session)?.handoverAndHolidays,
         getBetweenHouseholds: {
           noDecisionRequired: false,
           how: 'bothParents',
@@ -498,8 +504,8 @@ describe('formattedAnswers', () => {
           );
         });
 
-      sessionMock.handoverAndHolidays = {
-        ...session.handoverAndHolidays,
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = {
+        ...getCurrentPlan(session)?.handoverAndHolidays,
         getBetweenHouseholds: {
           noDecisionRequired: false,
           how: 'someoneElse',
@@ -517,7 +523,7 @@ describe('formattedAnswers', () => {
 
   describe('specialDays', () => {
     it('should return correctly for no need to decide what will happen', () => {
-      sessionMock.specialDays = {
+      ensureCurrentPlan(sessionMock).specialDays = {
         whatWillHappen: {
           noDecisionRequired: true,
         },
@@ -531,7 +537,7 @@ describe('formattedAnswers', () => {
     });
     it('should return correctly for answer to what will happen', () => {
       const answer = 'answer';
-      sessionMock.specialDays = {
+      ensureCurrentPlan(sessionMock).specialDays = {
         whatWillHappen: {
           noDecisionRequired: false,
           answer,
@@ -548,7 +554,7 @@ describe('formattedAnswers', () => {
 
   describe('otherThings', () => {
     it('should return correctly for no need to decide what will happen', () => {
-      sessionMock.otherThings = {
+      ensureCurrentPlan(sessionMock).otherThings = {
         whatOtherThingsMatter: {
           noDecisionRequired: true,
         },
@@ -562,7 +568,7 @@ describe('formattedAnswers', () => {
     });
     it('should return correctly for answer to what will happen', () => {
       const answer = 'answer';
-      sessionMock.otherThings = {
+      ensureCurrentPlan(sessionMock).otherThings = {
         whatOtherThingsMatter: {
           noDecisionRequired: false,
           answer,
@@ -638,7 +644,7 @@ describe('formattedAnswers', () => {
         },
       ],
     ])('should return the correct value for decision making', (decisionMaking, expectedValues) => {
-      sessionMock.decisionMaking = decisionMaking;
+      ensureCurrentPlan(sessionMock).decisionMaking = decisionMaking;
 
       return request(app)
         .get(testPath)
@@ -661,12 +667,12 @@ describe('formattedAnswers', () => {
     });
 
     it('should return the skipped answer when no decision is required', () => {
-      sessionMock.education = {
+      ensureCurrentPlan(sessionMock).education = {
         shareInformation: { noDecisionRequired: true },
         routineDecisions: { noDecisionRequired: true },
         schoolMeetings: { noDecisionRequired: true },
       };
-      sessionMock.childHealth = {
+      ensureCurrentPlan(sessionMock).childHealth = {
         routineDecisions: { noDecisionRequired: true },
         childHealthNeeds: { noDecisionRequired: true },
       };
@@ -687,7 +693,7 @@ describe('formattedAnswers', () => {
     });
 
     it('should format the selected education and health answers', () => {
-      sessionMock.education = {
+      ensureCurrentPlan(sessionMock).education = {
         shareInformation: { noDecisionRequired: false, options: ['bothParents'] },
         routineDecisions: { noDecisionRequired: false, options: ['parent', 'otherParent'] },
         schoolMeetings: {
@@ -696,7 +702,7 @@ describe('formattedAnswers', () => {
           describeArrangement: 'A grandparent attends parents evening',
         },
       };
-      sessionMock.childHealth = {
+      ensureCurrentPlan(sessionMock).childHealth = {
         routineDecisions: {
           noDecisionRequired: false,
           options: ['anotherArrangement'],
