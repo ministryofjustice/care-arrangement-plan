@@ -14,7 +14,6 @@ import {
 
 const LAST_MINUTE_FIELD_ID = 'plan-last-minute-changes';
 const LONG_TERM_FIELD_ID = 'plan-long-term-notice';
-const PLAN_REVIEW_OPTION_FIELD_ID = 'plan-review-option';
 const PLAN_REVIEW_DETAILS_FIELD_ID = 'plan-review-details';
 
 const ERROR_MESSAGES = {
