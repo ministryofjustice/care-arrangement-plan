@@ -319,7 +319,7 @@ test.describe('Decision Making Section', () => {
       test('should show error when both fields are filled', async ({ page }) => {
         await navigateToPlanReview(page);
         await page.getByLabel(/months/i).fill('6');
-        await page.getByLabel(/years/i).fill('1');
+        await page.getByLabel(/in 1 year/i).check();
         await page.getByRole('button', { name: /continue/i }).click();
 
         await expectErrorSummaryVisible(page);
@@ -382,7 +382,7 @@ test.describe('Decision Making Section', () => {
 
       test('should accept 1 month', async ({ page }) => {
         await navigateToPlanReview(page);
-        await page.getByLabel(/months/i).fill('1');
+        await page.getByLabel(/in 6 months/i).check();
         await page.getByRole('button', { name: /continue/i }).click();
 
         await expect(page).toHaveURL(/\/make-a-plan/);
@@ -390,7 +390,7 @@ test.describe('Decision Making Section', () => {
 
       test('should accept 1 year', async ({ page }) => {
         await navigateToPlanReview(page);
-        await page.getByLabel(/years/i).fill('1');
+        await page.getByLabel(/in 1 year/i).check();
         await page.getByRole('button', { name: /continue/i }).click();
 
         await expect(page).toHaveURL(/\/make-a-plan/);
