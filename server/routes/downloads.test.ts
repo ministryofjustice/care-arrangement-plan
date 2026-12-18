@@ -21,7 +21,10 @@ const mockPaperFormDirectory = path.join(os.tmpdir(), 'care-arrangement-plan-pap
 
 jest.mock('../pdf/createPdf');
 jest.mock('../html/createHtmlContent', () => jest.fn().mockReturnValue(''));
-jest.mock('../utils/sessionHelpers', () => ({ formattedChildrenNames: jest.fn().mockReturnValue('') }));
+jest.mock('../utils/sessionHelpers', () => ({
+  ...jest.requireActual('../utils/sessionHelpers'),
+  formattedChildrenNames: jest.fn().mockReturnValue(''),
+}));
 jest.mock('../utils/getAssetPath', () => (fileName: string) => {
   const baseName = path.basename(fileName);
   if (baseName === 'paperForm.pdf' || baseName === 'paperForm-cy.pdf') {

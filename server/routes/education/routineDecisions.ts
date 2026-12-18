@@ -7,15 +7,19 @@ import FORM_STEPS from '../../constants/formSteps';
 import paths from '../../constants/paths';
 import checkFormProgressFromConfig from '../../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../../utils/addCompletedStep';
-import { childrenReference, getBackUrl } from '../../utils/sessionHelpers';
+import { childrenReference, getBackUrl,
+  getCurrentPlan,
+  ensureCurrentPlan
+} from '../../utils/sessionHelpers';
 
 const routineDecisionsRoutes = (router: Router) => {
   router.get(paths.EDUCATION_ROUTINE_DECISIONS, checkFormProgressFromConfig(FORM_STEPS.EDUCATION_ROUTINE_DECISIONS), (request, response) => {
     const errors = request.flash('errors');
     const childName = childrenReference(request);
+    const currentPlan = getCurrentPlan(request.session);
     const formValues = {
-      [formFields.EDUCATION_ROUTINE_DECISIONS_OPTION]: request.session.education?.routineDecisions?.options?.[0],
-      [formFields.EDUCATION_ROUTINE_DECISIONS_DESCRIBE_ARRANGEMENT]: request.session.education?.routineDecisions?.describeArrangement,
+      [formFields.EDUCATION_ROUTINE_DECISIONS_OPTION]: currentPlan?.education?.routineDecisions?.options?.[0],
+      [formFields.EDUCATION_ROUTINE_DECISIONS_DESCRIBE_ARRANGEMENT]: currentPlan?.education?.routineDecisions?.describeArrangement,
       ...request.flash('formValues')?.[0],
     };
 
@@ -35,10 +39,11 @@ const routineDecisionsRoutes = (router: Router) => {
         return next();
       }
 
-      request.session.education = {
-        ...request.session.education,
+      const currentPlan = ensureCurrentPlan(request.session);
+      currentPlan.education = {
+        ...currentPlan.education,
         routineDecisions: {
-          ...request.session.education?.routineDecisions,
+          ...currentPlan.education?.routineDecisions,
           noDecisionRequired: true,
           options: undefined,
           describeArrangement: undefined,
@@ -76,10 +81,11 @@ const routineDecisionsRoutes = (router: Router) => {
         [formFields.EDUCATION_ROUTINE_DECISIONS_DESCRIBE_ARRANGEMENT]: describeArrangement,
       } = formData;
 
-      request.session.education = {
-        ...request.session.education,
+      const currentPlan = ensureCurrentPlan(request.session);
+      currentPlan.education = {
+        ...currentPlan.education,
         routineDecisions: {
-          ...request.session.education?.routineDecisions,
+          ...currentPlan.education?.routineDecisions,
           noDecisionRequired: false,
           options: [option],
           describeArrangement: option === 'anotherArrangement' ? describeArrangement : undefined,

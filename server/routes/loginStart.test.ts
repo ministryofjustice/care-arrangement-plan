@@ -82,6 +82,39 @@ describe(paths.LOGIN_START, () => {
       ]);
     });
 
+    it('keeps a saved plan and starts a separate one', async () => {
+      sessionMock.currentPlanId = 'plan-1';
+      sessionMock.pageHistory = [paths.TASK_LIST];
+      sessionMock.plans = [
+        {
+          arrangementId: 'anonymous',
+          planId: 'plan-1',
+          createdDate: '2026-01-01T00:00:00.000Z',
+          initialAdultName: 'Harper',
+          secondaryAdultName: 'Jordan',
+          status: 'draft',
+        },
+      ];
+
+      await request(app)
+        .post(paths.LOGIN_START)
+        .send({ [formFields.LOGIN_START]: 'start-new-plan' })
+        .expect(302)
+        .expect('location', paths.CHILDREN_SAFETY_CHECK);
+
+      expect(sessionMock.plans).toHaveLength(2);
+      expect(sessionMock.plans?.[0]).toEqual(
+        expect.objectContaining({
+          planId: 'plan-1',
+          initialAdultName: 'Harper',
+          secondaryAdultName: 'Jordan',
+        }),
+      );
+      expect(sessionMock.currentPlanId).not.toBe('plan-1');
+      expect(sessionMock.plans?.[1].planId).toBe(sessionMock.currentPlanId);
+      expect(sessionMock.plans?.[1].initialAdultName).toBeUndefined();
+    });
+
     it('should continue without signing in when starting a new plan', async () => {
       await request(app)
         .post(paths.LOGIN_START)

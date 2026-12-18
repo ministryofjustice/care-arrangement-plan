@@ -8,17 +8,23 @@ import {
   formatPlanChangesOptionsIntoList,
   formatWhichDaysSessionValue,
 } from './formValueUtils';
-import { childrenReference, parentMostlyLivedWith, parentNotMostlyLivedWith } from './sessionHelpers';
+import {
+  childrenReference,
+  parentMostlyLivedWith,
+  parentNotMostlyLivedWith,
+  getCurrentPlan
+} from './sessionHelpers';
 
 export const mostlyLive = (request: Request) => {
-  const { livingAndVisiting, initialAdultName, secondaryAdultName } = request.session;
+  const currentPlan = getCurrentPlan(request.session);
+  const { livingAndVisiting, initialAdultName, secondaryAdultName } = currentPlan ?? {};
   if (!livingAndVisiting.mostlyLive) return undefined;
   switch (livingAndVisiting.mostlyLive.where) {
     case 'withInitial':
     case 'withSecondary':
       return request.__('sharePlan.yourProposedPlan.livingAndVisiting.suggestedLiveWith', {
         senderName: initialAdultName,
-        adult: parentMostlyLivedWith(request.session),
+        adult: parentMostlyLivedWith(currentPlan),
       });
     case 'split':
       return request.__('sharePlan.yourProposedPlan.livingAndVisiting.suggestedSplit', {
@@ -27,7 +33,7 @@ export const mostlyLive = (request: Request) => {
       });
     case 'other':
       return request.__('sharePlan.yourProposedPlan.senderSuggested', {
-        senderName: request.session.initialAdultName,
+        senderName: currentPlan?.initialAdultName,
         suggestion: livingAndVisiting.mostlyLive.describeArrangement,
       });
     default:
@@ -36,7 +42,7 @@ export const mostlyLive = (request: Request) => {
 };
 
 export const whichSchedule = (request: Request) => {
-  const { livingAndVisiting, initialAdultName } = request.session;
+  const { livingAndVisiting, initialAdultName } = getCurrentPlan(request.session) ?? {};
   if (!livingAndVisiting.whichSchedule) return undefined;
   return livingAndVisiting.whichSchedule.noDecisionRequired
     ? request.__('sharePlan.yourProposedPlan.senderSuggestedDoNotDecide', { senderName: initialAdultName })
@@ -47,12 +53,13 @@ export const whichSchedule = (request: Request) => {
 };
 
 export const willOvernightsHappen = (request: Request) => {
-  const { livingAndVisiting, initialAdultName } = request.session;
+  const currentPlan = getCurrentPlan(request.session);
+  const { livingAndVisiting, initialAdultName } = currentPlan ?? {};
   if (!livingAndVisiting.overnightVisits) return undefined;
   return livingAndVisiting.overnightVisits.willHappen
     ? request.__('sharePlan.yourProposedPlan.livingAndVisiting.suggestedStayOvernight', {
         senderName: initialAdultName,
-        adult: parentNotMostlyLivedWith(request.session),
+        adult: parentNotMostlyLivedWith(currentPlan),
       })
     : request.__('sharePlan.yourProposedPlan.livingAndVisiting.suggestedNoOvernights', {
         senderName: initialAdultName,
@@ -60,7 +67,7 @@ export const willOvernightsHappen = (request: Request) => {
 };
 
 export const whichDaysOvernight = (request: Request) => {
-  const { livingAndVisiting, initialAdultName } = request.session;
+  const { livingAndVisiting, initialAdultName } = getCurrentPlan(request.session) ?? {};
   if (!livingAndVisiting.overnightVisits?.whichDays) return undefined;
   if (livingAndVisiting.overnightVisits.whichDays.describeArrangement) {
     return request.__('sharePlan.yourProposedPlan.senderSuggested', {
@@ -79,12 +86,13 @@ export const whichDaysOvernight = (request: Request) => {
 };
 
 export const willDaytimeVisitsHappen = (request: Request) => {
-  const { livingAndVisiting, initialAdultName } = request.session;
+  const currentPlan = getCurrentPlan(request.session);
+  const { livingAndVisiting, initialAdultName } = currentPlan ?? {};
   if (!livingAndVisiting.daytimeVisits) return undefined;
   return livingAndVisiting.daytimeVisits.willHappen
     ? request.__('sharePlan.yourProposedPlan.livingAndVisiting.suggestedDaytimeVisits', {
         senderName: initialAdultName,
-        adult: parentNotMostlyLivedWith(request.session),
+        adult: parentNotMostlyLivedWith(currentPlan),
       })
     : request.__('sharePlan.yourProposedPlan.livingAndVisiting.suggestedNoDaytimeVisits', {
         senderName: initialAdultName,
@@ -92,7 +100,7 @@ export const willDaytimeVisitsHappen = (request: Request) => {
 };
 
 export const whichDaysDaytimeVisits = (request: Request) => {
-  const { livingAndVisiting, initialAdultName } = request.session;
+  const { livingAndVisiting, initialAdultName } = getCurrentPlan(request.session) ?? {};
   if (!livingAndVisiting.daytimeVisits?.whichDays) return undefined;
   if (livingAndVisiting.daytimeVisits.whichDays.describeArrangement) {
     return request.__('sharePlan.yourProposedPlan.senderSuggested', {
@@ -111,7 +119,7 @@ export const whichDaysDaytimeVisits = (request: Request) => {
 };
 
 export const getBetweenHouseholds = (request: Request) => {
-  const { handoverAndHolidays, initialAdultName, secondaryAdultName } = request.session;
+  const { handoverAndHolidays, initialAdultName, secondaryAdultName } = getCurrentPlan(request.session) ?? {};
   if (!handoverAndHolidays?.getBetweenHouseholds) return undefined;
   if (handoverAndHolidays.getBetweenHouseholds.noDecisionRequired) {
     return request.__('sharePlan.yourProposedPlan.senderSuggestedDoNotDecide', { senderName: initialAdultName });
@@ -150,7 +158,7 @@ export const getBetweenHouseholds = (request: Request) => {
 };
 
 export const whereHandover = (request: Request) => {
-  const { handoverAndHolidays, initialAdultName, secondaryAdultName } = request.session;
+  const { handoverAndHolidays, initialAdultName, secondaryAdultName } = getCurrentPlan(request.session) ?? {};
   if (handoverAndHolidays.whereHandover.noDecisionRequired) {
     return request.__('sharePlan.yourProposedPlan.senderSuggestedDoNotDecide', { senderName: initialAdultName });
   }
@@ -179,7 +187,7 @@ export const whereHandover = (request: Request) => {
 };
 
 export const willChangeDuringSchoolHolidays = (request: Request) => {
-  const { handoverAndHolidays, initialAdultName } = request.session;
+  const { handoverAndHolidays, initialAdultName } = getCurrentPlan(request.session) ?? {};
   if (handoverAndHolidays.willChangeDuringSchoolHolidays.noDecisionRequired) {
     return request.__('sharePlan.yourProposedPlan.senderSuggestedDoNotDecide', { senderName: initialAdultName });
   }
@@ -193,7 +201,7 @@ export const willChangeDuringSchoolHolidays = (request: Request) => {
 };
 
 export const howChangeDuringSchoolHolidays = (request: Request) => {
-  const { handoverAndHolidays, initialAdultName } = request.session;
+  const { handoverAndHolidays, initialAdultName } = getCurrentPlan(request.session) ?? {};
   if (!handoverAndHolidays.howChangeDuringSchoolHolidays) return undefined;
 
   return handoverAndHolidays.howChangeDuringSchoolHolidays.noDecisionRequired
@@ -205,7 +213,7 @@ export const howChangeDuringSchoolHolidays = (request: Request) => {
 };
 
 export const itemsForChangeover = (request: Request) => {
-  const { handoverAndHolidays, initialAdultName } = request.session;
+  const { handoverAndHolidays, initialAdultName } = getCurrentPlan(request.session) ?? {};
   const items = handoverAndHolidays?.itemsForChangeover;
   if (!items) return undefined;
   if (items.noDecisionRequired) {
@@ -231,7 +239,7 @@ const suggestedAnswer = (request: Request, senderName: string, suggestion: strin
 };
 
 export const travelAbroad = (request: Request) => {
-  const { handoverAndHolidays, initialAdultName } = request.session;
+  const { handoverAndHolidays, initialAdultName } = getCurrentPlan(request.session) ?? {};
   const travel = handoverAndHolidays?.travelAbroad;
   if (!travel) return undefined;
 
@@ -261,7 +269,7 @@ export const travelAbroad = (request: Request) => {
 };
 
 export const travelDocuments = (request: Request) => {
-  const { handoverAndHolidays, initialAdultName } = request.session;
+  const { handoverAndHolidays, initialAdultName } = getCurrentPlan(request.session) ?? {};
   const documents = handoverAndHolidays?.travelDocuments;
   if (!documents) return undefined;
 
@@ -293,7 +301,7 @@ export const travelDocuments = (request: Request) => {
 };
 
 export const travelInformation = (request: Request) => {
-  const { handoverAndHolidays, initialAdultName } = request.session;
+  const { handoverAndHolidays, initialAdultName } = getCurrentPlan(request.session) ?? {};
   const information = handoverAndHolidays?.travelInformation;
   if (!information) return undefined;
 
@@ -328,7 +336,7 @@ export const travelInformation = (request: Request) => {
 };
 
 export const whatWillHappen = (request: Request) => {
-  const { specialDays, initialAdultName } = request.session;
+  const { specialDays, initialAdultName } = getCurrentPlan(request.session) ?? {};
   return specialDays.whatWillHappen.noDecisionRequired
     ? request.__('sharePlan.yourProposedPlan.senderSuggestedDoNotDecide', { senderName: initialAdultName })
     : request.__('sharePlan.yourProposedPlan.senderSuggested', {
@@ -338,7 +346,7 @@ export const whatWillHappen = (request: Request) => {
 };
 
 export const whatOtherThingsMatter = (request: Request) => {
-  const { otherThings, initialAdultName } = request.session;
+  const { otherThings, initialAdultName } = getCurrentPlan(request.session) ?? {};
   return otherThings.whatOtherThingsMatter.noDecisionRequired
     ? request.__('sharePlan.yourProposedPlan.senderSuggestedDoNotDecide', { senderName: initialAdultName })
     : request.__('sharePlan.yourProposedPlan.senderSuggested', {
@@ -348,7 +356,7 @@ export const whatOtherThingsMatter = (request: Request) => {
 };
 
 export const planLastMinuteChanges = (request: Request) => {
-  const { decisionMaking, initialAdultName } = request.session;
+  const { decisionMaking, initialAdultName } = getCurrentPlan(request.session) ?? {};
   if (decisionMaking.planLastMinuteChanges.noDecisionRequired) {
     return request.__('sharePlan.yourProposedPlan.senderSuggestedDoNotDecide', { senderName: initialAdultName });
   }
@@ -365,7 +373,7 @@ export const planLastMinuteChanges = (request: Request) => {
 };
 
 export const planLongTermNotice = (request: Request) => {
-  const { decisionMaking, initialAdultName } = request.session;
+  const { decisionMaking, initialAdultName } = getCurrentPlan(request.session) ?? {};
   if (decisionMaking.planLongTermNotice.noDecisionRequired) {
     return request.__('sharePlan.yourProposedPlan.senderSuggestedDoNotDecide', { senderName: initialAdultName });
   }
@@ -382,7 +390,7 @@ export const planLongTermNotice = (request: Request) => {
 };
 
 export const planReview = (request: Request) => {
-  const { decisionMaking, initialAdultName } = request.session;
+  const { decisionMaking, initialAdultName } = getCurrentPlan(request.session) ?? {};
   let number: number;
   let translationName: string;
 
@@ -403,7 +411,7 @@ export const planReview = (request: Request) => {
 };
 
 export const childHealthRoutineDecisions = (request: Request) => {
-  const { childHealth, initialAdultName } = request.session;
+  const { childHealth, initialAdultName } = getCurrentPlan(request.session) ?? {};
   const routineDecisions = childHealth?.routineDecisions;
   if (!routineDecisions) return undefined;
 
@@ -438,7 +446,7 @@ export const childHealthRoutineDecisions = (request: Request) => {
 };
 
 export const childHealthNeeds = (request: Request) => {
-  const { childHealth, initialAdultName } = request.session;
+  const { childHealth, initialAdultName } = getCurrentPlan(request.session) ?? {};
   const needs = childHealth?.childHealthNeeds;
   if (!needs) return undefined;
 
@@ -464,7 +472,7 @@ const suggestedEducationAnswer = (request: Request, senderName: string, suggesti
 };
 
 export const educationShareInformation = (request: Request) => {
-  const { education, initialAdultName } = request.session;
+  const { education, initialAdultName } = getCurrentPlan(request.session) ?? {};
   const shareInformation = education?.shareInformation;
   if (!shareInformation) return undefined;
 
@@ -494,7 +502,7 @@ export const educationShareInformation = (request: Request) => {
 };
 
 export const educationRoutineDecisions = (request: Request) => {
-  const { education, initialAdultName } = request.session;
+  const { education, initialAdultName } = getCurrentPlan(request.session) ?? {};
   const routineDecisions = education?.routineDecisions;
   if (!routineDecisions) return undefined;
 
@@ -524,7 +532,7 @@ export const educationRoutineDecisions = (request: Request) => {
 };
 
 export const educationSchoolMeetings = (request: Request) => {
-  const { education, initialAdultName } = request.session;
+  const { education, initialAdultName } = getCurrentPlan(request.session) ?? {};
   const schoolMeetings = education?.schoolMeetings;
   if (!schoolMeetings) return undefined;
 
@@ -556,7 +564,7 @@ export const educationSchoolMeetings = (request: Request) => {
 };
 
 export const rulesAndBehaviour = (request: Request) => {
-  const { decisionMaking, initialAdultName } = request.session;
+  const { decisionMaking, initialAdultName } = getCurrentPlan(request.session) ?? {};
   const rules = decisionMaking?.rulesAndBehaviour;
   if (!rules) return undefined;
 

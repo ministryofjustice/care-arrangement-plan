@@ -1,10 +1,19 @@
 import { JSDOM } from 'jsdom';
 import request from 'supertest';
 
+import planService from '../api/planService';
 import formFields from '../constants/formFields';
 import paths from '../constants/paths';
 import testAppSetup from '../test-utils/testAppSetup';
 import { flashFormValues, flashMock, flashMockErrors, sessionMock } from '../test-utils/testMocks';
+import { getCurrentPlan, ensureCurrentPlan } from '../utils/sessionHelpers';
+
+jest.mock('../api/planService', () => ({
+  __esModule: true,
+  default: {
+    createPlan: jest.fn(),
+  },
+}));
 
 const app = testAppSetup();
 
@@ -23,7 +32,7 @@ describe(paths.NUMBER_OF_CHILDREN, () => {
     });
 
     it('should render error flash responses correctly', async () => {
-      sessionMock.numberOfChildren = 4;
+      ensureCurrentPlan(sessionMock).numberOfChildren = 4;
 
       Object.assign(flashMockErrors, [
         {
@@ -51,7 +60,7 @@ describe(paths.NUMBER_OF_CHILDREN, () => {
     it('should render the previous value if it exists', async () => {
       const numberOfChildren = 4;
 
-      sessionMock.numberOfChildren = numberOfChildren;
+      ensureCurrentPlan(sessionMock).numberOfChildren = numberOfChildren;
 
       const dom = new JSDOM((await request(app).get(paths.NUMBER_OF_CHILDREN)).text);
 
@@ -60,6 +69,11 @@ describe(paths.NUMBER_OF_CHILDREN, () => {
   });
 
   describe('POST', () => {
+    beforeEach(() => {
+      (planService.createPlan as jest.Mock).mockReset();
+      (planService.createPlan as jest.Mock).mockResolvedValue({});
+    });
+
     it.each([
       ['', 'Enter how many children this agreement is for'],
       ['abc', 'Enter numbers only'],
@@ -84,6 +98,7 @@ describe(paths.NUMBER_OF_CHILDREN, () => {
         },
       ]);
       expect(flashMock).toHaveBeenCalledWith('formValues', { [formFields.NUMBER_OF_CHILDREN]: numberOfChildren });
+      expect(planService.createPlan).not.toHaveBeenCalled();
     });
 
     it.each([
@@ -99,13 +114,21 @@ describe(paths.NUMBER_OF_CHILDREN, () => {
           .expect(302)
           .expect('location', paths.ABOUT_THE_CHILDREN);
 
-        expect(sessionMock.numberOfChildren).toEqual(numberOfChildren);
+        expect(getCurrentPlan(sessionMock)?.numberOfChildren).toEqual(numberOfChildren);
+        expect(planService.createPlan).toHaveBeenCalledWith(
+          expect.objectContaining({
+            arrangementId: 'anonymous',
+            numberOfChildren,
+            status: 'draft',
+            planId: getCurrentPlan(sessionMock)?.planId,
+          }),
+        );
       },
     );
 
     it("should reset the children's names when a new number of children is set", async () => {
-      sessionMock.namesOfChildren = ['James', 'Rachel', 'Jack'];
-      sessionMock.numberOfChildren = 3;
+      ensureCurrentPlan(sessionMock).namesOfChildren = ['James', 'Rachel', 'Jack'];
+      ensureCurrentPlan(sessionMock).numberOfChildren = 3;
 
       await request(app)
         .post(paths.NUMBER_OF_CHILDREN)
@@ -113,14 +136,17 @@ describe(paths.NUMBER_OF_CHILDREN, () => {
         .expect(302)
         .expect('location', paths.ABOUT_THE_CHILDREN);
 
-      expect(sessionMock.namesOfChildren).toBeUndefined();
-      expect(sessionMock.numberOfChildren).toBe(2);
+      expect(getCurrentPlan(sessionMock)?.namesOfChildren).toBeUndefined();
+      expect(getCurrentPlan(sessionMock)?.numberOfChildren).toBe(2);
+      expect(planService.createPlan).toHaveBeenCalledWith(
+        expect.not.objectContaining({ namesOfChildren: expect.anything() }),
+      );
     });
 
     it("should not reset the children's names when the same number of children is set", async () => {
       const namesOfChildren = ['James', 'Rachel', 'Jack'];
-      sessionMock.namesOfChildren = namesOfChildren;
-      sessionMock.numberOfChildren = 3;
+      ensureCurrentPlan(sessionMock).namesOfChildren = namesOfChildren;
+      ensureCurrentPlan(sessionMock).numberOfChildren = 3;
 
       await request(app)
         .post(paths.NUMBER_OF_CHILDREN)
@@ -128,8 +154,31 @@ describe(paths.NUMBER_OF_CHILDREN, () => {
         .expect(302)
         .expect('location', paths.ABOUT_THE_CHILDREN);
 
-      expect(sessionMock.namesOfChildren).toEqual(namesOfChildren);
-      expect(sessionMock.numberOfChildren).toBe(3);
+      expect(getCurrentPlan(sessionMock)?.namesOfChildren).toEqual(namesOfChildren);
+      expect(getCurrentPlan(sessionMock)?.numberOfChildren).toBe(3);
+      expect(planService.createPlan).toHaveBeenCalledWith(
+        expect.objectContaining({
+          numberOfChildren: 3,
+          namesOfChildren,
+        }),
+      );
+    });
+
+    it('stores the plan under the signed-in user', async () => {
+      sessionMock.oneLogin = { sub: 'user-1', email: 'person@example.com', idToken: 'token' };
+
+      await request(app)
+        .post(paths.NUMBER_OF_CHILDREN)
+        .send({ [formFields.NUMBER_OF_CHILDREN]: '2' })
+        .expect(302)
+        .expect('location', paths.ABOUT_THE_CHILDREN);
+
+      expect(planService.createPlan).toHaveBeenCalledWith(
+        expect.objectContaining({
+          arrangementId: 'user-1',
+          numberOfChildren: 2,
+        }),
+      );
     });
   });
 });

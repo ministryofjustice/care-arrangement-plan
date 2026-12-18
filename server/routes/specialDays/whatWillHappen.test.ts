@@ -5,6 +5,7 @@ import formFields from '../../constants/formFields';
 import paths from '../../constants/paths';
 import testAppSetup from '../../test-utils/testAppSetup';
 import { flashMock, flashMockErrors, sessionMock } from '../../test-utils/testMocks';
+import { getCurrentPlan, ensureCurrentPlan } from '../../utils/sessionHelpers';
 
 const app = testAppSetup();
 
@@ -46,7 +47,7 @@ describe(paths.SPECIAL_DAYS_WHAT_WILL_HAPPEN, () => {
     it('should render existing values correctly', async () => {
       const response = 'The kids to spend alternate Christmas with each of us.';
 
-      sessionMock.specialDays = {
+      ensureCurrentPlan(sessionMock).specialDays = {
         whatWillHappen: {
           noDecisionRequired: false,
           answer: response,
@@ -86,7 +87,7 @@ describe(paths.SPECIAL_DAYS_WHAT_WILL_HAPPEN, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(sessionMock.specialDays.whatWillHappen).toEqual({ noDecisionRequired: false, answer: response });
+      expect(getCurrentPlan(sessionMock)?.specialDays.whatWillHappen).toEqual({ noDecisionRequired: false, answer: response });
     });
   });
 });
@@ -98,6 +99,6 @@ describe(`POST ${paths.SPECIAL_DAYS_WHAT_WILL_HAPPEN_NOT_REQUIRED}`, () => {
       .expect(302)
       .expect('location', paths.TASK_LIST);
 
-    expect(sessionMock.specialDays.whatWillHappen).toEqual({ noDecisionRequired: true });
+    expect(getCurrentPlan(sessionMock)?.specialDays.whatWillHappen).toEqual({ noDecisionRequired: true });
   });
 });

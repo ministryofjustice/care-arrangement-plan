@@ -7,7 +7,13 @@ import FORM_STEPS from '../../constants/formSteps';
 import paths from '../../constants/paths';
 import checkFormProgressFromConfig from '../../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../../utils/addCompletedStep';
-import { childrenReference, getBackUrl, getRedirectUrlAfterFormSubmit } from '../../utils/sessionHelpers';
+import {
+  childrenReference,
+  getBackUrl,
+  getRedirectUrlAfterFormSubmit,
+  getCurrentPlan,
+  ensureCurrentPlan
+} from '../../utils/sessionHelpers';
 
 const schoolMeetingsRoutes = (router: Router) => {
   router.get(
@@ -16,10 +22,11 @@ const schoolMeetingsRoutes = (router: Router) => {
     (request, response) => {
       const errors = request.flash('errors');
       const childName = childrenReference(request);
+      const currentPlan = getCurrentPlan(request.session);
       const formValues = {
-        [formFields.EDUCATION_SCHOOL_MEETINGS_OPTION]: request.session.education?.schoolMeetings?.options?.[0],
+        [formFields.EDUCATION_SCHOOL_MEETINGS_OPTION]: currentPlan?.education?.schoolMeetings?.options?.[0],
         [formFields.EDUCATION_SCHOOL_MEETINGS_DESCRIBE_ARRANGEMENT]:
-          request.session.education?.schoolMeetings?.describeArrangement,
+          currentPlan?.education?.schoolMeetings?.describeArrangement,
         ...request.flash('formValues')?.[0],
       };
 
@@ -41,10 +48,11 @@ const schoolMeetingsRoutes = (router: Router) => {
         return next();
       }
 
-      request.session.education = {
-        ...request.session.education,
+      const currentPlan = ensureCurrentPlan(request.session);
+      currentPlan.education = {
+        ...currentPlan.education,
         schoolMeetings: {
-          ...request.session.education?.schoolMeetings,
+          ...currentPlan.education?.schoolMeetings,
           noDecisionRequired: true,
           options: undefined,
           describeArrangement: undefined,
@@ -82,10 +90,11 @@ const schoolMeetingsRoutes = (router: Router) => {
         [formFields.EDUCATION_SCHOOL_MEETINGS_DESCRIBE_ARRANGEMENT]: describeArrangement,
       } = formData;
 
-      request.session.education = {
-        ...request.session.education,
+      const currentPlan = ensureCurrentPlan(request.session);
+      currentPlan.education = {
+        ...currentPlan.education,
         schoolMeetings: {
-          ...request.session.education?.schoolMeetings,
+          ...currentPlan.education?.schoolMeetings,
           noDecisionRequired: false,
           options: [option],
           describeArrangement: option === 'anotherArrangement' ? describeArrangement : undefined,

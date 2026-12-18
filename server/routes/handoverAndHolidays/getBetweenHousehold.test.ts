@@ -6,13 +6,19 @@ import formFields from '../../constants/formFields';
 import paths from '../../constants/paths';
 import testAppSetup from '../../test-utils/testAppSetup';
 import { flashFormValues, flashMock, flashMockErrors, sessionMock } from '../../test-utils/testMocks';
+import { getCurrentPlan, ensureCurrentPlan } from '../../utils/sessionHelpers';
 
 const app = testAppSetup();
 
 const session: Partial<SessionData> = {
-  namesOfChildren: ['Alex'],
-  initialAdultName: 'Sarah',
-  secondaryAdultName: 'Steph',
+  currentPlanId: 'plan-1',
+  plans: [{
+    arrangementId: 'anonymous',
+    planId: 'plan-1',
+    namesOfChildren: ['Alex'],
+    initialAdultName: 'Sarah',
+    secondaryAdultName: 'Steph'
+  }]
 };
 
 beforeEach(() => {
@@ -35,11 +41,11 @@ describe(paths.HANDOVER_HOLIDAYS_GET_BETWEEN_HOUSEHOLDS, () => {
       expect(dom.window.document.querySelector(':checked')).toBeNull();
       expect(dom.window.document.querySelector('fieldset')).not.toHaveAttribute('aria-describedby');
       expect(dom.window.document.querySelector(`label[for="${formFields.GET_BETWEEN_HOUSEHOLDS}"]`)).toHaveTextContent(
-        `${session.initialAdultName} collects Alex`,
+        `${getCurrentPlan(session)?.initialAdultName} collects Alex`,
       );
       expect(
         dom.window.document.querySelector(`label[for="${formFields.GET_BETWEEN_HOUSEHOLDS}-2"]`),
-      ).toHaveTextContent(`${session.secondaryAdultName} collects Alex`);
+      ).toHaveTextContent(`${getCurrentPlan(session)?.secondaryAdultName} collects Alex`);
       expect(
         dom.window.document.querySelector(`label[for="${formFields.GET_BETWEEN_HOUSEHOLDS}-3"]`),
       ).toHaveTextContent('Both parents take turns collecting Alex');
@@ -98,7 +104,7 @@ describe(paths.HANDOVER_HOLIDAYS_GET_BETWEEN_HOUSEHOLDS, () => {
         },
       ]);
 
-      sessionMock.handoverAndHolidays = {
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = {
         getBetweenHouseholds: {
           noDecisionRequired: false,
           how: 'anotherArrangement',
@@ -117,7 +123,7 @@ describe(paths.HANDOVER_HOLIDAYS_GET_BETWEEN_HOUSEHOLDS, () => {
     it('should render field previous values correctly', async () => {
       const arrangement = 'arrangement';
 
-      sessionMock.handoverAndHolidays = {
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = {
         getBetweenHouseholds: {
           noDecisionRequired: false,
           how: 'anotherArrangement',
@@ -134,7 +140,7 @@ describe(paths.HANDOVER_HOLIDAYS_GET_BETWEEN_HOUSEHOLDS, () => {
     });
 
     it('should render a saved someone else answer', async () => {
-      sessionMock.handoverAndHolidays = {
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = {
         getBetweenHouseholds: {
           noDecisionRequired: false,
           how: 'someoneElse',
@@ -210,7 +216,7 @@ describe(paths.HANDOVER_HOLIDAYS_GET_BETWEEN_HOUSEHOLDS, () => {
       const describeArrangement = 'arrangement';
       const initialHandoverAndHolidays = { whereHandover: { noDecisionRequired: true } };
 
-      sessionMock.handoverAndHolidays = initialHandoverAndHolidays;
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = initialHandoverAndHolidays;
 
       await request(app)
         .post(paths.HANDOVER_HOLIDAYS_GET_BETWEEN_HOUSEHOLDS)
@@ -221,14 +227,14 @@ describe(paths.HANDOVER_HOLIDAYS_GET_BETWEEN_HOUSEHOLDS, () => {
         .expect(302)
         .expect('location', paths.HANDOVER_HOLIDAYS_WHERE_HANDOVER);
 
-      expect(sessionMock.handoverAndHolidays).toEqual({
+      expect(getCurrentPlan(sessionMock)?.handoverAndHolidays).toEqual({
         ...initialHandoverAndHolidays,
         getBetweenHouseholds: { noDecisionRequired: false, how, describeArrangement },
       });
     });
 
     it('should save who will collect when someone else is selected', async () => {
-      sessionMock.handoverAndHolidays = { whereHandover: { noDecisionRequired: true } };
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = { whereHandover: { noDecisionRequired: true } };
 
       await request(app)
         .post(paths.HANDOVER_HOLIDAYS_GET_BETWEEN_HOUSEHOLDS)
@@ -239,7 +245,7 @@ describe(paths.HANDOVER_HOLIDAYS_GET_BETWEEN_HOUSEHOLDS, () => {
         .expect(302)
         .expect('location', paths.HANDOVER_HOLIDAYS_WHERE_HANDOVER);
 
-      expect(sessionMock.handoverAndHolidays.getBetweenHouseholds).toEqual({
+      expect(getCurrentPlan(sessionMock)?.handoverAndHolidays.getBetweenHouseholds).toEqual({
         noDecisionRequired: false,
         how: 'someoneElse',
         whoWillCollect: 'Grandmother',
@@ -252,14 +258,14 @@ describe(`POST ${paths.HANDOVER_HOLIDAYS_GET_BETWEEN_HOUSEHOLDS_NOT_REQUIRED}`, 
   it('should redirect to where handover page when the answer is entered and set getBetweenHouseholds', async () => {
     const initialHandoverAndHolidays = { whereHandover: { noDecisionRequired: true } };
 
-    sessionMock.handoverAndHolidays = initialHandoverAndHolidays;
+    ensureCurrentPlan(sessionMock).handoverAndHolidays = initialHandoverAndHolidays;
 
     await request(app)
       .post(paths.HANDOVER_HOLIDAYS_GET_BETWEEN_HOUSEHOLDS_NOT_REQUIRED)
       .expect(302)
       .expect('location', paths.HANDOVER_HOLIDAYS_WHERE_HANDOVER);
 
-    expect(sessionMock.handoverAndHolidays).toEqual({
+    expect(getCurrentPlan(sessionMock)?.handoverAndHolidays).toEqual({
       ...initialHandoverAndHolidays,
       getBetweenHouseholds: { noDecisionRequired: true },
     });

@@ -10,7 +10,10 @@ import createPdf from '../pdf/createPdf';
 import { logDownload } from '../services/analyticsService';
 import getAssetPath from '../utils/getAssetPath';
 import paperFormFileName from '../utils/paperFormFileName';
-import { formattedChildrenNames } from '../utils/sessionHelpers';
+import {
+  formattedChildrenNames,
+  getCurrentPlan
+} from '../utils/sessionHelpers';
 
 /**
  * Routes for downloading and exporting the care arrangement plan
@@ -57,11 +60,12 @@ const downloadRoutes = (router: Router) => {
     response.setHeader('Content-Type', 'text/html; charset=utf-8');
     response.setHeader('Content-Disposition', `attachment; filename=${request.__('pdf.name')}.html`);
 
+    const currentPlan = getCurrentPlan(request.session);
     response.render('htmlExport/htmlExport', {
       values: {
-        initialAdultName: request.session.initialAdultName,
-        secondaryAdultName: request.session.secondaryAdultName,
-        numberOfChildren: request.session.numberOfChildren,
+        initialAdultName: currentPlan?.initialAdultName,
+        secondaryAdultName: currentPlan?.secondaryAdultName,
+        numberOfChildren: currentPlan?.numberOfChildren,
         childrenNames,
       },
       htmlContent,

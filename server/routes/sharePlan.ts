@@ -22,10 +22,11 @@ import {
   planLongTermNotice,
   planReview,
 } from '../utils/formattedAnswersForPdf';
-import { formattedChildrenNames, parentNotMostlyLivedWith } from '../utils/sessionHelpers';
+import { formattedChildrenNames, getCurrentPlan, parentNotMostlyLivedWith } from '../utils/sessionHelpers';
 
 const sharePlanRoutes = (router: Router) => {
   router.get(paths.SHARE_PLAN, checkFormProgressFromConfig(FORM_STEPS.SHARE_PLAN), (request, response) => {
+    const currentPlan = getCurrentPlan(request.session);
     const childrenNames = formattedChildrenNames(request);
 
     addCompletedStep(request, FORM_STEPS.SHARE_PLAN);
@@ -33,8 +34,9 @@ const sharePlanRoutes = (router: Router) => {
       title: request.__('sharePlan.title', { names: childrenNames }),
       values: {
         ...request.session,
+        ...currentPlan,
         childrenNames,
-        parentNotMostlyLivedWith: parentNotMostlyLivedWith(request.session),
+        parentNotMostlyLivedWith: parentNotMostlyLivedWith(currentPlan),
         mostlyLiveAnswer: mostlyLive(request),
         whichScheduleAnswer: whichSchedule(request),
         willOvernightsHappenAnswer: willOvernightsHappen(request),

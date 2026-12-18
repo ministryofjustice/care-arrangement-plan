@@ -4,7 +4,10 @@ import {
   PARAGRAPH_SPACE,
   SUB_HEADING_SIZE
 } from '../constants/pdfConstants';
-import { formattedChildrenNames } from '../utils/sessionHelpers';
+import {
+  formattedChildrenNames,
+  getCurrentPlan
+} from '../utils/sessionHelpers';
 
 import BulletListComponent from './components/bulletList';
 import DoYouAgreeComponent from './components/doYouAgree';
@@ -14,7 +17,7 @@ import Pdf from './pdf';
 
 const addAboutTheProposal = (pdf: Pdf) => {
   const request = pdf.request;
-  const { initialAdultName, secondaryAdultName, numberOfChildren } = request.session;
+  const { initialAdultName, secondaryAdultName, numberOfChildren } = getCurrentPlan(request.session) ?? {};
   const childrenNames = formattedChildrenNames(request);
 
   new BulletListComponent(pdf, {

@@ -7,14 +7,20 @@ import formFields from '../../constants/formFields';
 import paths from '../../constants/paths';
 import testAppSetup from '../../test-utils/testAppSetup';
 import { flashFormValues, flashMock, flashMockErrors, sessionMock } from '../../test-utils/testMocks';
+import { getCurrentPlan, ensureCurrentPlan } from '../../utils/sessionHelpers';
 
 const app = testAppSetup();
 
 const session: Partial<SessionData> = {
-  namesOfChildren: ['James', 'Rachel', 'Jack'],
-  numberOfChildren: 3,
-  initialAdultName: 'Sarah',
-  secondaryAdultName: 'Steph',
+  currentPlanId: 'plan-1',
+  plans: [{
+    arrangementId: 'anonymous',
+    planId: 'plan-1',
+    namesOfChildren: ['James', 'Rachel', 'Jack'],
+    numberOfChildren: 3,
+    initialAdultName: 'Sarah',
+    secondaryAdultName: 'Steph'
+  }]
 };
 
 describe(paths.LIVING_VISITING_MOSTLY_LIVE, () => {
@@ -33,13 +39,13 @@ describe(paths.LIVING_VISITING_MOSTLY_LIVE, () => {
       expect(dom.window.document.querySelector(':checked')).toBeNull();
       expect(dom.window.document.querySelector('fieldset')).not.toHaveAttribute('aria-describedby');
       expect(dom.window.document.querySelector(`label[for="${formFields.MOSTLY_LIVE_WHERE}"]`)).toHaveTextContent(
-        `With ${session.initialAdultName}`,
+        `With ${getCurrentPlan(session)?.initialAdultName}`,
       );
       expect(dom.window.document.querySelector(`label[for="${formFields.MOSTLY_LIVE_WHERE}-2"]`)).toHaveTextContent(
-        `With ${session.secondaryAdultName}`,
+        `With ${getCurrentPlan(session)?.secondaryAdultName}`,
       );
       expect(dom.window.document.querySelector(`label[for="${formFields.MOSTLY_LIVE_WHERE}-3"]`)).toHaveTextContent(
-        `They will split time between ${session.initialAdultName} and ${session.secondaryAdultName}`,
+        `They will split time between ${getCurrentPlan(session)?.initialAdultName} and ${getCurrentPlan(session)?.secondaryAdultName}`,
       );
       expect(dom.window.document.querySelector(`#${formFields.MOSTLY_LIVE_DESCRIBE_ARRANGEMENT}`)).not.toHaveAttribute(
         'aria-describedby',
@@ -91,7 +97,7 @@ describe(paths.LIVING_VISITING_MOSTLY_LIVE, () => {
         { [formFields.MOSTLY_LIVE_DESCRIBE_ARRANGEMENT]: arrangement, [formFields.MOSTLY_LIVE_WHERE]: 'other' },
       ]);
 
-      sessionMock.livingAndVisiting = {
+      ensureCurrentPlan(sessionMock).livingAndVisiting = {
         mostlyLive: {
           where: 'withInitial',
           describeArrangement: 'wrong arrangement',
@@ -109,7 +115,7 @@ describe(paths.LIVING_VISITING_MOSTLY_LIVE, () => {
     it('should render field previous values correctly', async () => {
       const arrangement = 'arrangement';
 
-      sessionMock.livingAndVisiting = {
+      ensureCurrentPlan(sessionMock).livingAndVisiting = {
         mostlyLive: {
           where: 'other',
           describeArrangement: arrangement,
@@ -172,7 +178,7 @@ describe(paths.LIVING_VISITING_MOSTLY_LIVE, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(sessionMock.livingAndVisiting).toEqual({ mostlyLive: { where, describeArrangement } });
+      expect(getCurrentPlan(sessionMock)?.livingAndVisiting).toEqual({ mostlyLive: { where, describeArrangement } });
     });
 
     it.each([
@@ -182,7 +188,7 @@ describe(paths.LIVING_VISITING_MOSTLY_LIVE, () => {
     ])(
       'should redirect to %s if the page is correctly filled and %s is selected',
       async (expectedRedirect, selection) => {
-        sessionMock.livingAndVisiting = { mostlyLive: { where: 'other' }, overnightVisits: { willHappen: true } };
+        ensureCurrentPlan(sessionMock).livingAndVisiting = { mostlyLive: { where: 'other' }, overnightVisits: { willHappen: true } };
 
         await request(app)
           .post(paths.LIVING_VISITING_MOSTLY_LIVE)
@@ -193,7 +199,7 @@ describe(paths.LIVING_VISITING_MOSTLY_LIVE, () => {
           .expect(302)
           .expect('location', expectedRedirect);
 
-        expect(sessionMock.livingAndVisiting).toEqual({ mostlyLive: { where: selection } });
+        expect(getCurrentPlan(sessionMock)?.livingAndVisiting).toEqual({ mostlyLive: { where: selection } });
       },
     );
 
@@ -201,7 +207,7 @@ describe(paths.LIVING_VISITING_MOSTLY_LIVE, () => {
       const where: whereMostlyLive = 'withInitial';
       const initialLivingAndVisiting = { mostlyLive: { where }, overnightVisits: { willHappen: true } };
 
-      sessionMock.livingAndVisiting = initialLivingAndVisiting;
+      ensureCurrentPlan(sessionMock).livingAndVisiting = initialLivingAndVisiting;
 
       await request(app)
         .post(paths.LIVING_VISITING_MOSTLY_LIVE)
@@ -209,20 +215,20 @@ describe(paths.LIVING_VISITING_MOSTLY_LIVE, () => {
         .expect(302)
         .expect('location', paths.LIVING_VISITING_WILL_OVERNIGHTS_HAPPEN);
 
-      expect(sessionMock.livingAndVisiting).toEqual(initialLivingAndVisiting);
+      expect(getCurrentPlan(sessionMock)?.livingAndVisiting).toEqual(initialLivingAndVisiting);
     });
 
     it('should not reset the livingAndVisiting data if the option is other', async () => {
       const where: whereMostlyLive = 'other';
       const arrangement = 'new arrangement';
 
-      sessionMock.livingAndVisiting = { mostlyLive: { where, describeArrangement: 'old arrangement' } };
+      ensureCurrentPlan(sessionMock).livingAndVisiting = { mostlyLive: { where, describeArrangement: 'old arrangement' } };
 
       await request(app)
         .post(paths.LIVING_VISITING_MOSTLY_LIVE)
         .send({ [formFields.MOSTLY_LIVE_WHERE]: where, [formFields.MOSTLY_LIVE_DESCRIBE_ARRANGEMENT]: arrangement });
 
-      expect(sessionMock.livingAndVisiting).toEqual({ mostlyLive: { where, describeArrangement: arrangement } });
+      expect(getCurrentPlan(sessionMock)?.livingAndVisiting).toEqual({ mostlyLive: { where, describeArrangement: arrangement } });
     });
   });
 });

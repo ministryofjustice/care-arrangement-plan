@@ -33,6 +33,7 @@ import {
   travelDocuments,
   travelInformation,
 } from './formattedAnswersForPdf';
+import { ensureCurrentPlan, getCurrentPlan } from './sessionHelpers';
 
 const testPath = '/test';
 
@@ -92,12 +93,16 @@ const testAppSetup = (): Express => {
 const app = testAppSetup();
 
 const session: Partial<SessionData> = {
-  namesOfChildren: ['James', 'Rachel', 'Jack'],
-  numberOfChildren: 3,
-  initialAdultName: 'Sarah',
-  secondaryAdultName: 'Steph',
-  livingAndVisiting: {},
-  handoverAndHolidays: {
+  currentPlanId: 'plan-1',
+  plans: [{
+    arrangementId: 'anonymous',
+    planId: 'plan-1',
+    namesOfChildren: ['James', 'Rachel', 'Jack'],
+    numberOfChildren: 3,
+    initialAdultName: 'Sarah',
+    secondaryAdultName: 'Steph',
+    livingAndVisiting: {},
+    handoverAndHolidays: {
     getBetweenHouseholds: {
       noDecisionRequired: true,
     },
@@ -111,17 +116,17 @@ const session: Partial<SessionData> = {
       noDecisionRequired: true,
     },
   },
-  specialDays: {
+    specialDays: {
     whatWillHappen: {
       noDecisionRequired: true,
     },
   },
-  otherThings: {
+    otherThings: {
     whatOtherThingsMatter: {
       noDecisionRequired: true,
     },
   },
-  decisionMaking: {
+    decisionMaking: {
     planLastMinuteChanges: {
       noDecisionRequired: true,
     },
@@ -131,7 +136,8 @@ const session: Partial<SessionData> = {
     planReview: {
       months: 2,
     },
-  },
+  }
+  }]
 };
 
 describe('formattedAnswers', () => {
@@ -150,7 +156,7 @@ describe('formattedAnswers', () => {
 
     it('should return correctly for other', () => {
       const arrangement = 'arrangement';
-      sessionMock.livingAndVisiting = {
+      ensureCurrentPlan(sessionMock).livingAndVisiting = {
         mostlyLive: {
           where: 'other',
           describeArrangement: arrangement,
@@ -161,14 +167,14 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.livingAndVisiting).toEqual({
-            mostlyLive: `${session.initialAdultName} suggested:\n"${arrangement}"`,
+            mostlyLive: `${getCurrentPlan(session)?.initialAdultName} suggested:\n"${arrangement}"`,
           });
         });
     });
 
     it('should return correctly for split with answer', () => {
       const arrangement = 'arrangement';
-      sessionMock.livingAndVisiting = {
+      ensureCurrentPlan(sessionMock).livingAndVisiting = {
         mostlyLive: {
           where: 'split',
         },
@@ -182,16 +188,16 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.livingAndVisiting).toEqual({
-            mostlyLive: `${session.initialAdultName} said the children will split their time between ${session.secondaryAdultName}'s home and ${session.initialAdultName}'s home.`,
-            whichSchedule: `${session.initialAdultName} suggested:\n"${arrangement}"`,
+            mostlyLive: `${getCurrentPlan(session)?.initialAdultName} said the children will split their time between ${getCurrentPlan(session)?.secondaryAdultName}'s home and ${getCurrentPlan(session)?.initialAdultName}'s home.`,
+            whichSchedule: `${getCurrentPlan(session)?.initialAdultName} suggested:\n"${arrangement}"`,
           });
         });
     });
 
     it('should return correctly for split with no decision required', () => {
-      sessionMock.namesOfChildren = ['James'];
-      sessionMock.numberOfChildren = 1;
-      sessionMock.livingAndVisiting = {
+      ensureCurrentPlan(sessionMock).namesOfChildren = ['James'];
+      ensureCurrentPlan(sessionMock).numberOfChildren = 1;
+      ensureCurrentPlan(sessionMock).livingAndVisiting = {
         mostlyLive: {
           where: 'split',
         },
@@ -204,14 +210,14 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.livingAndVisiting).toEqual({
-            mostlyLive: `${session.initialAdultName} said the children will split their time between ${session.secondaryAdultName}'s home and ${session.initialAdultName}'s home.`,
-            whichSchedule: `${session.initialAdultName} suggested that this does not need to be decided.`,
+            mostlyLive: `${getCurrentPlan(session)?.initialAdultName} said the children will split their time between ${getCurrentPlan(session)?.secondaryAdultName}'s home and ${getCurrentPlan(session)?.initialAdultName}'s home.`,
+            whichSchedule: `${getCurrentPlan(session)?.initialAdultName} suggested that this does not need to be decided.`,
           });
         });
     });
 
     it('should return correctly for with adult with no overnights', () => {
-      sessionMock.livingAndVisiting = {
+      ensureCurrentPlan(sessionMock).livingAndVisiting = {
         mostlyLive: {
           where: 'withInitial',
         },
@@ -230,16 +236,16 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.livingAndVisiting).toEqual({
-            mostlyLive: `${session.initialAdultName} suggested that the children spend most of their time with ${session.initialAdultName}.`,
-            willOvernightsHappen: `${session.initialAdultName} suggested that overnights do not happen at this time.`,
-            willDaytimeVisitsHappen: `${session.initialAdultName} suggested that the children do daytime visits to ${session.initialAdultName}'s home.`,
-            whichDaysDaytimeVisits: `${session.initialAdultName} suggested that this does not need to be decided.`,
+            mostlyLive: `${getCurrentPlan(session)?.initialAdultName} suggested that the children spend most of their time with ${getCurrentPlan(session)?.initialAdultName}.`,
+            willOvernightsHappen: `${getCurrentPlan(session)?.initialAdultName} suggested that overnights do not happen at this time.`,
+            willDaytimeVisitsHappen: `${getCurrentPlan(session)?.initialAdultName} suggested that the children do daytime visits to ${getCurrentPlan(session)?.initialAdultName}'s home.`,
+            whichDaysDaytimeVisits: `${getCurrentPlan(session)?.initialAdultName} suggested that this does not need to be decided.`,
           });
         });
     });
 
     it('should return correctly for with adult with no daytime visits', () => {
-      sessionMock.livingAndVisiting = {
+      ensureCurrentPlan(sessionMock).livingAndVisiting = {
         mostlyLive: {
           where: 'withInitial',
         },
@@ -258,17 +264,17 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.livingAndVisiting).toEqual({
-            mostlyLive: `${session.initialAdultName} suggested that the children spend most of their time with ${session.initialAdultName}.`,
-            willOvernightsHappen: `${session.initialAdultName} suggested that the children stay overnight at ${session.initialAdultName}'s home.`,
-            whichDaysOvernight: `${session.initialAdultName} suggested that overnight visits happen on Monday, Wednesday and Friday.`,
-            willDaytimeVisitsHappen: `${session.initialAdultName} suggested that daytime visits do not happen at this time.`,
+            mostlyLive: `${getCurrentPlan(session)?.initialAdultName} suggested that the children spend most of their time with ${getCurrentPlan(session)?.initialAdultName}.`,
+            willOvernightsHappen: `${getCurrentPlan(session)?.initialAdultName} suggested that the children stay overnight at ${getCurrentPlan(session)?.initialAdultName}'s home.`,
+            whichDaysOvernight: `${getCurrentPlan(session)?.initialAdultName} suggested that overnight visits happen on Monday, Wednesday and Friday.`,
+            willDaytimeVisitsHappen: `${getCurrentPlan(session)?.initialAdultName} suggested that daytime visits do not happen at this time.`,
           });
         });
     });
 
     it('should return correctly for with adult selected days', () => {
       const arrangement = 'arrangement';
-      sessionMock.livingAndVisiting = {
+      ensureCurrentPlan(sessionMock).livingAndVisiting = {
         mostlyLive: {
           where: 'withSecondary',
         },
@@ -290,11 +296,11 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.livingAndVisiting).toEqual({
-            mostlyLive: `${session.initialAdultName} suggested that the children spend most of their time with ${session.secondaryAdultName}.`,
-            willOvernightsHappen: `${session.initialAdultName} suggested that the children stay overnight at ${session.secondaryAdultName}'s home.`,
-            whichDaysOvernight: `${session.initialAdultName} suggested:\n"arrangement"`,
-            willDaytimeVisitsHappen: `${session.initialAdultName} suggested that the children do daytime visits to ${session.secondaryAdultName}'s home.`,
-            whichDaysDaytimeVisits: `${session.initialAdultName} suggested that daytime visits happen on a Saturday.`,
+            mostlyLive: `${getCurrentPlan(session)?.initialAdultName} suggested that the children spend most of their time with ${getCurrentPlan(session)?.secondaryAdultName}.`,
+            willOvernightsHappen: `${getCurrentPlan(session)?.initialAdultName} suggested that the children stay overnight at ${getCurrentPlan(session)?.secondaryAdultName}'s home.`,
+            whichDaysOvernight: `${getCurrentPlan(session)?.initialAdultName} suggested:\n"arrangement"`,
+            willDaytimeVisitsHappen: `${getCurrentPlan(session)?.initialAdultName} suggested that the children do daytime visits to ${getCurrentPlan(session)?.secondaryAdultName}'s home.`,
+            whichDaysDaytimeVisits: `${getCurrentPlan(session)?.initialAdultName} suggested that daytime visits happen on a Saturday.`,
           });
         });
     });
@@ -310,10 +316,10 @@ describe('formattedAnswers', () => {
           itemsForChangeover: { noDecisionRequired: true },
         },
         {
-          getBetweenHouseholds: `${session.initialAdultName} suggested that this does not need to be decided.`,
-          whereHandover: `${session.initialAdultName} suggested that this does not need to be decided.`,
-          willChangeDuringSchoolHolidays: `${session.initialAdultName} suggested that this does not need to be decided.`,
-          itemsForChangeover: `${session.initialAdultName} suggested that this does not need to be decided.`,
+          getBetweenHouseholds: `${getCurrentPlan(session)?.initialAdultName} suggested that this does not need to be decided.`,
+          whereHandover: `${getCurrentPlan(session)?.initialAdultName} suggested that this does not need to be decided.`,
+          willChangeDuringSchoolHolidays: `${getCurrentPlan(session)?.initialAdultName} suggested that this does not need to be decided.`,
+          itemsForChangeover: `${getCurrentPlan(session)?.initialAdultName} suggested that this does not need to be decided.`,
         },
       ],
       [
@@ -327,10 +333,10 @@ describe('formattedAnswers', () => {
           itemsForChangeover: { noDecisionRequired: false, answer: 'itemsForChangeover arrangement' },
         },
         {
-          getBetweenHouseholds: `${session.initialAdultName} suggested that ${session.initialAdultName} collects the children.`,
-          whereHandover: `${session.initialAdultName} suggested that handover takes place at a neutral location, ${session.initialAdultName}'s home and school`,
-          willChangeDuringSchoolHolidays: `${session.initialAdultName} suggested that these arrangements should not change during school holidays.`,
-          itemsForChangeover: `${session.initialAdultName} suggested:\n"itemsForChangeover arrangement"`,
+          getBetweenHouseholds: `${getCurrentPlan(session)?.initialAdultName} suggested that ${getCurrentPlan(session)?.initialAdultName} collects the children.`,
+          whereHandover: `${getCurrentPlan(session)?.initialAdultName} suggested that handover takes place at a neutral location, ${getCurrentPlan(session)?.initialAdultName}'s home and school`,
+          willChangeDuringSchoolHolidays: `${getCurrentPlan(session)?.initialAdultName} suggested that these arrangements should not change during school holidays.`,
+          itemsForChangeover: `${getCurrentPlan(session)?.initialAdultName} suggested:\n"itemsForChangeover arrangement"`,
         },
       ],
       [
@@ -350,11 +356,11 @@ describe('formattedAnswers', () => {
           itemsForChangeover: { noDecisionRequired: false, answer: 'itemsForChangeover arrangement' },
         },
         {
-          getBetweenHouseholds: `${session.initialAdultName} suggested:\n"getBetweenHouseholds arrangement"`,
-          whereHandover: `${session.initialAdultName} suggested that handover takes place at Grandma`,
-          willChangeDuringSchoolHolidays: `${session.initialAdultName} suggested that these arrangements should change during school holidays.`,
-          howChangeDuringSchoolHolidays: `${session.initialAdultName} suggested:\n"howChangeDuringSchoolHolidays answer"`,
-          itemsForChangeover: `${session.initialAdultName} suggested:\n"itemsForChangeover arrangement"`,
+          getBetweenHouseholds: `${getCurrentPlan(session)?.initialAdultName} suggested:\n"getBetweenHouseholds arrangement"`,
+          whereHandover: `${getCurrentPlan(session)?.initialAdultName} suggested that handover takes place at Grandma`,
+          willChangeDuringSchoolHolidays: `${getCurrentPlan(session)?.initialAdultName} suggested that these arrangements should change during school holidays.`,
+          howChangeDuringSchoolHolidays: `${getCurrentPlan(session)?.initialAdultName} suggested:\n"howChangeDuringSchoolHolidays answer"`,
+          itemsForChangeover: `${getCurrentPlan(session)?.initialAdultName} suggested:\n"itemsForChangeover arrangement"`,
         },
       ],
       [
@@ -369,10 +375,10 @@ describe('formattedAnswers', () => {
           itemsForChangeover: { noDecisionRequired: false, answer: 'itemsForChangeover arrangement' },
         },
         {
-          getBetweenHouseholds: `${session.initialAdultName} suggested that ${session.initialAdultName} collects the children.`,
-          whereHandover: `${session.initialAdultName} suggested that handover takes place at a neutral location and the park near school`,
-          willChangeDuringSchoolHolidays: `${session.initialAdultName} suggested that these arrangements should not change during school holidays.`,
-          itemsForChangeover: `${session.initialAdultName} suggested:\n"itemsForChangeover arrangement"`,
+          getBetweenHouseholds: `${getCurrentPlan(session)?.initialAdultName} suggested that ${getCurrentPlan(session)?.initialAdultName} collects the children.`,
+          whereHandover: `${getCurrentPlan(session)?.initialAdultName} suggested that handover takes place at a neutral location and the park near school`,
+          willChangeDuringSchoolHolidays: `${getCurrentPlan(session)?.initialAdultName} suggested that these arrangements should not change during school holidays.`,
+          itemsForChangeover: `${getCurrentPlan(session)?.initialAdultName} suggested:\n"itemsForChangeover arrangement"`,
         },
       ],
       [
@@ -383,10 +389,10 @@ describe('formattedAnswers', () => {
           itemsForChangeover: { noDecisionRequired: true },
         },
         {
-          getBetweenHouseholds: `${session.initialAdultName} suggested:\n"Both parents take turns collecting the children"`,
-          whereHandover: `${session.initialAdultName} suggested that this does not need to be decided.`,
-          willChangeDuringSchoolHolidays: `${session.initialAdultName} suggested that this does not need to be decided.`,
-          itemsForChangeover: `${session.initialAdultName} suggested that this does not need to be decided.`,
+          getBetweenHouseholds: `${getCurrentPlan(session)?.initialAdultName} suggested:\n"Both parents take turns collecting the children"`,
+          whereHandover: `${getCurrentPlan(session)?.initialAdultName} suggested that this does not need to be decided.`,
+          willChangeDuringSchoolHolidays: `${getCurrentPlan(session)?.initialAdultName} suggested that this does not need to be decided.`,
+          itemsForChangeover: `${getCurrentPlan(session)?.initialAdultName} suggested that this does not need to be decided.`,
         },
       ],
       [
@@ -401,10 +407,10 @@ describe('formattedAnswers', () => {
           itemsForChangeover: { noDecisionRequired: true },
         },
         {
-          getBetweenHouseholds: `${session.initialAdultName} suggested:\n"Someone else collects the children: Grandmother"`,
-          whereHandover: `${session.initialAdultName} suggested that this does not need to be decided.`,
-          willChangeDuringSchoolHolidays: `${session.initialAdultName} suggested that this does not need to be decided.`,
-          itemsForChangeover: `${session.initialAdultName} suggested that this does not need to be decided.`,
+          getBetweenHouseholds: `${getCurrentPlan(session)?.initialAdultName} suggested:\n"Someone else collects the children: Grandmother"`,
+          whereHandover: `${getCurrentPlan(session)?.initialAdultName} suggested that this does not need to be decided.`,
+          willChangeDuringSchoolHolidays: `${getCurrentPlan(session)?.initialAdultName} suggested that this does not need to be decided.`,
+          itemsForChangeover: `${getCurrentPlan(session)?.initialAdultName} suggested that this does not need to be decided.`,
         },
       ],
       [
@@ -416,15 +422,15 @@ describe('formattedAnswers', () => {
           itemsForChangeover: { noDecisionRequired: false, answer: 'itemsForChangeover arrangement' },
         },
         {
-          getBetweenHouseholds: `${session.initialAdultName} suggested that ${session.secondaryAdultName} collects the children.`,
-          whereHandover: `${session.initialAdultName} suggested that handover takes place at ${session.secondaryAdultName}'s home`,
-          willChangeDuringSchoolHolidays: `${session.initialAdultName} suggested that these arrangements should change during school holidays.`,
-          howChangeDuringSchoolHolidays: `${session.initialAdultName} suggested that this does not need to be decided.`,
-          itemsForChangeover: `${session.initialAdultName} suggested:\n"itemsForChangeover arrangement"`,
+          getBetweenHouseholds: `${getCurrentPlan(session)?.initialAdultName} suggested that ${getCurrentPlan(session)?.secondaryAdultName} collects the children.`,
+          whereHandover: `${getCurrentPlan(session)?.initialAdultName} suggested that handover takes place at ${getCurrentPlan(session)?.secondaryAdultName}'s home`,
+          willChangeDuringSchoolHolidays: `${getCurrentPlan(session)?.initialAdultName} suggested that these arrangements should change during school holidays.`,
+          howChangeDuringSchoolHolidays: `${getCurrentPlan(session)?.initialAdultName} suggested that this does not need to be decided.`,
+          itemsForChangeover: `${getCurrentPlan(session)?.initialAdultName} suggested:\n"itemsForChangeover arrangement"`,
         },
       ],
     ])('should return the correct value for handover and holidays', (handoverAndHolidays, expectedValues) => {
-      sessionMock.handoverAndHolidays = handoverAndHolidays;
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = handoverAndHolidays;
 
       return request(app)
         .get(testPath)
@@ -434,8 +440,8 @@ describe('formattedAnswers', () => {
     });
 
     it('should list selected changeover items and the other items description', async () => {
-      sessionMock.handoverAndHolidays = {
-        ...session.handoverAndHolidays,
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = {
+        ...getCurrentPlan(session)?.handoverAndHolidays,
         itemsForChangeover: {
           noDecisionRequired: false,
           options: ['clothesAndShoes', 'electronicDevices', 'otherItems'],
@@ -447,14 +453,14 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.handoverAndHolidays.itemsForChangeover).toBe(
-            `${session.initialAdultName} suggested:\n"Clothes and shoes, Electronic devices, Medication"`,
+            `${getCurrentPlan(session)?.initialAdultName} suggested:\n"Clothes and shoes, Electronic devices, Medication"`,
           );
         });
     });
 
     it('should return the travel notice, documents, and information to share', () => {
-      sessionMock.handoverAndHolidays = {
-        ...session.handoverAndHolidays,
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = {
+        ...getCurrentPlan(session)?.handoverAndHolidays,
         travelAbroad: { noDecisionRequired: false, options: ['fourWeeks'] },
         travelDocuments: { noDecisionRequired: false, options: ['parentTravelling'] },
         travelInformation: {
@@ -468,20 +474,20 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.handoverAndHolidays.travelAbroad).toBe(
-            `${session.initialAdultName} suggested:\n"At least 4 weeks"`,
+            `${getCurrentPlan(session)?.initialAdultName} suggested:\n"At least 4 weeks"`,
           );
           expect(response.body.handoverAndHolidays.travelDocuments).toBe(
-            `${session.initialAdultName} suggested:\n"The parent travelling with the children"`,
+            `${getCurrentPlan(session)?.initialAdultName} suggested:\n"The parent travelling with the children"`,
           );
           expect(response.body.handoverAndHolidays.travelInformation).toBe(
-            `${session.initialAdultName} suggested:\n"Travel information (dates, transport details), Emergency contact details and Flight numbers"`,
+            `${getCurrentPlan(session)?.initialAdultName} suggested:\n"Travel information (dates, transport details), Emergency contact details and Flight numbers"`,
           );
         });
     });
 
     it('should return the do not decide wording for unanswered travel arrangements', () => {
-      sessionMock.handoverAndHolidays = {
-        ...session.handoverAndHolidays,
+      ensureCurrentPlan(sessionMock).handoverAndHolidays = {
+        ...getCurrentPlan(session)?.handoverAndHolidays,
         travelAbroad: { noDecisionRequired: true },
         travelDocuments: { noDecisionRequired: true },
         travelInformation: { noDecisionRequired: true },
@@ -490,7 +496,7 @@ describe('formattedAnswers', () => {
       return request(app)
         .get(testPath)
         .expect((response) => {
-          const doNotDecide = `${session.initialAdultName} suggested that this does not need to be decided.`;
+          const doNotDecide = `${getCurrentPlan(session)?.initialAdultName} suggested that this does not need to be decided.`;
           expect(response.body.handoverAndHolidays.travelAbroad).toBe(doNotDecide);
           expect(response.body.handoverAndHolidays.travelDocuments).toBe(doNotDecide);
           expect(response.body.handoverAndHolidays.travelInformation).toBe(doNotDecide);
@@ -500,7 +506,7 @@ describe('formattedAnswers', () => {
 
   describe('specialDays', () => {
     it('should return correctly for no need to decide what will happen', () => {
-      sessionMock.specialDays = {
+      ensureCurrentPlan(sessionMock).specialDays = {
         whatWillHappen: {
           noDecisionRequired: true,
         },
@@ -510,13 +516,13 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.specialDays).toEqual({
-            whatWillHappen: `${session.initialAdultName} suggested that this does not need to be decided.`,
+            whatWillHappen: `${getCurrentPlan(session)?.initialAdultName} suggested that this does not need to be decided.`,
           });
         });
     });
     it('should return correctly for answer to what will happen', () => {
       const answer = 'answer';
-      sessionMock.specialDays = {
+      ensureCurrentPlan(sessionMock).specialDays = {
         whatWillHappen: {
           noDecisionRequired: false,
           answer,
@@ -527,7 +533,7 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.specialDays).toEqual({
-            whatWillHappen: `${session.initialAdultName} suggested:\n"${answer}"`,
+            whatWillHappen: `${getCurrentPlan(session)?.initialAdultName} suggested:\n"${answer}"`,
           });
         });
     });
@@ -535,7 +541,7 @@ describe('formattedAnswers', () => {
 
   describe('otherThings', () => {
     it('should return correctly for no need to decide what will happen', () => {
-      sessionMock.otherThings = {
+      ensureCurrentPlan(sessionMock).otherThings = {
         whatOtherThingsMatter: {
           noDecisionRequired: true,
         },
@@ -545,14 +551,14 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.otherThings).toEqual({
-            whatOtherThingsMatter: `${session.initialAdultName} suggested that this does not need to be decided.`,
+            whatOtherThingsMatter: `${getCurrentPlan(session)?.initialAdultName} suggested that this does not need to be decided.`,
           });
         });
     });
 
     it('should return correctly for answer to what will happen', () => {
       const answer = 'answer';
-      sessionMock.otherThings = {
+      ensureCurrentPlan(sessionMock).otherThings = {
         whatOtherThingsMatter: {
           noDecisionRequired: false,
           answer,
@@ -563,7 +569,7 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.otherThings).toEqual({
-            whatOtherThingsMatter: `${session.initialAdultName} suggested:\n"${answer}"`,
+            whatOtherThingsMatter: `${getCurrentPlan(session)?.initialAdultName} suggested:\n"${answer}"`,
           });
         });
     });
@@ -578,9 +584,9 @@ describe('formattedAnswers', () => {
           planReview: { months: 1 },
         },
         {
-          planLastMinuteChanges: `${session.initialAdultName} suggested that this does not need to be decided.`,
-          planLongTermNotice: `${session.initialAdultName} suggested that this does not need to be decided.`,
-          planReview: `${session.initialAdultName} suggested that you should review this arrangement in 1 month's time.`,
+          planLastMinuteChanges: `${getCurrentPlan(session)?.initialAdultName} suggested that this does not need to be decided.`,
+          planLongTermNotice: `${getCurrentPlan(session)?.initialAdultName} suggested that this does not need to be decided.`,
+          planReview: `${getCurrentPlan(session)?.initialAdultName} suggested that you should review this arrangement in 1 month's time.`,
         },
       ],
       [
@@ -594,9 +600,9 @@ describe('formattedAnswers', () => {
           planReview: { months: 2 },
         },
         {
-          planLastMinuteChanges: `${session.initialAdultName} suggested:\n"planLastMinuteChanges answer"`,
-          planLongTermNotice: `${session.initialAdultName} suggested:\n"planLongTermNotice answer"`,
-          planReview: `${session.initialAdultName} suggested that you should review this arrangement in 2 months' time.`,
+          planLastMinuteChanges: `${getCurrentPlan(session)?.initialAdultName} suggested:\n"planLastMinuteChanges answer"`,
+          planLongTermNotice: `${getCurrentPlan(session)?.initialAdultName} suggested:\n"planLongTermNotice answer"`,
+          planReview: `${getCurrentPlan(session)?.initialAdultName} suggested that you should review this arrangement in 2 months' time.`,
         },
       ],
       [
@@ -609,9 +615,9 @@ describe('formattedAnswers', () => {
           planReview: { years: 1 },
         },
         {
-          planLastMinuteChanges: `${session.initialAdultName} suggested that last-minute changes should be communicated with a phone call.`,
-          planLongTermNotice: `${session.initialAdultName} suggested that you should both give each other 2 weeks' notice to change long-term arrangements.`,
-          planReview: `${session.initialAdultName} suggested that you should review this arrangement in 1 year's time.`,
+          planLastMinuteChanges: `${getCurrentPlan(session)?.initialAdultName} suggested that last-minute changes should be communicated with a phone call.`,
+          planLongTermNotice: `${getCurrentPlan(session)?.initialAdultName} suggested that you should both give each other 2 weeks' notice to change long-term arrangements.`,
+          planReview: `${getCurrentPlan(session)?.initialAdultName} suggested that you should review this arrangement in 1 year's time.`,
         },
       ],
       [
@@ -624,13 +630,13 @@ describe('formattedAnswers', () => {
           planReview: { years: 2 },
         },
         {
-          planLastMinuteChanges: `${session.initialAdultName} suggested that last-minute changes should be communicated with a phone call, using a parenting app, by text message and by email.`,
-          planLongTermNotice: `${session.initialAdultName} suggested that you should both give each other 4 weeks' notice to change long-term arrangements.`,
-          planReview: `${session.initialAdultName} suggested that you should review this arrangement in 2 years' time.`,
+          planLastMinuteChanges: `${getCurrentPlan(session)?.initialAdultName} suggested that last-minute changes should be communicated with a phone call, using a parenting app, by text message and by email.`,
+          planLongTermNotice: `${getCurrentPlan(session)?.initialAdultName} suggested that you should both give each other 4 weeks' notice to change long-term arrangements.`,
+          planReview: `${getCurrentPlan(session)?.initialAdultName} suggested that you should review this arrangement in 2 years' time.`,
         },
       ],
     ])('should return the correct value for decision making', (decisionMaking, expectedValues) => {
-      sessionMock.decisionMaking = decisionMaking;
+      ensureCurrentPlan(sessionMock).decisionMaking = decisionMaking;
 
       return request(app)
         .get(testPath)
@@ -640,7 +646,7 @@ describe('formattedAnswers', () => {
     });
 
     it('should return correctly for no need to decide rules and behaviour', () => {
-      sessionMock.decisionMaking.rulesAndBehaviour = {
+      ensureCurrentPlan(sessionMock).decisionMaking.rulesAndBehaviour = {
         noDecisionRequired: true,
       };
 
@@ -648,14 +654,14 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.decisionMaking.rulesAndBehaviour).toBe(
-            `${session.initialAdultName} suggested that this does not need to be decided.`,
+            `${getCurrentPlan(session)?.initialAdultName} suggested that this does not need to be decided.`,
           );
         });
     });
 
     it('should return correctly for an answer to rules and behaviour', () => {
       const answer = 'Bedtime is 8pm on school nights';
-      sessionMock.decisionMaking.rulesAndBehaviour = {
+      ensureCurrentPlan(sessionMock).decisionMaking.rulesAndBehaviour = {
         noDecisionRequired: false,
         answer,
       };
@@ -664,7 +670,7 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.decisionMaking.rulesAndBehaviour).toBe(
-            `${session.initialAdultName} suggested:\n"${answer}"`,
+            `${getCurrentPlan(session)?.initialAdultName} suggested:\n"${answer}"`,
           );
         });
     });
@@ -680,7 +686,7 @@ describe('formattedAnswers', () => {
     });
 
     it('should return the chosen routine decision and described health needs', () => {
-      sessionMock.childHealth = {
+      ensureCurrentPlan(sessionMock).childHealth = {
         routineDecisions: { noDecisionRequired: false, options: ['otherParent'] },
         childHealthNeeds: { noDecisionRequired: false, description: 'Inhaler every morning' },
       };
@@ -689,14 +695,14 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.childHealth).toEqual({
-            routineDecisions: `${session.initialAdultName} suggested:\n"The other parent will decide"`,
-            healthNeeds: `${session.initialAdultName} suggested:\n"Inhaler every morning"`,
+            routineDecisions: `${getCurrentPlan(session)?.initialAdultName} suggested:\n"The other parent will decide"`,
+            healthNeeds: `${getCurrentPlan(session)?.initialAdultName} suggested:\n"Inhaler every morning"`,
           });
         });
     });
 
     it('should use the described arrangement for routine health decisions', () => {
-      sessionMock.childHealth = {
+      ensureCurrentPlan(sessionMock).childHealth = {
         routineDecisions: {
           noDecisionRequired: false,
           options: ['anotherArrangement'],
@@ -712,14 +718,14 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.childHealth).toEqual({
-            routineDecisions: `${session.initialAdultName} suggested:\n"A grandparent will decide routine appointments"`,
-            healthNeeds: `${session.initialAdultName} suggested:\n"Asthma inhaler every morning and a yearly review"`,
+            routineDecisions: `${getCurrentPlan(session)?.initialAdultName} suggested:\n"A grandparent will decide routine appointments"`,
+            healthNeeds: `${getCurrentPlan(session)?.initialAdultName} suggested:\n"Asthma inhaler every morning and a yearly review"`,
           });
         });
     });
 
     it('should return the do not decide wording when no decision is required', () => {
-      sessionMock.childHealth = {
+      ensureCurrentPlan(sessionMock).childHealth = {
         routineDecisions: { noDecisionRequired: true },
         childHealthNeeds: { noDecisionRequired: true },
       };
@@ -728,8 +734,8 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.childHealth).toEqual({
-            routineDecisions: `${session.initialAdultName} suggested that this does not need to be decided.`,
-            healthNeeds: `${session.initialAdultName} suggested that this does not need to be decided.`,
+            routineDecisions: `${getCurrentPlan(session)?.initialAdultName} suggested that this does not need to be decided.`,
+            healthNeeds: `${getCurrentPlan(session)?.initialAdultName} suggested that this does not need to be decided.`,
           });
         });
     });
@@ -745,7 +751,7 @@ describe('formattedAnswers', () => {
     });
 
     it('should return the chosen school information, routine decisions, and school meetings', () => {
-      sessionMock.education = {
+      ensureCurrentPlan(sessionMock).education = {
         shareInformation: { noDecisionRequired: false, options: ['bothParents'] },
         routineDecisions: { noDecisionRequired: false, options: ['parent'] },
         schoolMeetings: {
@@ -759,15 +765,15 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.education).toEqual({
-            shareInformation: `${session.initialAdultName} suggested:\n"Both parents will receive information"`,
-            routineDecisions: `${session.initialAdultName} suggested:\n"You will decide"`,
-            schoolMeetings: `${session.initialAdultName} suggested:\n"A grandparent attends parents evening"`,
+            shareInformation: `${getCurrentPlan(session)?.initialAdultName} suggested:\n"Both parents will receive information"`,
+            routineDecisions: `${getCurrentPlan(session)?.initialAdultName} suggested:\n"You will decide"`,
+            schoolMeetings: `${getCurrentPlan(session)?.initialAdultName} suggested:\n"A grandparent attends parents evening"`,
           });
         });
     });
 
     it('should name the children when the carer attends school meetings', () => {
-      sessionMock.education = {
+      ensureCurrentPlan(sessionMock).education = {
         schoolMeetings: { noDecisionRequired: false, options: ['carer'] },
       };
 
@@ -775,13 +781,13 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.education.schoolMeetings).toBe(
-            `${session.initialAdultName} suggested:\n"The parent caring for the children at the time will attend"`,
+            `${getCurrentPlan(session)?.initialAdultName} suggested:\n"The parent caring for the children at the time will attend"`,
           );
         });
     });
 
     it('should return the do not decide wording when no decision is required', () => {
-      sessionMock.education = {
+      ensureCurrentPlan(sessionMock).education = {
         shareInformation: { noDecisionRequired: true },
         routineDecisions: { noDecisionRequired: true },
         schoolMeetings: { noDecisionRequired: true },
@@ -791,9 +797,9 @@ describe('formattedAnswers', () => {
         .get(testPath)
         .expect((response) => {
           expect(response.body.education).toEqual({
-            shareInformation: `${session.initialAdultName} suggested that this does not need to be decided.`,
-            routineDecisions: `${session.initialAdultName} suggested that this does not need to be decided.`,
-            schoolMeetings: `${session.initialAdultName} suggested that this does not need to be decided.`,
+            shareInformation: `${getCurrentPlan(session)?.initialAdultName} suggested that this does not need to be decided.`,
+            routineDecisions: `${getCurrentPlan(session)?.initialAdultName} suggested that this does not need to be decided.`,
+            schoolMeetings: `${getCurrentPlan(session)?.initialAdultName} suggested that this does not need to be decided.`,
           });
         });
     });

@@ -1,8 +1,7 @@
-import { CAPSession } from '../session';
+import { Plan } from '../plan';
 
 export declare module 'express-session' {
-  // Declare that the session.d.ts will potentially contain these additional fields
-  interface SessionData extends CAPSession {
+  interface SessionData {
     nowInMinutes: number;
     pageHistory: string[];
     previousPage: string;
@@ -20,6 +19,8 @@ export declare module 'express-session' {
       emailVerified?: boolean;
       idToken: string;
     };
+    currentPlanId?: string;
+    plans?: Plan[];
   }
 }
 

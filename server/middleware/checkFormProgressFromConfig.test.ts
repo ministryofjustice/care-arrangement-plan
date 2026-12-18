@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 
 import logger from '../logging/logger';
+import { ensureCurrentPlan } from '../utils/sessionHelpers';
 
 import checkFormProgressFromConfig  from './checkFormProgressFromConfig';
 
@@ -43,7 +44,7 @@ describe('checkFormProgressFromConfig middleware', () => {
 
   describe('Scenario 1: Prerequisites met', () => {
     test('calls next when required steps are completed', () => {
-      req.session.completedSteps = ['step1'];
+      ensureCurrentPlan(req.session).completedSteps = ['step1'];
 
       const middleware = checkFormProgressFromConfig('step2');
       middleware(req, res, next);
@@ -54,7 +55,7 @@ describe('checkFormProgressFromConfig middleware', () => {
     });
 
     test('calls next when all multiple dependencies are completed', () => {
-      req.session.completedSteps = ['step1', 'step2'];
+      ensureCurrentPlan(req.session).completedSteps = ['step1', 'step2'];
 
       const middleware = checkFormProgressFromConfig('step3');
       middleware(req, res, next);
@@ -65,7 +66,7 @@ describe('checkFormProgressFromConfig middleware', () => {
     });
 
     test('calls next when step has no dependencies', () => {
-      req.session.completedSteps = [];
+      ensureCurrentPlan(req.session).completedSteps = [];
 
       const middleware = checkFormProgressFromConfig('step1');
       middleware(req, res, next);
@@ -77,7 +78,7 @@ describe('checkFormProgressFromConfig middleware', () => {
 
   describe('Scenario 2: Fresh visitor (no journey started)', () => {
     test('silently redirects to start when completedSteps is empty and pageHistory is empty', () => {
-      req.session.completedSteps = [];
+      ensureCurrentPlan(req.session).completedSteps = [];
       req.session.pageHistory = [];
 
       const middleware = checkFormProgressFromConfig('step2');
@@ -90,7 +91,7 @@ describe('checkFormProgressFromConfig middleware', () => {
     });
 
     test('silently redirects to start when completedSteps is empty and pageHistory has only 1 entry', () => {
-      req.session.completedSteps = [];
+      ensureCurrentPlan(req.session).completedSteps = [];
       req.session.pageHistory = ['/test'];
 
       const middleware = checkFormProgressFromConfig('step2');
@@ -102,7 +103,7 @@ describe('checkFormProgressFromConfig middleware', () => {
     });
 
     test('silently redirects when accessing step3 without any progress', () => {
-      req.session.completedSteps = [];
+      ensureCurrentPlan(req.session).completedSteps = [];
       req.session.pageHistory = [];
 
       const middleware = checkFormProgressFromConfig('step3');
@@ -116,7 +117,7 @@ describe('checkFormProgressFromConfig middleware', () => {
 
   describe('Scenario 3: POST failure (visited page but submission failed)', () => {
     test('redirects with "progress not saved" message when user has visited the redirect page before', () => {
-      req.session.completedSteps = [];
+      ensureCurrentPlan(req.session).completedSteps = [];
       req.session.pageHistory = ['/step1', '/step2'];
       req.path = '/step2';
 
@@ -133,7 +134,7 @@ describe('checkFormProgressFromConfig middleware', () => {
     });
 
     test('redirects with "progress not saved" when missing first of multiple required steps and has visited', () => {
-      req.session.completedSteps = [];
+      ensureCurrentPlan(req.session).completedSteps = [];
       req.session.pageHistory = ['/step1', '/step2', '/step3'];
       req.path = '/step3';
 
@@ -149,7 +150,7 @@ describe('checkFormProgressFromConfig middleware', () => {
     });
 
     test('redirects with "progress not saved" when partially completed multi-dependency step and has visited', () => {
-      req.session.completedSteps = ['step1'];
+      ensureCurrentPlan(req.session).completedSteps = ['step1'];
       req.session.pageHistory = ['/step1', '/step2', '/step3'];
       req.path = '/step3';
 
@@ -167,7 +168,7 @@ describe('checkFormProgressFromConfig middleware', () => {
 
   describe('Scenario 4: Jumping ahead (skipped required steps)', () => {
     test('redirects with "complete this page" message when user jumped ahead without visiting missing page', () => {
-      req.session.completedSteps = [];
+      ensureCurrentPlan(req.session).completedSteps = [];
       req.session.pageHistory = ['/step3', '/step2'];
       req.path = '/step2';
 
@@ -184,7 +185,7 @@ describe('checkFormProgressFromConfig middleware', () => {
     });
 
     test('redirects with "complete this page" when user has some progress but skipped a required step', () => {
-      req.session.completedSteps = ['step1', 'step2'];
+      ensureCurrentPlan(req.session).completedSteps = ['step1', 'step2'];
       req.session.pageHistory = ['/step1', '/step2', '/step4'];
       req.path = '/step4';
 
@@ -200,7 +201,7 @@ describe('checkFormProgressFromConfig middleware', () => {
     });
 
     test('redirects to first missing step when multiple steps are missing', () => {
-      req.session.completedSteps = [];
+      ensureCurrentPlan(req.session).completedSteps = [];
       req.session.pageHistory = ['/step4', '/step3'];
       req.path = '/step3';
 
@@ -228,7 +229,7 @@ describe('checkFormProgressFromConfig middleware', () => {
     });
 
     test('handles missing completedSteps array', () => {
-      req.session.completedSteps = undefined;
+      ensureCurrentPlan(req.session).completedSteps = undefined;
       req.session.pageHistory = [];
 
       const middleware = checkFormProgressFromConfig('step2');
@@ -239,7 +240,7 @@ describe('checkFormProgressFromConfig middleware', () => {
     });
 
     test('handles missing pageHistory array', () => {
-      req.session.completedSteps = [];
+      ensureCurrentPlan(req.session).completedSteps = [];
       req.session.pageHistory = undefined;
 
       const middleware = checkFormProgressFromConfig('step2');

@@ -5,6 +5,7 @@ import formFields from '../../constants/formFields';
 import paths from '../../constants/paths';
 import testAppSetup from '../../test-utils/testAppSetup';
 import { flashMock, flashMockErrors, sessionMock } from '../../test-utils/testMocks';
+import { getCurrentPlan, ensureCurrentPlan } from '../../utils/sessionHelpers';
 
 const app = testAppSetup();
 
@@ -48,7 +49,7 @@ describe(paths.OTHER_THINGS_WHAT_OTHER_THINGS_MATTER, () => {
     it('should render existing values correctly', async () => {
       const response = 'other things matter';
 
-      sessionMock.otherThings = {
+      ensureCurrentPlan(sessionMock).otherThings = {
         whatOtherThingsMatter: {
           noDecisionRequired: false,
           answer: response,
@@ -88,7 +89,7 @@ describe(paths.OTHER_THINGS_WHAT_OTHER_THINGS_MATTER, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(sessionMock.otherThings.whatOtherThingsMatter).toEqual({ noDecisionRequired: false, answer: response });
+      expect(getCurrentPlan(sessionMock)?.otherThings.whatOtherThingsMatter).toEqual({ noDecisionRequired: false, answer: response });
     });
   });
 });
@@ -100,6 +101,6 @@ describe(`POST ${paths.OTHER_THINGS_WHAT_OTHER_THINGS_MATTER_NOT_REQUIRED}`, () 
       .expect(302)
       .expect('location', paths.TASK_LIST);
 
-    expect(sessionMock.otherThings.whatOtherThingsMatter).toEqual({ noDecisionRequired: true });
+    expect(getCurrentPlan(sessionMock)?.otherThings.whatOtherThingsMatter).toEqual({ noDecisionRequired: true });
   });
 });

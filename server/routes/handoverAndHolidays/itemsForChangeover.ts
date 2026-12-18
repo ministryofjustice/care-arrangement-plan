@@ -7,7 +7,10 @@ import FORM_STEPS from '../../constants/formSteps';
 import paths from '../../constants/paths';
 import checkFormProgressFromConfig from '../../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../../utils/addCompletedStep';
-import { getBackUrl, getRedirectUrlAfterFormSubmit } from '../../utils/sessionHelpers';
+import { getBackUrl, getRedirectUrlAfterFormSubmit,
+  getCurrentPlan,
+  ensureCurrentPlan
+} from '../../utils/sessionHelpers';
 
 const saveItemsForChangeover = (
   request: Request,
@@ -17,8 +20,9 @@ const saveItemsForChangeover = (
     describeArrangement?: string;
   },
 ) => {
-  request.session.handoverAndHolidays = {
-    ...request.session.handoverAndHolidays,
+  const currentPlan = ensureCurrentPlan(request.session);
+  currentPlan.handoverAndHolidays = {
+    ...currentPlan.handoverAndHolidays,
     itemsForChangeover,
   };
 
@@ -30,7 +34,7 @@ const itemsForChangeoverRoutes = (router: Router) => {
     paths.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER,
     checkFormProgressFromConfig(FORM_STEPS.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER),
     (request, response) => {
-      const saved = request.session.handoverAndHolidays?.itemsForChangeover;
+      const saved = getCurrentPlan(request.session)?.handoverAndHolidays?.itemsForChangeover;
       const formValues = {
         [formFields.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER]: saved?.options,
         [formFields.HANDOVER_HOLIDAYS_ITEMS_FOR_CHANGEOVER_DESCRIBE_ARRANGEMENT]: saved?.describeArrangement,

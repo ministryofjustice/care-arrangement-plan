@@ -5,15 +5,16 @@ import formFields from '../../constants/formFields';
 import paths from '../../constants/paths';
 import testAppSetup from '../../test-utils/testAppSetup';
 import { flashMock, flashMockErrors, sessionMock } from '../../test-utils/testMocks';
+import { getCurrentPlan, ensureCurrentPlan } from '../../utils/sessionHelpers';
 
 const app = testAppSetup();
 
 beforeEach(() => {
   // Mock completedSteps to satisfy checkFormProgressFromConfig middleware
-  sessionMock.completedSteps = ['livingAndVisitingMostlyLive'];
+  ensureCurrentPlan(sessionMock).completedSteps = ['livingAndVisitingMostlyLive'];
   sessionMock.pageHistory = ['/living-and-visiting/mostly-live'];
 
-  sessionMock.livingAndVisiting = {
+  ensureCurrentPlan(sessionMock).livingAndVisiting = {
     mostlyLive: {
       where: 'split',
     },
@@ -60,7 +61,7 @@ describe(paths.LIVING_VISITING_WHICH_SCHEDULE, () => {
     it('should render existing values correctly', async () => {
       const response = 'Alternating weeks';
 
-      sessionMock.livingAndVisiting = {
+      ensureCurrentPlan(sessionMock).livingAndVisiting = {
         whichSchedule: {
           noDecisionRequired: false,
           answer: response,
@@ -100,7 +101,7 @@ describe(paths.LIVING_VISITING_WHICH_SCHEDULE, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(sessionMock.livingAndVisiting).toEqual({
+      expect(getCurrentPlan(sessionMock)?.livingAndVisiting).toEqual({
         mostlyLive: {
           where: 'split',
         },
@@ -120,7 +121,7 @@ describe(`POST ${paths.LIVING_VISITING_WHICH_SCHEDULE_NOT_REQUIRED}`, () => {
       .expect(302)
       .expect('location', paths.TASK_LIST);
 
-    expect(sessionMock.livingAndVisiting).toEqual({
+    expect(getCurrentPlan(sessionMock)?.livingAndVisiting).toEqual({
       mostlyLive: {
         where: 'split',
       },

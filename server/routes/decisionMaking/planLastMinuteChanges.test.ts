@@ -5,6 +5,7 @@ import formFields from '../../constants/formFields';
 import paths from '../../constants/paths';
 import testAppSetup from '../../test-utils/testAppSetup';
 import { flashFormValues, flashMock, flashMockErrors, sessionMock } from '../../test-utils/testMocks';
+import { getCurrentPlan, ensureCurrentPlan } from '../../utils/sessionHelpers';
 
 const app = testAppSetup();
 
@@ -76,7 +77,7 @@ describe(paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES, () => {
         },
       ]);
 
-      sessionMock.decisionMaking = {
+      ensureCurrentPlan(sessionMock).decisionMaking = {
         planLastMinuteChanges: {
           options: ['text', 'phone', 'app'],
           noDecisionRequired: false,
@@ -99,7 +100,7 @@ describe(paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES, () => {
         },
       ]);
 
-      sessionMock.decisionMaking = {
+      ensureCurrentPlan(sessionMock).decisionMaking = {
         planLastMinuteChanges: {
           options: ['anotherArrangement'],
           anotherArrangementDescription: 'description',
@@ -118,7 +119,7 @@ describe(paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES, () => {
     it('should render previous values correctly for other arrangement', async () => {
       const description = 'My description';
 
-      sessionMock.decisionMaking = {
+      ensureCurrentPlan(sessionMock).decisionMaking = {
         planLastMinuteChanges: {
           options: ['anotherArrangement'],
           anotherArrangementDescription: description,
@@ -136,7 +137,7 @@ describe(paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES, () => {
     });
 
     it('should render previous values correctly for specified arrangements', async () => {
-      sessionMock.decisionMaking = {
+      ensureCurrentPlan(sessionMock).decisionMaking = {
         planLastMinuteChanges: {
           options: ['text', 'phone', 'app'],
           noDecisionRequired: false,
@@ -172,7 +173,7 @@ describe(paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES, () => {
 
     it(`should redirect to ${paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES} when the answer is entered and set values in the session`, async () => {
       const initialDecisionMaking = { planLongTermNotice: { noDecisionRequired: true } };
-      sessionMock.decisionMaking = initialDecisionMaking;
+      ensureCurrentPlan(sessionMock).decisionMaking = initialDecisionMaking;
       const description = 'description';
 
       await request(app)
@@ -184,7 +185,7 @@ describe(paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES, () => {
         .expect(302)
         .expect('location', paths.DECISION_MAKING_PLAN_LONG_TERM_NOTICE);
 
-      expect(sessionMock.decisionMaking).toEqual({
+      expect(getCurrentPlan(sessionMock)?.decisionMaking).toEqual({
         ...initialDecisionMaking,
         planLastMinuteChanges: {
           options: ['anotherArrangement'],
@@ -196,7 +197,7 @@ describe(paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES, () => {
 
     it(`should allow multiple options`, async () => {
       const initialDecisionMaking = { planLongTermNotice: { noDecisionRequired: true } };
-      sessionMock.decisionMaking = initialDecisionMaking;
+      ensureCurrentPlan(sessionMock).decisionMaking = initialDecisionMaking;
 
       const options = ['text', 'phone'];
 
@@ -208,7 +209,7 @@ describe(paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES, () => {
         .expect(302)
         .expect('location', paths.DECISION_MAKING_PLAN_LONG_TERM_NOTICE);
 
-      expect(sessionMock.decisionMaking).toEqual({
+      expect(getCurrentPlan(sessionMock)?.decisionMaking).toEqual({
         ...initialDecisionMaking,
         planLastMinuteChanges: {
           options: options,
@@ -259,21 +260,21 @@ describe(paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES, () => {
       },
     ]);
 
-    expect(sessionMock.decisionMaking?.planLastMinuteChanges).toBeUndefined();
+    expect(getCurrentPlan(sessionMock)?.decisionMaking?.planLastMinuteChanges).toBeUndefined();
   });
 });
 
 describe(`POST ${paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES_NOT_REQUIRED}`, () => {
   it('should redirect to items for changeover when the answer is entered and set session values', async () => {
     const initialDecisionMaking = { planLongTermNotice: { noDecisionRequired: true } };
-    sessionMock.decisionMaking = initialDecisionMaking;
+    ensureCurrentPlan(sessionMock).decisionMaking = initialDecisionMaking;
 
     await request(app)
       .post(paths.DECISION_MAKING_PLAN_LAST_MINUTE_CHANGES_NOT_REQUIRED)
       .expect(302)
       .expect('location', paths.DECISION_MAKING_PLAN_LONG_TERM_NOTICE);
 
-    expect(sessionMock.decisionMaking).toEqual({
+    expect(getCurrentPlan(sessionMock)?.decisionMaking).toEqual({
       ...initialDecisionMaking,
       planLastMinuteChanges: { noDecisionRequired: true },
     });
