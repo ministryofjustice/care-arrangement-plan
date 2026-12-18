@@ -65,7 +65,7 @@
 
     {% if plans and plans.length > 0 %}
       <div class="govuk-grid-row">
-        <div class="govuk-grid-column govuk-!-padding-3">
+        <div class="govuk-grid-column-full govuk-!-margin-top-0">
           {% set planRows = [] %}
           {% for plan in plans %}
             {% set childNames = '' %}
@@ -76,6 +76,8 @@
             {% elif plan.namesOfChildren and plan.namesOfChildren | length > 2 %}
               {% set childNames = __('aAndB', { itemA: plan.namesOfChildren.slice(0, -1) | join(', '), itemB: plan.namesOfChildren | last }) %}
             {% endif %}
+
+            {% set childHtml = '<strong class="govuk-!-font-weight-bold">' + childNames + '</strong>' if childNames else '' %}
 
             {% set parentNames = '' %}
             {% if plan.initialAdultName and plan.secondaryAdultName %}
@@ -91,7 +93,9 @@
             {% set statusTagClass = 'govuk-tag--green' if isCompleted else 'govuk-tag--light-blue' %}
             {% set statusHtml = '<strong class="govuk-tag ' + statusTagClass + '">' + planStatusLabel + '</strong>' %}
 
-            {% set lastUpdatedText = (plan.updatedAt | formatUnixDate) if plan.updatedAt else (plan.ttl | formatUnixDate) %}
+            {% set updatedDateOnly = plan.updatedDate.split('T')[0] if plan.updatedDate else '' %}
+            {% set lastUpdatedText = updatedDateOnly if updatedDateOnly else ((plan.ttl | formatUnixDate) if plan.ttl else '') %}
+            {% set savedUntilText = (plan.ttl | formatUnixDate) if plan.ttl else '' %}
 
             {% set actionsHtml = (
               '<p class="govuk-body">' + (__('loginAccount.table.rows.actions.manage') | safe) + '</p>' +
@@ -104,11 +108,11 @@
             ) %}
 
             {% set planRows = (planRows.push([
-              { text: childNames },
+              { html: childHtml | safe },
               { text: parentNames },
               { html: statusHtml | safe },
               { text: lastUpdatedText },
-              { text: plan.ttl | formatUnixDate },
+              { text: savedUntilText },
               { html: actionsHtml | safe }
             ]), planRows) %}
           {% endfor %}
