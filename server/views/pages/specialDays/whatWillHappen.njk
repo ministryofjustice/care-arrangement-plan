@@ -1,6 +1,7 @@
 {% extends "partials/layout.njk" %}
 {% from "govuk/components/textarea/macro.njk" import govukTextarea %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/details/macro.njk" import govukDetails %}
 {% from "macros/title.njk" import getTitle with context %}
 
 {% block pageTitle %}
@@ -24,24 +25,64 @@
 
       <form class="form" action="{{ paths.SPECIAL_DAYS_WHAT_WILL_HAPPEN }}" method="post" novalidate>
         <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
+
+        {% set detailsHtml %}
+          <p class="govuk-body">{{ __('specialDays.whatWillHappen.details.intro') }}</p>
+          <ul class="govuk-list govuk-list--bullet">
+            <li>{{ __('specialDays.whatWillHappen.details.fixedDates', { childName: childName }) }}</li>
+            <li>{{ __('specialDays.whatWillHappen.details.alternatingYears') }}</li>
+            <li>{{ __('specialDays.whatWillHappen.details.sharingOrSwapping') }}</li>
+          </ul>
+        {% endset %}
+
+        <h1 class="govuk-heading-l">
+          {{ __('specialDays.whatWillHappen.title', { childName: childName }) }}
+        </h1>
+
+        <div id="{{ formFields.SPECIAL_DAYS }}-hint" class="govuk-hint">
+          {{ __('specialDays.whatWillHappen.hint') }}
+        </div>
+
+        {{
+          govukDetails({
+            summaryText: __('specialDays.whatWillHappen.details.summary'),
+            html: detailsHtml,
+            classes: "govuk-!-margin-top-3 govuk-!-margin-bottom-4"
+          })
+        }}
+
         {{
           govukTextarea({
             label: {
-              text: __('specialDays.whatWillHappen.title'),
-              classes: "govuk-label--l",
-              isPageHeading: true
-            },
-            hint: {
-              text: __('specialDays.whatWillHappen.content')
+              text: __('specialDays.whatWillHappen.title', { childName: childName }),
+              classes: "govuk-visually-hidden"
             },
             name: formFields.SPECIAL_DAYS,
-            value: initialWhatWillHappen,
+            id: formFields.SPECIAL_DAYS,
+            describedBy: formFields.SPECIAL_DAYS + "-hint",
+            value: formValues[formFields.SPECIAL_DAYS],
             errorMessage: errors | findError(formFields.SPECIAL_DAYS)
           })
         }}
 
-        <div class="govuk-!-margin-bottom-2"><button type="submit" formaction="{{ paths.SPECIAL_DAYS_WHAT_WILL_HAPPEN_NOT_REQUIRED }}" class="govuk-link link-styled-button">{{ __('doNotNeedToDecideSpecialDays') }}</button></div>
-        {{ govukButton({text: __('continue')}) }}
+        <div class="govuk-!-margin-bottom-4">
+          <button
+            type="submit"
+            formaction="{{ paths.SPECIAL_DAYS_WHAT_WILL_HAPPEN_NOT_REQUIRED }}"
+            class="govuk-link link-styled-button"
+          >
+            {{ __('doNotNeedToDecideSpecialDays') }}
+          </button>
+        </div>
+
+        <div class="govuk-button-group">
+          {{ govukButton({ text: __('saveAndContinue') }) }}
+          {% if saveAndComeBackLaterHref %}
+            <a href="{{ saveAndComeBackLaterHref }}" class="govuk-button govuk-button--secondary">
+              {{ __('saveAndComeBackLater') }}
+            </a>
+          {% endif %}
+        </div>
       </form>
     </div>
   </div>

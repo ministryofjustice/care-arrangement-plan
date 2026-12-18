@@ -745,11 +745,19 @@
     }
   },
   "specialDays": {
-    "whatWillHappen": {
-      "title": "What will happen on special days?",
-      "content": "Keep your children's feelings at the centre of your plans for holidays and meaningful events. For example, New Year celebrations, Mother's Day and Father's Day, and birthdays.",
-      "error": "Describe what you propose will happen on special days"
-    }
+  "whatWillHappen": {
+    "title": "What will happen on special days for {{ childName }}?",
+    "hint": "For example, birthdays, school holidays, New Year, or religious and cultural celebrations.",
+    "content": "For example, birthdays, school holidays, New Year, or religious and cultural celebrations.",
+    "details": {
+      "summary": "How to approach planning for special days",
+      "intro": "There are different ways you can manage special days:",
+      "fixedDates": "fixed dates: for example, {{ childName }} always spends Mother's Day or Father's Day with that parent",
+      "alternatingYears": "alternating years: taking turns each year so both parents get to celebrate key dates like birthdays or religious events every second year",
+      "sharingOrSwapping": "sharing or swapping dates: splitting the day itself or celebrating on an alternative date close to the event"
+    },
+    "error": "Describe what you propose will happen on special days"
+  }
   },
   "otherThings": {
     "whatOtherThingsMatter": {
