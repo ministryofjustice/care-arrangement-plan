@@ -789,14 +789,20 @@
     },
     "planReview": {
       "title": "When would you like to review this plan?",
-      "childrensNeedsChange": "Children's needs change as they grow. When should you review this agreement to check it is still what's best for the children?",
+      "childrensNeedsChange": "Children's needs change as they grow. When should you review this agreement to check it is still what's best for your children?",
       "youCanAlsoReview": "You can also review these arrangements at an earlier time if they no longer meet your children's needs.",
       "months": "Months",
       "years": "Years",
       "bothEmptyError": "Enter months or years",
       "bothFilledError": "Enter months or years, not both",
       "notNumberError": "Your answer must be a number",
-      "notIntError": "Your answer must be a whole number. For example, 3."
+      "notIntError": "Your answer must be a whole number. For example, 3.",
+      "hint": "Children's needs change as they grow. You can also review these arrangements earlier if they no longer meet their needs.",
+      "in6Months": "In 6 months",
+      "in1Year": "In 1 year",
+      "in2Years": "In 2 years",
+      "anotherArrangement": "Another arrangement",
+      "describeArrangement": "Describe the arrangement"
     }
   },
   "checkYourAnswers": {
