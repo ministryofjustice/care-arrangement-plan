@@ -1,4 +1,4 @@
-import { Request, Router } from 'express';
+import { Router } from 'express';
 
 import arrangementRoutes from '../api/arrangementRoutes';
 import pdfRoutes from '../api/pdfRoutes';
@@ -9,6 +9,7 @@ import paths from '../constants/paths';
 import devErrorRoutes from '../dev/errorRoutes';
 import devSeedRoutes from '../dev/seedRoute';
 import addCompletedStep from '../utils/addCompletedStep';
+import { clearCurrentPlan } from '../utils/sessionHelpers';
 
 import aboutTheAdultsRoutes from './aboutTheAdults';
 import aboutTheChildrenRoutes from './aboutTheChildren';
@@ -38,27 +39,17 @@ import specialDaysRoutes from './specialDays';
 import taskListRoutes from './taskList';
 
 
-function clearSessionData(request: Request): void {
-  const currentPlan = request.session.plans?.find((plan) => plan.planId === request.session.currentPlanId);
-  if (currentPlan && !currentPlan.createdDate) {
-    request.session.plans = request.session.plans?.filter((plan) => plan.planId !== currentPlan.planId);
-  }
-  delete request.session.currentPlanId;
-  delete request.session.pageHistory;
-  delete request.session.continueWithoutSignIn;
-}
-
 const routes = (): Router => {
   const router = Router();
 
   router.get(paths.START, (request, response) => {
-    clearSessionData(request);
+    clearCurrentPlan(request.session);
     addCompletedStep(request, FORM_STEPS.START);
     response.render('pages/index');
   });
 
   router.post(paths.START, (request, response) => {
-    clearSessionData(request);
+    clearCurrentPlan(request.session);
     response.redirect(paths.LOGIN_START);
   });
 

@@ -47,6 +47,16 @@ export const getCurrentPlan = (session?: object): Plan | undefined => {
   return normalized.plans?.find((plan) => plan.planId === normalized.currentPlanId);
 };
 
+export const clearCurrentPlan = (session: Partial<SessionData>): void => {
+  const currentPlan = session.plans?.find((plan) => plan.planId === session.currentPlanId);
+  if (currentPlan && !currentPlan.createdDate) {
+    session.plans = session.plans?.filter((plan) => plan.planId !== currentPlan.planId);
+  }
+  delete session.currentPlanId;
+  delete session.pageHistory;
+  delete session.continueWithoutSignIn;
+};
+
 export const ensureCurrentPlan = (session: Partial<SessionData>): Plan => {
   const existing = session.plans?.find((plan) => plan.planId === session.currentPlanId);
   if (existing) {

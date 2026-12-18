@@ -7,6 +7,7 @@ import FORM_STEPS from '../constants/formSteps';
 import paths from '../constants/paths';
 import checkFormProgressFromConfig from '../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../utils/addCompletedStep';
+import { clearCurrentPlan } from '../utils/sessionHelpers';
 
 const startNewPlan = 'start-new-plan';
 const signInToContinue = 'sign-in';
@@ -52,6 +53,7 @@ const loginStartRoutes = (router: Router) => {
         return;
       }
 
+      clearCurrentPlan(request.session);
       request.session.continueWithoutSignIn = true;
       addCompletedStep(request, FORM_STEPS.LOGIN_START);
       response.redirect(paths.CHILDREN_SAFETY_CHECK);
