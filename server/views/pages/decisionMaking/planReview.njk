@@ -1,8 +1,7 @@
 {% extends "partials/layout.njk" %}
-{% from "govuk/components/input/macro.njk" import govukInput %}
-{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
 {% from "govuk/components/textarea/macro.njk" import govukTextarea %}
-{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "macros/title.njk" import getTitle with context %}
 
 {% block pageTitle %}
@@ -11,8 +10,8 @@
       errors,
       titleIds.PLAN_REVIEW,
       [
-        formFields.PLAN_REVIEW_MONTHS,
-        formFields.PLAN_REVIEW_YEARS
+        formFields.PLAN_REVIEW_OPTION,
+        formFields.PLAN_REVIEW_DETAILS
       ]
     )
   }}
@@ -23,59 +22,81 @@
   <div class="govuk-visually-hidden" role="status" aria-live="polite" aria-atomic="true">
     {{ __('exitThisPage') | safe }}
   </div>
+
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
       {% include "partials/errorSummary.njk" %}
 
-      <h1 class="govuk-heading-l">{{ __('decisionMaking.planReview.title') }}</h1>
-
-      <p>{{ __('decisionMaking.planReview.childrensNeedsChange') }}</p>
-      <p>{{ __('decisionMaking.planReview.youCanAlsoReview') }}</p>
-      
       <form class="form" action="{{ paths.DECISION_MAKING_PLAN_REVIEW }}" method="post">
-        <div class="govuk-date-input" id="months-review">
-          <div class="govuk-date-input__item">
-            <div class="govuk-form-group">
-              {{
-                govukInput({
-                  name: formFields.PLAN_REVIEW_MONTHS,
-                  label: {
-                    text: __('decisionMaking.planReview.months'),
-                    classes: "govuk-label"
-                  },
-                  inputmode: 'numeric',
-                  classes: "govuk-input--width-2",
-                  value: formValues[formFields.PLAN_REVIEW_MONTHS],
-                  errorMessage: errors | findError(formFields.PLAN_REVIEW_MONTHS)
-                })
-              }}
-            </div>
-          </div>
+        {% set anotherArrangementHtml %}
+          {{
+            govukTextarea({
+              id: formFields.PLAN_REVIEW_DETAILS,
+              name: formFields.PLAN_REVIEW_DETAILS,
+              rows: 5,
+              label: {
+                text: __('decisionMaking.planReview.describeArrangement')
+              },
+              value: formValues[formFields.PLAN_REVIEW_DETAILS],
+              errorMessage: errors | findError(formFields.PLAN_REVIEW_DETAILS)
+            })
+          }}
+        {% endset %}
 
-          <p>{{ __('or') }}</p>
+        {{
+          govukRadios({
+            name: formFields.PLAN_REVIEW_OPTION,
+            fieldset: {
+              legend: {
+                text: __('decisionMaking.planReview.title'),
+                isPageHeading: true,
+                classes: "govuk-fieldset__legend--l"
+              }
+            },
+            hint: {
+              text: __('decisionMaking.planReview.hint')
+            },
+            value: formValues[formFields.PLAN_REVIEW_OPTION],
+            errorMessage: errors | findError(formFields.PLAN_REVIEW_OPTION),
+            items: [
+              {
+                value: "In 6 months",
+                text: __('decisionMaking.planReview.in6Months')
+              },
+              {
+                value: "In 1 year",
+                text: __('decisionMaking.planReview.in1Year')
+              },
+              {
+                value: "In 2 years",
+                text: __('decisionMaking.planReview.in2Years')
+              },
+              {
+                divider: __('or')
+              },
+              {
+                value: "another",
+                text: __('decisionMaking.planReview.anotherArrangement'),
+                conditional: {
+                  html: anotherArrangementHtml
+                }
+              }
+            ]
+          })
+        }}
 
-          <div class="govuk-date-input" id="years-review">
-            <div class="govuk-date-input__item">
-              <div class="govuk-form-group">
-                {{
-                  govukInput({
-                    name: formFields.PLAN_REVIEW_YEARS,
-                    label: {
-                      text: __('decisionMaking.planReview.years'),
-                      classes: "govuk-label"
-                    },
-                    inputmode: 'numeric',
-                    classes: "govuk-input--width-2",
-                    value: formValues[formFields.PLAN_REVIEW_YEARS],
-                    errorMessage: errors | findError(formFields.PLAN_REVIEW_YEARS)
-                  })
-                }}
-              </div>
-            </div>
-          </div>
-        </div>
         <input type="hidden" name="_csrf" value="{{ csrfToken }}" />
-        {{ govukButton({text: __('continue')}) }}
+
+        <div class="govuk-button-group">
+          {{ govukButton({ text: __('saveAndContinue') }) }}
+          {{
+            govukButton({
+              text: __('saveAndComeBackLater'),
+              href: paths.SAVE_PLAN,
+              classes: "govuk-button--secondary"
+            })
+          }}
+        </div>
       </form>
     </div>
   </div>

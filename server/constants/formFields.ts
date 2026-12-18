@@ -58,8 +58,8 @@ enum formFields {
   PLAN_LAST_MINUTE_CHANGES_DESCRIBE_ARRANGEMENT = 'plan-last-minute-changes-describe-arrangement',
   PLAN_LONG_TERM_NOTICE = 'plan-long-term-notice',
   PLAN_LONG_TERM_NOTICE_DESCRIBE_ARRANGEMENT = 'plan-long-term-notice-describe-arrangement',
-  PLAN_REVIEW_MONTHS = 'plan-review-months',
-  PLAN_REVIEW_YEARS = 'plan-review-years',
+  PLAN_REVIEW_OPTION = 'plan-review-option',
+  PLAN_REVIEW_DETAILS = 'plan-review-details',
   RULES_AND_BEHAVIOUR = 'rules-and-behaviour',
 }
 

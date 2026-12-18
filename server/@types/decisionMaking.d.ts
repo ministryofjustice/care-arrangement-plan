@@ -15,6 +15,8 @@ export interface PlanLongTermNotice {
 }
 
 export interface PlanReview {
+  option?: string;
+  details?: string;
   months?: number;
   years?: number;
 }
