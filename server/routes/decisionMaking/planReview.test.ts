@@ -17,118 +17,127 @@ describe(paths.DECISION_MAKING_PLAN_REVIEW, () => {
 
       expect(dom.window.document.querySelector('h1')).toHaveTextContent('When would you like to review this plan?');
       expect(dom.window.document.querySelector('h2.govuk-error-summary__title')).toBeNull();
-      expect(dom.window.document.querySelector(`#${formFields.PLAN_REVIEW_MONTHS}`)).not.toHaveAttribute(
-        'aria-describedby',
-      );
-      expect(dom.window.document.querySelector(`#${formFields.PLAN_REVIEW_YEARS}`)).not.toHaveAttribute(
+      expect(dom.window.document.querySelector(`input[name="${formFields.PLAN_REVIEW_OPTION}"]`)).not.toBeNull();
+      expect(dom.window.document.querySelector(`#${formFields.PLAN_REVIEW_DETAILS}`)).not.toHaveAttribute(
         'aria-describedby',
       );
     });
 
     it('should render error flash responses correctly', async () => {
-      const monthError = 'monthError';
-      const yearError = 'yearError';
+      const optionError = 'Select when you would like to review this plan';
+      const detailsError = 'Describe the arrangement';
 
       Object.assign(flashMockErrors, [
         {
           location: 'body',
-          msg: monthError,
-          path: `${formFields.PLAN_REVIEW_MONTHS}`,
+          msg: optionError,
+          path: `${formFields.PLAN_REVIEW_OPTION}`,
           type: 'field',
         },
         {
           location: 'body',
-          msg: yearError,
-          path: `${formFields.PLAN_REVIEW_YEARS}`,
+          msg: detailsError,
+          path: `${formFields.PLAN_REVIEW_DETAILS}`,
           type: 'field',
         },
       ]);
+
       const dom = new JSDOM((await request(app).get(paths.DECISION_MAKING_PLAN_REVIEW)).text);
 
       expect(dom.window.document.querySelector('h2.govuk-error-summary__title')).toHaveTextContent(
         'There is a problem',
       );
-      expect(dom.window.document.querySelector(`#${formFields.PLAN_REVIEW_MONTHS}`)).toHaveAttribute(
+      expect(dom.window.document.querySelector(`#${formFields.PLAN_REVIEW_OPTION}-error`)).toHaveTextContent(
+        optionError,
+      );
+      expect(dom.window.document.querySelector(`#${formFields.PLAN_REVIEW_DETAILS}`)).toHaveAttribute(
         'aria-describedby',
-        expect.stringContaining(`${formFields.PLAN_REVIEW_MONTHS}-error`),
+        expect.stringContaining(`${formFields.PLAN_REVIEW_DETAILS}-error`),
       );
-      expect(dom.window.document.querySelector(`#${formFields.PLAN_REVIEW_MONTHS}-error`)).toHaveTextContent(
-        monthError,
+      expect(dom.window.document.querySelector(`#${formFields.PLAN_REVIEW_DETAILS}-error`)).toHaveTextContent(
+        detailsError,
       );
-      expect(dom.window.document.querySelector(`#${formFields.PLAN_REVIEW_YEARS}`)).toHaveAttribute(
-        'aria-describedby',
-        expect.stringContaining(`${formFields.PLAN_REVIEW_YEARS}-error`),
-      );
-      expect(dom.window.document.querySelector(`#${formFields.PLAN_REVIEW_YEARS}-error`)).toHaveTextContent(yearError);
     });
 
-    it('should render flash month correctly', async () => {
-      const testValue = 4;
+    it('should render flash option correctly', async () => {
+      const testValue = 'In 6 months';
 
       Object.assign(flashFormValues, [
         {
-          [formFields.PLAN_REVIEW_MONTHS]: testValue,
+          [formFields.PLAN_REVIEW_OPTION]: testValue,
         },
       ]);
 
       sessionMock.decisionMaking = {
         planReview: {
-          months: 6,
+          option: 'In 1 year',
         },
       };
 
       const dom = new JSDOM((await request(app).get(paths.DECISION_MAKING_PLAN_REVIEW)).text);
 
-      expect(dom.window.document.querySelector(`#${formFields.PLAN_REVIEW_YEARS}`)).toHaveValue('');
-      expect(dom.window.document.querySelector(`#${formFields.PLAN_REVIEW_MONTHS}`)).toHaveValue(testValue.toString());
+      expect(
+        dom.window.document.querySelector(`input[name="${formFields.PLAN_REVIEW_OPTION}"][value="${testValue}"]`),
+      ).toBeChecked();
+      expect(
+        dom.window.document.querySelector(`input[name="${formFields.PLAN_REVIEW_OPTION}"][value="In 1 year"]`),
+      ).not.toBeChecked();
     });
 
-    it('should render flash year correctly', async () => {
-      const testValue = 4;
+    it('should render flash details correctly when another arrangement is selected', async () => {
+      const testDetails = 'Review after the school year ends';
 
       Object.assign(flashFormValues, [
         {
-          [formFields.PLAN_REVIEW_YEARS]: testValue,
+          [formFields.PLAN_REVIEW_OPTION]: 'another',
+          [formFields.PLAN_REVIEW_DETAILS]: testDetails,
         },
       ]);
 
       sessionMock.decisionMaking = {
         planReview: {
-          years: 6,
+          option: 'In 6 months',
         },
       };
 
       const dom = new JSDOM((await request(app).get(paths.DECISION_MAKING_PLAN_REVIEW)).text);
 
-      expect(dom.window.document.querySelector(`#${formFields.PLAN_REVIEW_MONTHS}`)).toHaveValue('');
-      expect(dom.window.document.querySelector(`#${formFields.PLAN_REVIEW_YEARS}`)).toHaveValue(testValue.toString());
-    });
-    it('should render previous month correctly', async () => {
-      const testValue = 4;
-      sessionMock.decisionMaking = {
-        planReview: {
-          months: testValue,
-        },
-      };
-
-      const dom = new JSDOM((await request(app).get(paths.DECISION_MAKING_PLAN_REVIEW)).text);
-
-      expect(dom.window.document.querySelector(`#${formFields.PLAN_REVIEW_YEARS}`)).toHaveValue('');
-      expect(dom.window.document.querySelector(`#${formFields.PLAN_REVIEW_MONTHS}`)).toHaveValue(testValue.toString());
+      expect(
+        dom.window.document.querySelector(`input[name="${formFields.PLAN_REVIEW_OPTION}"][value="another"]`),
+      ).toBeChecked();
+      expect(dom.window.document.querySelector(`#${formFields.PLAN_REVIEW_DETAILS}`)).toHaveValue(testDetails);
     });
 
-    it('should render previous year correctly', async () => {
-      const testValue = 4;
+    it('should render previous option correctly', async () => {
+      const testValue = 'In 2 years';
       sessionMock.decisionMaking = {
         planReview: {
-          years: testValue,
+          option: testValue,
         },
       };
 
       const dom = new JSDOM((await request(app).get(paths.DECISION_MAKING_PLAN_REVIEW)).text);
 
-      expect(dom.window.document.querySelector(`#${formFields.PLAN_REVIEW_MONTHS}`)).toHaveValue('');
-      expect(dom.window.document.querySelector(`#${formFields.PLAN_REVIEW_YEARS}`)).toHaveValue(testValue.toString());
+      expect(
+        dom.window.document.querySelector(`input[name="${formFields.PLAN_REVIEW_OPTION}"][value="${testValue}"]`),
+      ).toBeChecked();
+    });
+
+    it('should render previous details correctly when another arrangement was saved', async () => {
+      const testDetails = 'Review every Easter';
+      sessionMock.decisionMaking = {
+        planReview: {
+          option: 'another',
+          details: testDetails,
+        },
+      };
+
+      const dom = new JSDOM((await request(app).get(paths.DECISION_MAKING_PLAN_REVIEW)).text);
+
+      expect(
+        dom.window.document.querySelector(`input[name="${formFields.PLAN_REVIEW_OPTION}"][value="another"]`),
+      ).toBeChecked();
+      expect(dom.window.document.querySelector(`#${formFields.PLAN_REVIEW_DETAILS}`)).toHaveValue(testDetails);
     });
   });
 
@@ -142,98 +151,44 @@ describe(paths.DECISION_MAKING_PLAN_REVIEW, () => {
       expect(flashMock).toHaveBeenCalledWith('errors', [
         {
           location: 'body',
-          msg: 'Enter months or years',
-          path: formFields.PLAN_REVIEW_MONTHS,
+          msg: 'Select when you would like to review this plan',
+          path: formFields.PLAN_REVIEW_OPTION,
+          type: 'field',
+          value: undefined,
+        },
+      ]);
+    });
+
+    it('should set flash when another arrangement is selected without details', async () => {
+      await request(app)
+        .post(paths.DECISION_MAKING_PLAN_REVIEW)
+        .send({
+          [formFields.PLAN_REVIEW_OPTION]: 'another',
+          [formFields.PLAN_REVIEW_DETAILS]: '',
+        })
+        .expect(302)
+        .expect('location', paths.DECISION_MAKING_PLAN_REVIEW);
+
+      expect(flashMock).toHaveBeenCalledWith('errors', [
+        {
+          location: 'body',
+          msg: 'Describe the arrangement',
+          path: formFields.PLAN_REVIEW_DETAILS,
           type: 'field',
           value: '',
         },
-        {
-          location: 'body',
-          msg: 'Enter months or years',
-          path: formFields.PLAN_REVIEW_YEARS,
-          type: 'field',
-          value: '',
-        },
       ]);
     });
 
-    it('should set flash when both month and year is filled', async () => {
-      await request(app)
-        .post(paths.DECISION_MAKING_PLAN_REVIEW)
-        .send({
-          [formFields.PLAN_REVIEW_MONTHS]: 1,
-          [formFields.PLAN_REVIEW_YEARS]: 1,
-        })
-        .expect(302)
-        .expect('location', paths.DECISION_MAKING_PLAN_REVIEW);
-
-      expect(flashMock).toHaveBeenCalledWith('errors', [
-        {
-          location: 'body',
-          msg: 'Enter months or years, not both',
-          path: formFields.PLAN_REVIEW_MONTHS,
-          type: 'field',
-          value: '1',
-        },
-        {
-          location: 'body',
-          msg: 'Enter months or years, not both',
-          path: formFields.PLAN_REVIEW_YEARS,
-          type: 'field',
-          value: '1',
-        },
-      ]);
-    });
-
-    it('should set flash when month not numeric', async () => {
-      await request(app)
-        .post(paths.DECISION_MAKING_PLAN_REVIEW)
-        .send({
-          [formFields.PLAN_REVIEW_MONTHS]: 'abc',
-        })
-        .expect(302)
-        .expect('location', paths.DECISION_MAKING_PLAN_REVIEW);
-
-      expect(flashMock).toHaveBeenCalledWith('errors', [
-        {
-          location: 'body',
-          msg: 'Your answer must be a number',
-          path: formFields.PLAN_REVIEW_MONTHS,
-          type: 'field',
-          value: 'abc',
-        },
-      ]);
-    });
-
-    it('should set flash when year not int', async () => {
-      await request(app)
-        .post(paths.DECISION_MAKING_PLAN_REVIEW)
-        .send({
-          [formFields.PLAN_REVIEW_YEARS]: 1.4,
-        })
-        .expect(302)
-        .expect('location', paths.DECISION_MAKING_PLAN_REVIEW);
-
-      expect(flashMock).toHaveBeenCalledWith('errors', [
-        {
-          location: 'body',
-          msg: 'Your answer must be a whole number. For example, 3.',
-          path: formFields.PLAN_REVIEW_YEARS,
-          type: 'field',
-          value: '1.4',
-        },
-      ]);
-    });
-
-    it('should treat 0 as empty and pass when only the other field has a value (months=5, years=0)', async () => {
+    it(`should redirect to ${paths.TASK_LIST} when a radio option is selected and set values in the session`, async () => {
       const initialDecisionMaking = { planLongTermNotice: { noDecisionRequired: true } };
       sessionMock.decisionMaking = initialDecisionMaking;
+      const option = 'In 6 months';
 
       await request(app)
         .post(paths.DECISION_MAKING_PLAN_REVIEW)
         .send({
-          [formFields.PLAN_REVIEW_MONTHS]: 5,
-          [formFields.PLAN_REVIEW_YEARS]: 0,
+          [formFields.PLAN_REVIEW_OPTION]: option,
         })
         .expect(302)
         .expect('location', paths.TASK_LIST);
@@ -241,21 +196,21 @@ describe(paths.DECISION_MAKING_PLAN_REVIEW, () => {
       expect(sessionMock.decisionMaking).toEqual({
         ...initialDecisionMaking,
         planReview: {
-          months: 5,
-          years: undefined,
+          option,
         },
       });
     });
 
-    it('should treat 0 as empty and pass when only the other field has a value (months=0, years=5)', async () => {
+    it(`should redirect to ${paths.TASK_LIST} when another arrangement and details are entered`, async () => {
       const initialDecisionMaking = { planLongTermNotice: { noDecisionRequired: true } };
       sessionMock.decisionMaking = initialDecisionMaking;
+      const details = 'Review at the start of every school year';
 
       await request(app)
         .post(paths.DECISION_MAKING_PLAN_REVIEW)
         .send({
-          [formFields.PLAN_REVIEW_MONTHS]: 0,
-          [formFields.PLAN_REVIEW_YEARS]: 5,
+          [formFields.PLAN_REVIEW_OPTION]: 'another',
+          [formFields.PLAN_REVIEW_DETAILS]: details,
         })
         .expect(302)
         .expect('location', paths.TASK_LIST);
@@ -263,78 +218,8 @@ describe(paths.DECISION_MAKING_PLAN_REVIEW, () => {
       expect(sessionMock.decisionMaking).toEqual({
         ...initialDecisionMaking,
         planReview: {
-          months: undefined,
-          years: 5,
-        },
-      });
-    });
-
-    it('should error when both fields are 0', async () => {
-      await request(app)
-        .post(paths.DECISION_MAKING_PLAN_REVIEW)
-        .send({
-          [formFields.PLAN_REVIEW_MONTHS]: 0,
-          [formFields.PLAN_REVIEW_YEARS]: 0,
-        })
-        .expect(302)
-        .expect('location', paths.DECISION_MAKING_PLAN_REVIEW);
-
-      expect(flashMock).toHaveBeenCalledWith('errors', [
-        {
-          location: 'body',
-          msg: 'Enter months or years',
-          path: formFields.PLAN_REVIEW_MONTHS,
-          type: 'field',
-          value: '0',
-        },
-        {
-          location: 'body',
-          msg: 'Enter months or years',
-          path: formFields.PLAN_REVIEW_YEARS,
-          type: 'field',
-          value: '0',
-        },
-      ]);
-    });
-
-    it(`should redirect to ${paths.TASK_LIST} when the month is entered and set values in the session`, async () => {
-      const initialDecisionMaking = { planLongTermNotice: { noDecisionRequired: true } };
-      sessionMock.decisionMaking = initialDecisionMaking;
-      const months = 4;
-
-      await request(app)
-        .post(paths.DECISION_MAKING_PLAN_REVIEW)
-        .send({
-          [formFields.PLAN_REVIEW_MONTHS]: months,
-        })
-        .expect(302)
-        .expect('location', paths.TASK_LIST);
-
-      expect(sessionMock.decisionMaking).toEqual({
-        ...initialDecisionMaking,
-        planReview: {
-          months,
-        },
-      });
-    });
-
-    it(`should redirect to ${paths.TASK_LIST} when the year is entered and set values in the session`, async () => {
-      const initialDecisionMaking = { planLongTermNotice: { noDecisionRequired: true } };
-      sessionMock.decisionMaking = initialDecisionMaking;
-      const years = 4;
-
-      await request(app)
-        .post(paths.DECISION_MAKING_PLAN_REVIEW)
-        .send({
-          [formFields.PLAN_REVIEW_YEARS]: years,
-        })
-        .expect(302)
-        .expect('location', paths.TASK_LIST);
-
-      expect(sessionMock.decisionMaking).toEqual({
-        ...initialDecisionMaking,
-        planReview: {
-          years,
+          option: 'another',
+          details,
         },
       });
     });
