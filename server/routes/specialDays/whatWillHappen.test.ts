@@ -4,14 +4,16 @@ import request from 'supertest';
 import formFields from '../../constants/formFields';
 import paths from '../../constants/paths';
 import testAppSetup from '../../test-utils/testAppSetup';
-import { flashMock, flashMockErrors, sessionMock } from '../../test-utils/testMocks';
-import { getCurrentPlan, ensureCurrentPlan } from '../../utils/sessionHelpers';
+import { flashFormValues, flashMock, flashMockErrors, sessionMock } from '../../test-utils/testMocks';
+import { ensureCurrentPlan, getCurrentPlan } from '../../utils/sessionHelpers';
 
 const app = testAppSetup();
 
 describe(paths.SPECIAL_DAYS_WHAT_WILL_HAPPEN, () => {
   describe('GET', () => {
     it('should render what will happen on special days page', async () => {
+      ensureCurrentPlan(sessionMock).namesOfChildren = ['Jason'];
+
       const response = await request(app).get(paths.SPECIAL_DAYS_WHAT_WILL_HAPPEN).expect('Content-Type', /html/);
 
       const dom = new JSDOM(response.text);
@@ -66,7 +68,8 @@ describe(paths.SPECIAL_DAYS_WHAT_WILL_HAPPEN, () => {
 
     it('should render previously saved answer in the current plan', async () => {
       const savedAnswer = 'Alternate birthdays each year';
-      sessionMock.specialDays = {
+
+      ensureCurrentPlan(sessionMock).specialDays = {
         whatWillHappen: {
           noDecisionRequired: false,
           answer: savedAnswer,
@@ -107,7 +110,10 @@ describe(paths.SPECIAL_DAYS_WHAT_WILL_HAPPEN, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-      expect(getCurrentPlan(sessionMock)?.specialDays.whatWillHappen).toEqual({ noDecisionRequired: false, answer: response });
+      expect(getCurrentPlan(sessionMock)?.specialDays?.whatWillHappen).toEqual({
+        noDecisionRequired: false,
+        answer,
+      });
     });
 
     it('should mark noDecisionRequired on NOT_REQUIRED post', async () => {
@@ -116,6 +122,9 @@ describe(paths.SPECIAL_DAYS_WHAT_WILL_HAPPEN, () => {
         .expect(302)
         .expect('location', paths.TASK_LIST);
 
-    expect(getCurrentPlan(sessionMock)?.specialDays.whatWillHappen).toEqual({ noDecisionRequired: true });
+      expect(getCurrentPlan(sessionMock)?.specialDays?.whatWillHappen).toEqual({
+        noDecisionRequired: true,
+      });
+    });
   });
 });

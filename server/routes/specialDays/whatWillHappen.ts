@@ -7,10 +7,10 @@ import paths from '../../constants/paths';
 import checkFormProgressFromConfig from '../../middleware/checkFormProgressFromConfig';
 import addCompletedStep from '../../utils/addCompletedStep';
 import {
-  getBackUrl,
-  getRedirectUrlAfterFormSubmit,
-  getCurrentPlan,
   ensureCurrentPlan,
+  getBackUrl,
+  getCurrentPlan,
+  getRedirectUrlAfterFormSubmit,
 } from '../../utils/sessionHelpers';
 
 type SessionWithActiveChild = Express.Request['session'] & {
@@ -23,11 +23,12 @@ const whatWillHappenRoutes = (router: Router) => {
     paths.SPECIAL_DAYS_WHAT_WILL_HAPPEN,
     checkFormProgressFromConfig(FORM_STEPS.SPECIAL_DAYS_WHAT_WILL_HAPPEN),
     (request, response) => {
-      const whatWillHappen = getCurrentPlan(request.session)?.specialDays?.whatWillHappen;
+      const currentPlan = getCurrentPlan(request.session);
+      const whatWillHappen = currentPlan?.specialDays?.whatWillHappen;
 
       const session = request.session as SessionWithActiveChild;
       const activeChild = session.activeChild;
-      const childrenNames = request.session.namesOfChildren;
+      const childrenNames = currentPlan?.namesOfChildren;
       const childName =
         activeChild === 'both'
           ? request.__('theChildren')
