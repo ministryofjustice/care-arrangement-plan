@@ -405,8 +405,8 @@ export async function completeDecisionMakingSection(page: Page) {
   await page.getByLabel(/2 weeks/i).check();
   await page.getByRole('button', { name: /continue/i }).click();
 
-  // Plan review - text inputs for months/years (flows directly from previous page)
-  await page.getByLabel(/months/i).fill('6');
+  // Plan review - radio options (flows directly from previous page)
+  await page.getByLabel(/in 6 months/i).check();
   await page.getByRole('button', { name: /continue/i }).click();
 
   // Wait for return to task list
